@@ -1,0 +1,1369 @@
+/* Boring Cents — simple video studio (vanilla JS, no build step) */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const esc = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[ch]);
+
+const compact = (n) => {
+  const v = Number(n) || 0;
+  if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`;
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(Math.round(v));
+};
+const fmtNum = (n) => new Intl.NumberFormat('en-US').format(Math.round(Number(n) || 0));
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+};
+const fmtDateTime = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(undefined, {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'});
+};
+
+const DEFAULT_FORMATS = [
+  {id: 'contrast', label: 'Two-mindset story', hint: 'Broke mindset vs. wealthy mindset — same paycheck, different money habits.'},
+  {id: 'mistake', label: 'Mistake → Fix', hint: 'Name the everyday money mistake adults make, then show the simple fix.'},
+  {id: 'system', label: '3-step system', hint: 'A repeatable framework for adults: save first, split your paycheck, automate the rest.'},
+  {id: 'myth', label: 'Myth vs. Truth', hint: 'Bust a common money belief adults hold.'},
+];
+
+const state = {
+  status: null,
+  formats: DEFAULT_FORMATS,
+  research: null,
+  selectedVideo: null,
+  generated: null,
+  renders: [],
+  activeJobId: null,
+  pollTimer: null,
+  sort: 'score',
+  view: 'research',
+  appliedPreset: null,
+};
+
+const LS = {
+  brief: 'bc.brief.v2',
+  preset: 'bc.preset.v1',
+  selected: 'bc.selectedVideo.v2',
+  voice: 'bc.voice.v1',
+  speed: 'bc.speed.v1',
+};
+
+const BRIEF_FIELDS = {
+  idea: '#cIdea',
+  headline: '#cHeadline',
+  format: '#cFormat',
+  item: '#cItem',
+  cost: '#cCost',
+  checkout: '#cCheckout',
+  statClaim: '#cStatClaim',
+  statSource: '#cStatSource',
+  statAge: '#cStatAge',
+  takeaway: '#cTakeaway',
+  goalItem: '#cGoalItem',
+  goalAmount: '#cGoalAmount',
+  saveAmount: '#cSaveAmount',
+  bonusAmount: '#cBonusAmount',
+  outcomeMonths: '#cMonths',
+  cta: '#cCta',
+  outroNarration: '#cOutro',
+};
+
+/* Story-detail fields auto-filled from the idea's topic preset. */
+const DETAIL_KEYS = [
+  'item',
+  'cost',
+  'checkout',
+  'statClaim',
+  'statSource',
+  'statAge',
+  'takeaway',
+  'goalItem',
+  'goalAmount',
+  'saveAmount',
+  'bonusAmount',
+  'outcomeMonths',
+];
+
+const DEFAULT_DETAILS = {
+  item: 'takeaway lunch',
+  cost: '12',
+  checkout: '18',
+  statClaim: 'Habits take about 66 days to stick',
+  statSource: 'University College London',
+  statAge: '10',
+  takeaway: 'Save first. Spend second.',
+  goalItem: 'weekend trip',
+  goalAmount: '120',
+  saveAmount: '25',
+  bonusAmount: '5',
+  outcomeMonths: '3',
+};
+
+/* ------------------------------------------------------------------ */
+/* Utilities                                                           */
+/* ------------------------------------------------------------------ */
+
+async function api(path, {method = 'GET', body} = {}) {
+  const init = {method, headers: {}};
+  if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, init);
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ignore */
+  }
+  if (!res.ok) {
+    const error = new Error(data?.error || `Request failed (${res.status})`);
+    error.status = res.status;
+    error.code = data?.code;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+let toastTimer = null;
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+async function copyText(text, okMessage = 'Copied to clipboard') {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(okMessage);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast(okMessage);
+    } catch {
+      toast('Could not copy — select the text and press Ctrl/Cmd+C');
+    }
+    ta.remove();
+  }
+}
+
+function showAlert(el, message, withSettingsLink = false) {
+  el.innerHTML =
+    esc(message) +
+    (withSettingsLink
+      ? ' <button class="link" type="button" data-open-settings>Update API key</button>'
+      : '');
+  el.classList.remove('hidden');
+}
+function hideAlert(el) {
+  el.classList.add('hidden');
+  el.innerHTML = '';
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation                                                          */
+/* ------------------------------------------------------------------ */
+
+function showView(view, {scroll = true} = {}) {
+  if (!['research', 'create', 'render'].includes(view)) return;
+  state.view = view;
+  $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${view}`));
+  $$('.workflow-step').forEach((btn) =>
+    btn.classList.toggle('active', btn.dataset.view === view),
+  );
+  if (view === 'render') {
+    updateRenderView();
+    loadRenders();
+  }
+  if (scroll) window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+/* ------------------------------------------------------------------ */
+/* Status + settings dialog                                            */
+/* ------------------------------------------------------------------ */
+
+async function refreshStatus() {
+  try {
+    state.status = await api('/api/status');
+  } catch (error) {
+    const pill = $('#apiStatusPill');
+    pill.textContent = 'Server offline';
+    pill.classList.add('demo');
+    return;
+  }
+  const st = state.status;
+  const pill = $('#apiStatusPill');
+  if (st.hasApiKey) {
+    pill.textContent = 'YouTube API connected';
+    pill.classList.remove('demo');
+    pill.title = `Saved key: ${st.apiKeyHint}`;
+  } else {
+    pill.textContent = 'Sample data mode';
+    pill.classList.add('demo');
+    pill.title = 'Add a free YouTube API key for live research';
+  }
+  state.formats =
+    Array.isArray(st.formats) && st.formats.length > 0 ? st.formats : DEFAULT_FORMATS;
+  populateFormats();
+  updateFormatHint();
+  updateRenderWarnings();
+}
+
+function openSettings() {
+  const dialog = $('#settingsDialog');
+  const st = state.status;
+  const input = $('#apiKeyInput');
+  const hint = $('#apiKeyHint');
+  const removeBtn = $('#removeKeyBtn');
+  input.value = '';
+  hideAlert($('#settingsError'));
+  if (st?.hasApiKey) {
+    hint.textContent = `Saved key: ${st.apiKeyHint}. Paste a new key to replace it.`;
+    removeBtn.classList.remove('hidden');
+  } else {
+    hint.textContent = 'No key saved yet. Without one, Research uses clearly-labelled sample data.';
+    removeBtn.classList.add('hidden');
+  }
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+  setTimeout(() => input.focus(), 40);
+}
+function closeSettings() {
+  const dialog = $('#settingsDialog');
+  if (typeof dialog.close === 'function') dialog.close();
+  else dialog.removeAttribute('open');
+}
+
+async function initSettingsEvents() {
+  $('#openSettingsBtn').addEventListener('click', openSettings);
+  $('#closeSettingsBtn').addEventListener('click', closeSettings);
+  $('#cancelSettingsBtn').addEventListener('click', closeSettings);
+  const dialog = $('#settingsDialog');
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) closeSettings();
+  });
+
+  $('#settingsForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = $('#apiKeyInput');
+    const key = input.value.trim();
+    const errorEl = $('#settingsError');
+    if (!key) {
+      showAlert(errorEl, 'Paste your YouTube Data API key first.');
+      input.focus();
+      return;
+    }
+    const submitBtn = event.submitter || $('button[type="submit"]', event.currentTarget);
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      state.status = await api('/api/settings', {method: 'POST', body: {apiKey: key}});
+      closeSettings();
+      await refreshStatus();
+      toast('API key saved — live YouTube research is on');
+    } catch (error) {
+      showAlert(errorEl, error.message);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  $('#removeKeyBtn').addEventListener('click', async () => {
+    if (!window.confirm('Remove the saved YouTube API key from this computer?')) return;
+    try {
+      state.status = await api('/api/settings', {method: 'POST', body: {apiKey: ''}});
+      closeSettings();
+      await refreshStatus();
+      toast('API key removed — Research will show sample data');
+    } catch (error) {
+      showAlert($('#settingsError'), error.message);
+    }
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Research                                                            */
+/* ------------------------------------------------------------------ */
+
+function setLoading(btn, loading, loadingText) {
+  const label = $('.btn-label', btn);
+  if (!label) return;
+  if (!btn.dataset.idleLabel) btn.dataset.idleLabel = label.textContent;
+  btn.disabled = loading;
+  label.textContent = loading ? loadingText : btn.dataset.idleLabel;
+}
+
+async function loadLatestResearch() {
+  try {
+    const data = await api('/api/research/latest');
+    if (data?.result) {
+      state.research = data.result;
+      renderResearch(data.result);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function handleResearchSubmit(event) {
+  event.preventDefault();
+  const btn = $('#researchBtn');
+  const errorEl = $('#researchError');
+  hideAlert(errorEl);
+  const payload = {
+    query: $('#rQuery').value.trim(),
+    timeframeDays: Number($('#rTimeframe').value),
+    regionCode: $('#rRegion').value,
+    order: $('#rOrder').value,
+    minViews: Number($('#rMinViews').value) || 0,
+    shortsOnly: $('#rShorts').checked,
+    maxResults: 50,
+  };
+  if (!payload.query) {
+    showAlert(errorEl, 'Enter a niche or keyword to research.');
+    $('#rQuery').focus();
+    return;
+  }
+  $('#researchLoading').classList.remove('hidden');
+  setLoading(btn, true, 'Researching…');
+  try {
+    const result = await api('/api/research', {method: 'POST', body: payload});
+    state.research = result;
+    renderResearch(result);
+  } catch (error) {
+    showAlert(
+      errorEl,
+      error.message || 'Research failed. Please try again.',
+      true,
+    );
+  } finally {
+    $('#researchLoading').classList.add('hidden');
+    setLoading(btn, false);
+  }
+}
+
+function renderResearch(result) {
+  const root = $('#researchResults');
+  root.classList.remove('hidden');
+
+  /* Notice banner */
+  const notice = $('#researchNotice');
+  notice.className = 'notice';
+  if (result.demo) {
+    notice.innerHTML = `<span><strong>Sample data.</strong> These realistic example results show how live research works. Add your free YouTube API key to analyze real videos in your niche.</span><button class="btn primary-ghost" type="button" data-open-settings>Add YouTube API key</button>`;
+  } else {
+    notice.classList.add('live');
+    const extra = [];
+    if (Array.isArray(result.params?.searchedQueries) && result.params.searchedQueries.length > 1) {
+      extra.push(`also searched “${result.params.searchedQueries.slice(1).join('”, “')}”`);
+    }
+    if (result.filterRelaxed) {
+      extra.push('minimum-views filter relaxed — nothing passed');
+    }
+    notice.innerHTML = `<span><strong>Live YouTube data.</strong> ${result.totals?.analyzed ?? result.videos.length} videos analyzed${extra.length ? ` · ${esc(extra.join(' · '))}` : ''} · updated ${esc(fmtDateTime(result.fetchedAt))}</span>`;
+  }
+  notice.classList.remove('hidden');
+
+  /* Stat cards */
+  const stats = result.stats || {};
+  const cards = [
+    {
+      label: 'Top outlier',
+      value: stats.topOutlier ? `${Number(stats.topOutlier).toFixed(1)}×` : '—',
+      sub: 'top video vs. its channel’s average',
+      tone: 'gold',
+    },
+    {
+      label: 'Median views · top 10',
+      value: compact(stats.medianViewsTop10),
+      sub: 'typical reach of the top performers',
+    },
+    {
+      label: 'Avg engagement · top 10',
+      value: `${Number(stats.avgEngagementTop10 || 0).toFixed(1)}%`,
+      sub: 'likes + comments ÷ views',
+    },
+    {
+      label: 'Best length',
+      value: stats.bestLength || '—',
+      sub: 'highest average viral score',
+      tone: 'green',
+    },
+  ];
+  $('#researchStats').innerHTML = cards
+    .map(
+      (c) => `<div class="stat-card ${esc(c.tone || '')}">
+        <div class="stat-label">${esc(c.label)}</div>
+        <div class="stat-value">${esc(c.value)}</div>
+        <div class="stat-sub">${esc(c.sub)}</div>
+      </div>`,
+    )
+    .join('');
+
+  /* Insights */
+  const insights = Array.isArray(result.insights) ? result.insights : [];
+  $('#insightList').innerHTML = insights.length
+    ? insights.map((line) => `<li>${esc(line)}</li>`).join('')
+    : '<li>No strong patterns found yet — try a broader keyword or a longer timeframe.</li>';
+
+  const patterns = Array.isArray(result.titlePatterns) ? result.titlePatterns : [];
+  $('#titlePatterns').innerHTML = patterns
+    .map(
+      (p) =>
+        `<span class="chip ${p.count > 0 ? '' : 'zero'}">${esc(p.label)} <strong>${p.count}/${p.total}</strong></span>`,
+    )
+    .join('');
+
+  const hooks = Array.isArray(result.topHooks) ? result.topHooks : [];
+  $('#topHooks').innerHTML = hooks.length
+    ? hooks
+        .map(
+          (h, i) => `<li>
+            <span class="hook-rank">${i + 1}</span>
+            <div>
+              <div class="hook-title">${esc(h.title)}</div>
+              <div class="hook-meta">${compact(h.views)} views${h.outlier ? ` · ${Number(h.outlier).toFixed(1)}× outlier` : ''} · score ${Math.round(h.viralScore)}</div>
+            </div>
+          </li>`,
+        )
+        .join('')
+    : '<li><div></div><div class="hook-title">No hooks to show yet.</div></li>';
+
+  const keywords = Array.isArray(result.keywords) ? result.keywords : [];
+  $('#keywordsLine').innerHTML = keywords.length
+    ? `Recurring words in winners: <strong>${esc(keywords.slice(0, 9).join(', '))}</strong>`
+    : '';
+
+  /* Meta line */
+  const params = result.params || {};
+  const parts = [`Query: “${params.query || ''}”`];
+  if (params.timeframeDays) parts.push(`last ${params.timeframeDays} days`);
+  else parts.push('any time');
+  if (params.regionCode) parts.push(`region ${params.regionCode}`);
+  else parts.push('worldwide');
+  if (params.shortsOnly === false) parts.push('all lengths');
+  else parts.push('Shorts ≤ 3 min');
+  if (params.minViews) parts.push(`min ${compact(params.minViews)}+ views`);
+  if (Array.isArray(params.searchedQueries) && params.searchedQueries.length > 1) {
+    parts.push(`searched “${params.searchedQueries.join('” + “')}”`);
+  }
+  parts.push(`${result.videos?.length ?? 0} shown of ${result.totals?.fetched ?? result.totals?.scanned ?? result.videos?.length ?? 0} fetched`);
+  $('#researchMeta').textContent = parts.join(' · ');
+
+  renderVideoList();
+}
+
+function sortedResearchVideos() {
+  const videos = [...(state.research?.videos || [])];
+  switch (state.sort) {
+    case 'views':
+      videos.sort((a, b) => b.views - a.views);
+      break;
+    case 'outlier':
+      videos.sort((a, b) => (b.outlier || 0) - (a.outlier || 0));
+      break;
+    case 'recent':
+      videos.sort((a, b) => a.daysOld - b.daysOld);
+      break;
+    case 'engagement':
+      videos.sort((a, b) => b.engagementRate - a.engagementRate);
+      break;
+    default:
+      videos.sort((a, b) => b.viralScore - a.viralScore);
+  }
+  return videos;
+}
+
+function renderVideoList() {
+  const list = $('#videoList');
+  const videos = sortedResearchVideos();
+  if (videos.length === 0) {
+    list.innerHTML =
+      '<div class="card"><p class="hint">No videos found. Try a broader keyword, a longer timeframe, or turn off “Shorts only”.</p></div>';
+    return;
+  }
+  list.innerHTML = videos
+    .map((v, index) => {
+      const subs =
+        v.channel?.subscribers != null
+          ? `${compact(v.channel.subscribers)} subs`
+          : v.channel?.hiddenSubs
+            ? 'subs hidden'
+            : 'subs n/a';
+      const thumb = v.thumbnail
+        ? `<div class="video-thumb">
+            <span class="thumb-fallback">${esc(v.channel?.title?.slice(0, 18) || 'Video')}</span>
+            <img src="${esc(v.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'" />
+            <span class="duration-badge">${esc(v.durationLabel || '')}</span>
+          </div>`
+        : `<div class="video-thumb">
+            <span class="thumb-fallback">Sample clip</span>
+            <span class="duration-badge">${esc(v.durationLabel || '')}</span>
+          </div>`;
+      const outlierClass = (v.outlier || 0) >= 10 ? 'metric-hot' : '';
+      const ytLink = v.url
+        ? `<a class="link" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>`
+        : '';
+      return `<article class="video-card">
+        <div class="video-rank">#${index + 1}</div>
+        ${thumb}
+        <div class="video-main">
+          <div class="video-head">
+            <h3 class="video-title">${esc(v.title)}</h3>
+            <div class="score-badge" title="Viral potential score">
+              <strong>${Math.round(v.viralScore)}</strong>
+              <small>viral</small>
+            </div>
+          </div>
+          <div class="video-channel">${esc(v.channel?.title || 'Unknown channel')} · ${esc(subs)} · ${esc(v.durationLabel || '')} · ${v.daysOld}d ago</div>
+          <div class="video-metrics">
+            <span><strong>${compact(v.views)}</strong> views</span>
+            <span class="${outlierClass}"><strong>${v.outlier ? `${Number(v.outlier).toFixed(1)}×` : '—'}</strong> channel avg</span>
+            <span><strong>${Number(v.engagementRate || 0).toFixed(1)}%</strong> engagement</span>
+            <span><strong>${compact(v.likes)}</strong> likes</span>
+          </div>
+          <div class="video-actions">
+            <button class="btn primary-ghost" type="button" data-use-video="${esc(v.id)}">Use as inspiration →</button>
+            ${ytLink}
+          </div>
+        </div>
+      </article>`;
+    })
+    .join('');
+}
+
+function guessFormat(title) {
+  const t = String(title || '').toLowerCase();
+  if (/\b(myth|truth|born|really|secret)\b/.test(t)) return 'myth';
+  if (/\b(mistake|stop|don't|never|instead|wrong|avoid)\b/.test(t)) return 'mistake';
+  if (/\b(jars?|method|system|steps?|rule|routine|phrases|ways?|habits?)\b/.test(t)) return 'system';
+  return 'contrast';
+}
+
+async function useResearchVideo(video) {
+  state.selectedVideo = {
+    id: video.id,
+    title: video.title,
+    channel: video.channel?.title || '',
+    views: video.views,
+    outlier: video.outlier,
+    daysOld: video.daysOld,
+    durationSec: video.durationSec,
+    viralScore: video.viralScore,
+  };
+  try {
+    localStorage.setItem(LS.selected, JSON.stringify(state.selectedVideo));
+  } catch {
+    /* ignore */
+  }
+  $('#cIdea').value = video.title;
+  $('#cHeadline').value = '';
+  const guessed = guessFormat(video.title);
+  const formatSelect = $('#cFormat');
+  if ([...formatSelect.options].some((o) => o.value === guessed)) {
+    formatSelect.value = guessed;
+  }
+  saveBrief();
+  updateFormatHint();
+  renderInspirationChip();
+  showView('create');
+  const preset = await syncPresetFromIdea({force: true});
+  if (preset && preset.topic !== 'general') {
+    toast(`${preset.label} story details loaded — tweak, then Generate`);
+  } else {
+    toast('Hook loaded — tweak the idea, then Generate');
+  }
+}
+
+function clearInspiration() {
+  state.selectedVideo = null;
+  try {
+    localStorage.removeItem(LS.selected);
+  } catch {
+    /* ignore */
+  }
+  renderInspirationChip();
+}
+
+function renderInspirationChip() {
+  const chip = $('#inspirationChip');
+  const v = state.selectedVideo;
+  if (!v) {
+    chip.classList.add('hidden');
+    chip.innerHTML = '';
+    return;
+  }
+  chip.innerHTML = `<div>
+      <strong>Inspired by: “${esc(v.title)}”</strong>
+      <span>${esc(v.channel || 'Research pick')}${v.views ? ` · ${compact(v.views)} views` : ''}${v.outlier ? ` · ${Number(v.outlier).toFixed(1)}× outlier` : ''}${v.daysOld != null ? ` · ${v.daysOld}d old` : ''}</span>
+    </div>
+    <button type="button" data-clear-inspiration>Remove</button>`;
+  chip.classList.remove('hidden');
+}
+
+/* ------------------------------------------------------------------ */
+/* Generate                                                            */
+/* ------------------------------------------------------------------ */
+
+function populateFormats() {
+  const select = $('#cFormat');
+  if (!select) return;
+  const current = select.value;
+  select.innerHTML = state.formats
+    .map((f) => `<option value="${esc(f.id)}">${esc(f.label)}</option>`)
+    .join('');
+  if ([...select.options].some((o) => o.value === current)) select.value = current;
+}
+
+function updateFormatHint() {
+  const val = $('#cFormat')?.value;
+  const fmt = state.formats.find((f) => f.id === val);
+  const hintEl = $('#formatHint');
+  if (!hintEl) return;
+  hintEl.textContent = fmt ? `Format: ${fmt.hint}` : '';
+}
+
+function collectBrief() {
+  const brief = {};
+  for (const [key, sel] of Object.entries(BRIEF_FIELDS)) {
+    const el = $(sel);
+    if (!el) continue;
+    brief[key] = el.value;
+  }
+  return brief;
+}
+
+function saveBrief() {
+  try {
+    localStorage.setItem(LS.brief, JSON.stringify(collectBrief()));
+  } catch {
+    /* ignore */
+  }
+}
+
+function applyStoredBrief() {
+  let stored = null;
+  try {
+    stored = JSON.parse(localStorage.getItem(LS.brief) || 'null');
+  } catch {
+    stored = null;
+  }
+  if (!stored || typeof stored !== 'object') {
+    updateFormatHint();
+    return;
+  }
+  for (const [key, sel] of Object.entries(BRIEF_FIELDS)) {
+    const el = $(sel);
+    if (!el) continue;
+    if (stored[key] !== undefined && stored[key] !== null) el.value = String(stored[key]);
+  }
+  // In case the saved format is missing from the select, fall back.
+  const formatSelect = $('#cFormat');
+  if (![...formatSelect.options].some((o) => o.value === formatSelect.value)) {
+    formatSelect.value = state.formats[0]?.id || 'contrast';
+  }
+  updateFormatHint();
+}
+
+function readDetailFields() {
+  const out = {};
+  for (const key of DETAIL_KEYS) {
+    const el = $(BRIEF_FIELDS[key]);
+    if (el) out[key] = String(el.value ?? '');
+  }
+  return out;
+}
+
+function detailsMatch(a, b) {
+  return DETAIL_KEYS.every((k) => String(a?.[k] ?? '') === String(b?.[k] ?? ''));
+}
+
+function detailsUntouched() {
+  const current = readDetailFields();
+  if (detailsMatch(current, DEFAULT_DETAILS)) return true;
+  return Boolean(state.appliedPreset && detailsMatch(current, state.appliedPreset));
+}
+
+function setDetailFields(details) {
+  for (const key of DETAIL_KEYS) {
+    const el = $(BRIEF_FIELDS[key]);
+    if (el && details?.[key] !== undefined && details[key] !== null) {
+      el.value = String(details[key]);
+    }
+  }
+}
+
+function rememberPreset(details) {
+  state.appliedPreset = {...details};
+  try {
+    localStorage.setItem(LS.preset, JSON.stringify(state.appliedPreset));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadAppliedPreset() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS.preset) || 'null');
+    state.appliedPreset = saved && typeof saved === 'object' ? saved : null;
+  } catch {
+    state.appliedPreset = null;
+  }
+}
+
+/** Apply the idea's topic preset (e.g. car buying) to the story details. */
+async function syncPresetFromIdea({force = false} = {}) {
+  const idea = $('#cIdea')?.value.trim();
+  if (!idea) return null;
+  if (!force && !detailsUntouched()) return null;
+  let preset = null;
+  try {
+    preset = await api('/api/preset', {method: 'POST', body: {idea}});
+  } catch {
+    return null;
+  }
+  if (!preset?.details) return null;
+  if (!force && !detailsUntouched()) return null;
+  setDetailFields(preset.details);
+  rememberPreset(preset.details);
+  saveBrief();
+  return preset;
+}
+
+/** Reflect the exact normalised values the generator used back into the form. */
+function syncDetailsFromBrief(brief) {
+  if (!brief || typeof brief !== 'object') return;
+  const details = {};
+  for (const key of DETAIL_KEYS) {
+    if (brief[key] !== undefined && brief[key] !== null) details[key] = brief[key];
+  }
+  if (!Object.keys(details).length) return;
+  setDetailFields(details);
+  rememberPreset(details);
+  saveBrief();
+}
+
+function buildResearchContext() {
+  if (!state.research && !state.selectedVideo) return null;
+  return {
+    selectedVideo: state.selectedVideo || null,
+    insights: state.research?.insights ?? [],
+    titlePatterns: state.research?.titlePatterns ?? [],
+    keywords: state.research?.keywords ?? [],
+    demo: state.research?.demo ?? null,
+  };
+}
+
+async function loadLatestGenerated() {
+  try {
+    const data = await api('/api/generated/latest');
+    if (data?.result) {
+      state.generated = data.result;
+      renderGenerated(data.result);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+async function handleGenerateSubmit(event) {
+  event.preventDefault();
+  const btn = $('#generateBtn');
+  const idea = $('#cIdea').value.trim();
+  if (!idea) {
+    toast('Write a video idea first');
+    $('#cIdea').focus();
+    return;
+  }
+  setLoading(btn, true, 'Generating…');
+  try {
+    await syncPresetFromIdea({force: false});
+    const brief = collectBrief();
+    brief.idea = idea;
+    saveBrief();
+    const result = await api('/api/generate', {
+      method: 'POST',
+      body: {brief, researchContext: buildResearchContext()},
+    });
+    state.generated = result;
+    syncDetailsFromBrief(result.brief);
+    renderGenerated(result);
+    updateRenderView();
+    toast('Prompt + video plan ready');
+    const output = $('#generateOutput');
+    if (window.innerWidth < 1080) {
+      output.scrollIntoView({behavior: 'smooth', block: 'start'});
+    } else {
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  } catch (error) {
+    toast(error.message || 'Could not generate the script');
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+function sceneLabel(scene) {
+  if (scene.headline) return scene.headline;
+  const v = scene.visual || {};
+  if (Array.isArray(v.lines) && v.lines.length) {
+    return v.lines.map((l) => l.text).join(' ');
+  }
+  if (v.type === 'outro') return 'Outro card & Subscribe button';
+  if (v.type === 'jar') return `${v.label || 'Savings jar'} — ${v.amountText || ''}`;
+  if (v.type === 'jars') return v.header || 'Money jars';
+  if (v.type === 'receipt') return v.title || 'Receipt';
+  if (v.type === 'checklist') return v.header || 'Checklist';
+  if (v.type === 'choice') return 'Quick quiz';
+  return `${v.type || 'Visual'} scene`;
+}
+
+function renderGenerated(result) {
+  if (!result) return;
+  $('#generateEmpty').classList.add('hidden');
+  const output = $('#generateOutput');
+  output.classList.remove('hidden');
+
+  $('#promptText').textContent = result.prompt || '';
+  $('#descText').textContent = result.description || '';
+
+  $('#titleList').innerHTML = (result.titles || [])
+    .map(
+      (t) =>
+        `<li data-copy-title="${esc(t)}" title="Click to copy"><span>${esc(t)}</span><span class="copy-hint">Copy</span></li>`,
+    )
+    .join('');
+  $('#hookList').innerHTML = (result.hooks || [])
+    .map((h) => `<li>${esc(h)}</li>`)
+    .join('');
+  $('#tagsWrap').innerHTML = (result.tags || [])
+    .map((t) => `<span class="chip">${esc(t)}</span>`)
+    .join('');
+  renderUploadKit();
+
+  const meta = result.meta || {};
+  const sceneCount = result.episode?.scenes?.length ?? meta.sceneCount ?? 0;
+  $('#planMeta').textContent = `${sceneCount} scenes · ~${meta.estimatedSeconds ?? '—'}s voiced · ${meta.formatLabel || ''}`;
+
+  const scenes = result.episode?.scenes || [];
+  $('#sceneList').innerHTML = scenes
+    .map((scene, index) => {
+      const captions = (scene.captions || [])
+        .map((c) => (typeof c === 'string' ? c : c?.text || ''))
+        .filter(Boolean)
+        .join(' ');
+      return `<li class="scene-item">
+        <span class="scene-num">${String(index + 1).padStart(2, '0')}</span>
+        <div>
+          <div class="scene-top">
+            <span class="scene-headline">${esc(sceneLabel(scene))}</span>
+            <span class="type-tag">${esc(scene.visual?.type || 'scene')}</span>
+          </div>
+          <p class="scene-text"><span class="label">Narration</span>${esc(captions || '—')}</p>
+        </div>
+      </li>`;
+    })
+    .join('');
+
+  renderInspirationChip();
+  updateRenderView();
+}
+
+/** Title / description / tags / thumbnail for the upload kit in Render. */
+function renderUploadKit(job = null) {
+  const gen = state.generated;
+  const title = gen?.episode?.meta?.title || job?.title || 'Untitled video';
+  const description = gen?.description || job?.description || '';
+  const tags = Array.isArray(gen?.tags) && gen.tags.length ? gen.tags : Array.isArray(job?.tags) ? job.tags : [];
+  const titleEl = $('#uploadTitle');
+  if (!titleEl) return;
+  titleEl.textContent = title;
+  $('#uploadDesc').textContent = description || 'Generate a plan to get a description.';
+  $('#uploadTags').textContent = tags.length ? tags.join(', ') : '—';
+
+  const thumbUrl = job?.thumbnailUrl || state.lastRenderThumbUrl || null;
+  const img = $('#resultThumb');
+  const fallback = $('#resultThumbFallback');
+  const dl = $('#downloadThumbLink');
+  if (thumbUrl) {
+    img.src = thumbUrl;
+    img.classList.remove('hidden');
+    fallback.classList.add('hidden');
+    dl.href = thumbUrl;
+    const thumbName = job?.thumbnailFileName || `${(job?.fileName || 'boring-cents.mp4').replace(/\.mp4$/i, '')}.jpg`;
+    dl.setAttribute('download', thumbName);
+    dl.classList.remove('hidden');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hidden');
+    fallback.classList.remove('hidden');
+    dl.classList.add('hidden');
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Render                                                              */
+/* ------------------------------------------------------------------ */
+
+function restorePrefs() {
+  try {
+    const voice = localStorage.getItem(LS.voice);
+    const speed = localStorage.getItem(LS.speed);
+    const voiceEl = $('#voiceSelect');
+    const speedEl = $('#speedSelect');
+    if (voice && [...voiceEl.options].some((o) => o.value === voice)) voiceEl.value = voice;
+    if (speed && [...speedEl.options].some((o) => o.value === speed)) speedEl.value = speed;
+  } catch {
+    /* ignore */
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(LS.voice, $('#voiceSelect').value);
+    localStorage.setItem(LS.speed, $('#speedSelect').value);
+  } catch {
+    /* ignore */
+  }
+}
+
+function updateRenderWarnings() {
+  const warn = $('#renderWarn');
+  if (!warn) return;
+  const st = state.status;
+  if (!st) {
+    warn.classList.add('hidden');
+    return;
+  }
+  if (!st.modelReady) {
+    warn.innerHTML =
+      'Neural voice (Kokoro) is not set up yet. Run <code>npm run setup:tts</code> once in the project folder, then reload.';
+    warn.classList.remove('hidden');
+  } else if (!st.rendererReady) {
+    warn.innerHTML = 'Remotion is not installed. Run <code>npm install</code> in the project folder.';
+    warn.classList.remove('hidden');
+  } else {
+    warn.classList.add('hidden');
+    warn.innerHTML = '';
+  }
+}
+
+function updateRenderView() {
+  const ready = $('#renderReady');
+  const empty = $('#renderEmpty');
+  const generated = state.generated;
+  if (!generated?.episode) {
+    ready.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  ready.classList.remove('hidden');
+  const ep = generated.episode;
+  const meta = generated.meta || {};
+  const title = ep.meta?.title || 'Untitled video';
+  $('#renderPlanTitle').textContent = title;
+  const count = ep.scenes?.length ?? 0;
+  const estimate = meta.estimatedSeconds ?? Math.round(count * 3.5);
+  $('#renderPlanMeta').textContent = `${count} scenes · ~${estimate}s voiced · ${meta.formatLabel || 'Boring Cents template'}`;
+  updateRenderWarnings();
+}
+
+function updateJobUI(job) {
+  $('#jobPanel').classList.remove('hidden');
+  $('#jobStep').textContent = job.step || 'Working…';
+  $('#jobPct').textContent = `${job.progress ?? 0}%`;
+  $('#jobBar').style.width = `${Math.max(0, Math.min(100, job.progress || 0))}%`;
+  const logEl = $('#jobLog');
+  const text = (job.logs || []).join('\n');
+  const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
+  logEl.textContent = text;
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+
+  const errorEl = $('#jobError');
+  if (job.status === 'error' && job.error) {
+    errorEl.innerHTML = `${esc(job.error)}${state.status?.hasApiKey ? '' : ''}`;
+    errorEl.classList.remove('hidden');
+  } else {
+    errorEl.classList.add('hidden');
+    errorEl.innerHTML = '';
+  }
+
+  const btn = $('#renderBtn');
+  if (job.status === 'narrating' || job.status === 'rendering' || job.status === 'queued') {
+    btn.disabled = true;
+    btn.querySelector('.btn-label').textContent =
+      job.status === 'narrating' ? 'Writing voiceover…' : `Rendering… ${job.progress ?? 0}%`;
+  } else {
+    btn.disabled = false;
+    btn.querySelector('.btn-label').textContent = 'Render video';
+  }
+}
+
+function stopPolling() {
+  if (state.pollTimer) {
+    clearTimeout(state.pollTimer);
+    state.pollTimer = null;
+  }
+}
+
+async function pollJob(jobId) {
+  stopPolling();
+  if (state.activeJobId !== jobId) return;
+  try {
+    const job = await api(`/api/render/${jobId}`);
+    if (state.activeJobId !== jobId) return;
+    updateJobUI(job);
+    if (job.status === 'done') {
+      onJobDone(job);
+      return;
+    }
+    if (job.status === 'error') {
+      onJobError(job);
+      return;
+    }
+  } catch (error) {
+    // Keep polling through transient errors; the job is local.
+    const logEl = $('#jobLog');
+    if (logEl && !logEl.textContent.includes('Connection hiccup')) {
+      logEl.textContent += `\nConnection hiccup: ${error.message}`;
+    }
+  }
+  state.pollTimer = setTimeout(() => pollJob(jobId), 850);
+}
+
+function onJobDone(job) {
+  stopPolling();
+  state.activeJobId = null;
+  $('#jobPanel').classList.add('hidden');
+  const resultPanel = $('#resultPanel');
+  resultPanel.classList.remove('hidden');
+  const video = $('#resultVideo');
+  video.src = job.videoUrl;
+  video.load();
+  const dl = $('#downloadLink');
+  dl.href = job.videoUrl;
+  dl.setAttribute('download', job.fileName || 'boring-cents.mp4');
+  const bits = [job.fileName || 'video.mp4'];
+  if (job.sizeLabel) bits.push(job.sizeLabel);
+  if (job.durationSec) bits.push(`${job.durationSec}s`);
+  bits.push('1080×1920 · 30 fps · H.264 + AAC');
+  $('#resultMeta').textContent = bits.join(' · ');
+  state.lastRenderThumbUrl = job.thumbnailUrl || null;
+  renderUploadKit(job);
+  const btn = $('#renderBtn');
+  btn.disabled = false;
+  btn.querySelector('.btn-label').textContent = 'Render video';
+  loadRenders();
+  toast('Render complete — your video is ready');
+  setTimeout(() => resultPanel.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 80);
+}
+
+function onJobError(job) {
+  stopPolling();
+  state.activeJobId = null;
+  const btn = $('#renderBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.querySelector('.btn-label').textContent = 'Render video';
+  }
+  toast('Render failed — see the error log');
+}
+
+async function handleRenderClick() {
+  if (state.activeJobId) return;
+  const episode = state.generated?.episode;
+  if (!episode) {
+    toast('Generate a video plan first');
+    showView('create');
+    return;
+  }
+  const btn = $('#renderBtn');
+  hideAlert($('#jobError'));
+  $('#resultPanel').classList.add('hidden');
+  $('#jobPanel').classList.remove('hidden');
+  updateJobUI({status: 'queued', step: 'Starting render…', progress: 0, logs: []});
+  btn.disabled = true;
+  btn.querySelector('.btn-label').textContent = 'Starting…';
+  try {
+    const res = await api('/api/render', {
+      method: 'POST',
+      body: {
+        episode,
+        voice: $('#voiceSelect').value,
+        speed: Number($('#speedSelect').value),
+        description: state.generated?.description || '',
+        tags: Array.isArray(state.generated?.tags) ? state.generated.tags : [],
+      },
+    });
+    state.activeJobId = res.jobId;
+    updateJobUI(res.job);
+    pollJob(res.jobId);
+  } catch (error) {
+    btn.disabled = false;
+    btn.querySelector('.btn-label').textContent = 'Render video';
+    const errEl = $('#jobError');
+    errEl.textContent = error.message || 'Could not start the render.';
+    errEl.classList.remove('hidden');
+    if (error.data?.activeRenderId) {
+      state.activeJobId = error.data.activeRenderId;
+      pollJob(state.activeJobId);
+    }
+  }
+}
+
+function renderRenders() {
+  const list = $('#recentRenders');
+  const renders = Array.isArray(state.renders) ? state.renders : [];
+  if (renders.length === 0) {
+    list.innerHTML =
+      '<div class="recent-empty">No renders yet. Your finished MP4s will appear here and in <code>out/renders/</code>.</div>';
+    return;
+  }
+  list.innerHTML = renders
+    .map((r) => {
+      const meta = [fmtDate(r.createdAt), r.sizeLabel, r.durationSec ? `${r.durationSec}s` : null]
+        .filter(Boolean)
+        .join(' · ');
+      const href = esc(r.videoUrl);
+      const thumb = r.thumbnailUrl
+        ? `<img class="recent-thumb" src="${esc(r.thumbnailUrl)}" alt="" loading="lazy" />`
+        : '';
+      const thumbLink = r.thumbnailUrl
+        ? `<a class="link" href="${esc(r.thumbnailUrl)}" download="${esc(r.thumbnailFileName || '')}">Download thumbnail</a>`
+        : '';
+      const hasDesc = Boolean(r.description);
+      const descBlock = hasDesc
+        ? `<div class="recent-desc-wrap">
+            <div class="recent-desc-head">
+              <span class="mini-label">Description</span>
+              <button class="btn ghost small" type="button" data-copy-render-desc="${esc(r.fileName)}">Copy description</button>
+            </div>
+            <pre class="small-pre recent-desc">${esc(r.description)}</pre>
+            ${
+              Array.isArray(r.tags) && r.tags.length
+                ? `<div class="recent-desc-head">
+                    <span class="mini-label">Tags</span>
+                    <button class="btn ghost small" type="button" data-copy-render-tags="${esc(r.fileName)}">Copy tags</button>
+                  </div>
+                  <div class="recent-tags">${esc(r.tags.join(', '))}</div>`
+                : ''
+            }
+          </div>`
+        : `<p class="recent-no-desc hint">No description saved for this older render — generate a plan and render again to attach one.</p>`;
+      return `<div class="recent-item">
+        <div class="recent-main">
+          ${thumb}
+          <div class="recent-body">
+            <strong>${esc(r.title || r.fileName)}</strong>
+            <div class="recent-meta">${esc(meta)}</div>
+            <div class="recent-links">
+              <a class="link" href="${href}" download="${esc(r.fileName)}">Download MP4</a>
+              ${thumbLink}
+              <a class="link" href="${href}" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+            </div>
+            ${descBlock}
+          </div>
+        </div>
+      </div>`;
+    })
+    .join('');
+}
+
+async function loadRenders() {
+  try {
+    const data = await api('/api/renders');
+    state.renders = data.renders || [];
+    renderRenders();
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Events + init                                                       */
+/* ------------------------------------------------------------------ */
+
+function bindEvents() {
+  /* Nav */
+  document.addEventListener('click', (event) => {
+    const settingsTrigger = event.target.closest('[data-open-settings]');
+    if (settingsTrigger) {
+      openSettings();
+      return;
+    }
+    const nav = event.target.closest('[data-nav]');
+    if (nav) {
+      showView(nav.dataset.nav);
+      return;
+    }
+    const viewBtn = event.target.closest('[data-view]');
+    if (viewBtn) showView(viewBtn.dataset.view);
+  });
+
+  /* Research */
+  $('#researchForm').addEventListener('submit', handleResearchSubmit);
+  $('#videoSort').addEventListener('change', (event) => {
+    state.sort = event.target.value;
+    renderVideoList();
+  });
+  $('#videoList').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-use-video]');
+    if (!btn || !state.research) return;
+    const video = state.research.videos.find((v) => v.id === btn.dataset.useVideo);
+    if (video) useResearchVideo(video);
+  });
+
+  /* Generate */
+  $('#cFormat').addEventListener('change', () => {
+    updateFormatHint();
+    saveBrief();
+  });
+  $('#cIdea').addEventListener('change', async () => {
+    const preset = await syncPresetFromIdea({force: false});
+    if (preset && preset.topic !== 'general') {
+      toast(`${preset.label} story details applied`);
+    }
+  });
+  $('#createForm').addEventListener('input', saveBrief);
+  $('#createForm').addEventListener('change', saveBrief);
+  $('#createForm').addEventListener('submit', handleGenerateSubmit);
+  $('#inspirationChip').addEventListener('click', (event) => {
+    if (event.target.closest('[data-clear-inspiration]')) clearInspiration();
+  });
+  $('#copyPromptBtn').addEventListener('click', () => {
+    copyText($('#promptText').textContent || '', 'Niche prompt copied');
+  });
+  $('#copyDescBtn').addEventListener('click', () => {
+    copyText(state.generated?.description || '', 'Description copied');
+  });
+  $('#copyTagsBtn').addEventListener('click', () => {
+    copyText((state.generated?.tags || []).join(', '), 'Tags copied');
+  });
+  $('#copyUploadTitleBtn').addEventListener('click', () => {
+    copyText($('#uploadTitle').textContent || '', 'Title copied');
+  });
+  $('#copyUploadDescBtn').addEventListener('click', () => {
+    copyText(state.generated?.description || '', 'Description copied');
+  });
+  $('#copyUploadTagsBtn').addEventListener('click', () => {
+    copyText((state.generated?.tags || []).join(', '), 'Tags copied');
+  });
+  $('#titleList').addEventListener('click', (event) => {
+    const li = event.target.closest('[data-copy-title]');
+    if (li) copyText(li.dataset.copyTitle || '', 'Title copied');
+  });
+  $('#toRenderBtn').addEventListener('click', () => {
+    if (!state.generated) {
+      toast('Generate a prompt and video plan first');
+      return;
+    }
+    updateRenderView();
+    showView('render');
+  });
+
+  /* Render */
+  $('#voiceSelect').addEventListener('change', savePrefs);
+  $('#speedSelect').addEventListener('change', savePrefs);
+  $('#renderBtn').addEventListener('click', handleRenderClick);
+  $('#renderAgainBtn').addEventListener('click', () => {
+    const video = $('#resultVideo');
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    $('#resultPanel').classList.add('hidden');
+    $('#renderReady').classList.remove('hidden');
+    updateRenderView();
+  });
+  $('#refreshRendersBtn').addEventListener('click', loadRenders);
+  $('#recentRenders').addEventListener('click', (event) => {
+    const descBtn = event.target.closest('[data-copy-render-desc]');
+    if (descBtn) {
+      const render = state.renders.find((r) => r.fileName === descBtn.dataset.copyRenderDesc);
+      if (render) copyText(render.description || '', 'Description copied');
+      return;
+    }
+    const tagsBtn = event.target.closest('[data-copy-render-tags]');
+    if (tagsBtn) {
+      const render = state.renders.find((r) => r.fileName === tagsBtn.dataset.copyRenderTags);
+      if (render) copyText((render.tags || []).join(', '), 'Tags copied');
+    }
+  });
+
+  /* Keyboard: Esc handled natively by <dialog> */
+}
+
+async function init() {
+  bindEvents();
+  initSettingsEvents();
+  restorePrefs();
+
+  /* Restore saved inspiration selection */
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS.selected) || 'null');
+    if (saved && saved.title) state.selectedVideo = saved;
+  } catch {
+    state.selectedVideo = null;
+  }
+  renderInspirationChip();
+
+  loadAppliedPreset();
+  await refreshStatus();
+  applyStoredBrief();
+  await syncPresetFromIdea({force: false});
+  renderInspirationChip();
+
+  const [researchRes, generatedRes, rendersRes] = await Promise.allSettled([
+    api('/api/research/latest'),
+    api('/api/generated/latest'),
+    api('/api/renders'),
+  ]);
+
+  if (researchRes.status === 'fulfilled' && researchRes.value?.result) {
+    state.research = researchRes.value.result;
+    renderResearch(state.research);
+  }
+  if (generatedRes.status === 'fulfilled' && generatedRes.value?.result) {
+    state.generated = generatedRes.value.result;
+    renderGenerated(state.generated);
+  }
+  if (rendersRes.status === 'fulfilled') {
+    state.renders = rendersRes.value.renders || [];
+    renderRenders();
+  }
+
+  updateRenderView();
+
+  /* Resume an in-progress render after reload */
+  if (state.status?.activeRenderId) {
+    state.activeJobId = state.status.activeRenderId;
+    showView('render', {scroll: false});
+    pollJob(state.activeJobId);
+  } else {
+    showView('research', {scroll: false});
+  }
+}
+
+init();

@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "title": "Poor Parents vs Rich Parents — The $12 Slime Lesson",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": ["Money Habits", "Parenting", "Personal Finance"]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "word",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_heart",
+    "kokoroSpeed": 1.05,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180
+  },
+  "scenes": [
+    {
+      "kicker": "THE $12 LESSON",
+      "headline": "Poor parents vs. rich parents",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "icon",
+        "icon": "wallet",
+        "label": "Same income. Very different kids.",
+        "glow": "green",
+        "size": 400
+      },
+      "captions": ["Poor", "parents.", "Rich", "parents.", "Same", "income.", "Very", "different", "kids."]
+    },
+    {
+      "headline": "It starts with a $12 slime",
+      "accent": "gold",
+      "duration": 4.5,
+      "visual": {
+        "type": "icon",
+        "icon": "cup",
+        "tag": {"text": "$12", "tone": "gold"},
+        "badge": "x1",
+        "label": "One impulse buy",
+        "glow": "green",
+        "size": 430,
+        "tilt": -4
+      },
+      "captions": ["It", "starts", "with", "a", "$12", "slime."]
+    },
+    {
+      "headline": "The $18 checkout",
+      "accent": "red",
+      "duration": 5,
+      "visual": {
+        "type": "receipt",
+        "title": "Today's expenses",
+        "rows": [
+          {"label": "Slime", "value": "$12", "tone": "red"},
+          {"label": "Snacks", "value": "$2", "tone": "red"},
+          {"label": "Game top-up", "value": "$4", "tone": "red"}
+        ],
+        "total": {"label": "Total", "value": "$18", "tone": "red"}
+      },
+      "captions": ["A", "quick", "$18", "checkout."]
+    },
+    {
+      "headline": "No price tag feels real",
+      "accent": "gold",
+      "duration": 4.5,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {"text": "\"Just tap your card, Dad.\"", "tone": "white", "size": 64},
+          {"text": "\"It's only $120.\"", "tone": "red", "size": 72}
+        ],
+        "sub": "— every kid, everywhere"
+      },
+      "captions": ["Just", "tap", "your", "card,", "Dad."]
+    },
+    {
+      "kicker": "UNIVERSITY OF CAMBRIDGE",
+      "headline": "Money habits form by age 7",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "bars",
+        "label": "Money habits take root early",
+        "prefix": "Habit strength by age",
+        "highlight": "last",
+        "accent": "green",
+        "bars": [
+          {"label": "Age 1", "value": 8},
+          {"label": "Age 2", "value": 16},
+          {"label": "Age 3", "value": 27},
+          {"label": "Age 4", "value": 41},
+          {"label": "Age 5", "value": 58},
+          {"label": "Age 6", "value": 76},
+          {"label": "Age 7", "value": 95}
+        ]
+      },
+      "note": "Money habits are largely set by age 7 — University of Cambridge research (Whitebread & Bingham, 2013).",
+      "captions": ["Cambridge", "researchers", "found", "money", "habits", "form", "by", "age", "seven."]
+    },
+    {
+      "kicker": "REAL-WORLD PRACTICE",
+      "headline": "At 16: the first paycheck",
+      "accent": "green",
+      "duration": 5,
+      "visual": {
+        "type": "progress",
+        "label": "First job at 16",
+        "value": 1,
+        "valueLabel": "100%",
+        "tone": "green",
+        "days": [
+          {"label": "Mon", "active": true},
+          {"label": "Tue", "active": true},
+          {"label": "Wed", "active": true},
+          {"label": "Thu", "active": true},
+          {"label": "Fri", "active": true},
+          {"label": "Sat"},
+          {"label": "Sun"}
+        ]
+      },
+      "captions": ["At", "sixteen,", "a", "first", "job", "changes", "everything."]
+    },
+    {
+      "headline": "Same scenario. Different script.",
+      "accent": "white",
+      "duration": 4.5,
+      "visual": {
+        "type": "checklist",
+        "header": "Same scenario",
+        "items": [
+          {"text": "Same bus route", "tone": "blue"},
+          {"text": "Same six-year-old", "tone": "green"},
+          {"text": "Same $12 slime", "tone": "green"}
+        ]
+      },
+      "captions": ["Same", "bus", "route.", "Same", "six-year-old.", "Same", "$12", "slime.", "Different", "script."]
+    },
+    {
+      "kicker": "STEP 1 · SPLIT THE WORK",
+      "headline": "Chores are free. Jobs pay.",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Chores",
+          "icon": "house",
+          "text": ["Make your bed", "Free. It's family."],
+          "tone": "blue"
+        },
+        "right": {
+          "title": "Paid jobs",
+          "icon": "car",
+          "text": ["Wash the car: $3", "Fold laundry: $1.50"],
+          "tone": "green"
+        },
+        "bottomIcon": "sparkles"
+      },
+      "captions": ["Chores", "are", "free.", "Paid", "jobs", "earn", "extra."]
+    },
+    {
+      "kicker": "STEP 2",
+      "headline": "Three clear jars",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "jars",
+        "header": "Every dollar gets a job",
+        "jars": [
+          {"label": "Spend", "tone": "gold", "fill": 0.35},
+          {"label": "Save", "tone": "green", "fill": 0.58},
+          {"label": "Give", "tone": "blue", "fill": 0.2}
+        ]
+      },
+      "captions": ["Spend.", "Save.", "Give.", "Every", "dollar", "gets", "a", "job."]
+    },
+    {
+      "kicker": "STEP 3",
+      "headline": "Bonus what they save",
+      "accent": "gold",
+      "duration": 5.5,
+      "visual": {
+        "type": "jar",
+        "label": "Save jar",
+        "amountText": "$25",
+        "fill": 0.5,
+        "tone": "green",
+        "bonus": {"text": "DAD BONUS +$5", "tone": "gold"},
+        "goal": {"icon": "bike", "label": "$120 bike", "note": "The goal stays visible"}
+      },
+      "captions": ["Save", "$25,", "and", "Dad", "adds", "a", "$5", "bonus."]
+    },
+    {
+      "headline": "Back at the store",
+      "accent": "green",
+      "duration": 4.5,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {"text": "\"You can have it —\"", "tone": "white", "size": 70},
+          {"text": "\"with your own money.\"", "tone": "green", "size": 74}
+        ],
+        "sub": "— the rich parent, back at the store"
+      },
+      "captions": ["You", "can", "have", "it,", "with", "your", "own", "money."]
+    },
+    {
+      "kicker": "THE PRICE IN REAL WORK",
+      "headline": "$12 = 4 car washes",
+      "accent": "green",
+      "duration": 5,
+      "visual": {
+        "type": "items",
+        "columns": 4,
+        "items": [
+          {"icon": "car", "label": "Car wash", "value": "$3.00", "tone": "green"},
+          {"icon": "car", "label": "Car wash", "value": "$3.00", "tone": "green"},
+          {"icon": "car", "label": "Car wash", "value": "$3.00", "tone": "green"},
+          {"icon": "car", "label": "Car wash", "value": "$3.00", "tone": "green"}
+        ]
+      },
+      "captions": ["That", "slime", "is", "four", "car", "washes.", "Earned,", "not", "granted."]
+    },
+    {
+      "kicker": "THE COMPOUND EFFECT",
+      "headline": "Same habit. Different decades.",
+      "accent": "white",
+      "duration": 6,
+      "visual": {
+        "type": "balance",
+        "left": {"value": "$12", "label": "spent at age 6", "tone": "white"},
+        "right": {"value": "$12,000", "label": "saved by age 25", "tone": "green"},
+        "tilt": 0.85
+      },
+      "note": "Illustrative example, not financial advice. Small, repeated savings add up.",
+      "captions": ["A", "saving", "habit", "turns", "small", "money", "into", "real", "money."]
+    },
+    {
+      "kicker": "THREE MONTHS LATER",
+      "headline": "The bike, bought by them",
+      "accent": "green",
+      "duration": 5,
+      "visual": {
+        "type": "jar",
+        "label": "Save jar",
+        "amountText": "$120",
+        "fill": 1,
+        "tone": "green",
+        "bonus": {"text": "GOAL REACHED", "tone": "green"},
+        "goal": {"icon": "bike", "label": "$120 bike", "note": "Earned over 3 months"}
+      },
+      "captions": ["Three", "months", "later,", "the", "bike", "is", "paid", "for.", "By", "them."]
+    },
+    {
+      "kicker": "THE DIFFERENCE",
+      "headline": "Two parents. Two lessons.",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Poor parents",
+          "icon": "wallet",
+          "text": ["Gives money", "Solves it for them"],
+          "tone": "red"
+        },
+        "right": {
+          "title": "Rich parents",
+          "icon": "cap",
+          "text": ["Teaches earning", "Lets them solve it"],
+          "tone": "green"
+        },
+        "bottomIcon": "cup"
+      },
+      "captions": ["Poor", "parents", "give", "money.", "Rich", "parents", "teach", "earning."]
+    },
+    {
+      "kicker": "QUICK QUIZ",
+      "headline": "Which pattern shows up more often?",
+      "accent": "white",
+      "duration": 5.5,
+      "visual": {
+        "type": "choice",
+        "revealDelay": 1.6,
+        "options": [
+          {"key": "A", "text": "Give money now", "tone": "red"},
+          {"key": "B", "text": "Teach them to earn", "correct": true}
+        ]
+      },
+      "captions": ["Which", "pattern", "shows", "up", "more", "often?"]
+    },
+    {
+      "kicker": "THE TAKEAWAY",
+      "headline": "",
+      "accent": "green",
+      "duration": 4.5,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {"text": "Give less.", "tone": "white", "size": 96},
+          {"text": "Teach more.", "tone": "green", "size": 104}
+        ],
+        "sub": "The best money lesson is the one they earn."
+      },
+      "captions": ["Give", "less.", "Teach", "more."]
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": ["Money Habits", "Parenting", "Personal Finance"],
+        "followText": "Subscribe for daily money lessons"
+      },
+      "captions": ["Subscribe", "for", "simple", "money", "habits", "kids", "understand."]
+    }
+  ]
+}

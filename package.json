@@ -1,0 +1,33 @@
+{
+  "name": "daily-motive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boring Cents — research viral money-habits videos, generate a niche prompt + script, and render a vertical Short (Remotion + Kokoro).",
+  "scripts": {
+    "app": "node app/server.mjs",
+    "studio": "node scripts/studio.mjs",
+    "studio:source": "node scripts/studio.mjs --script src/data/episode.json",
+    "setup:tts": "bash scripts/setup-tts.sh",
+    "narrate": "node scripts/narrate.mjs",
+    "render": "node scripts/render.mjs",
+    "render:example": "node scripts/render.mjs --script src/data/episode.json --out out/episode.mp4",
+    "render:narrated": "node scripts/render.mjs --script src/data/episode.narrated.json --out out/episode-narrated.mp4",
+    "still": "node scripts/render.mjs --script src/data/episode.json --out out/thumbnail.png --still 3",
+    "still:narrated": "node scripts/render.mjs --script src/data/episode.narrated.json --out out/narrated-still.png --still 3",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.venv-tts/
+models/
+out/
+*.log
+.DS_Store
+.data/

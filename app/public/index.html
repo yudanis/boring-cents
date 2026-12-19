@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Boring Cents — Simple Video Studio</title>
+    <meta
+      name="description"
+      content="Research viral money-habits videos, generate a niche prompt and script, and render a Boring Cents short — all in one simple local app."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <button class="brand" type="button" data-nav="research" aria-label="Boring Cents home">
+        <span class="coin-mark" aria-hidden="true">¢</span>
+        <span class="brand-text">
+          <strong>Boring Cents</strong>
+          <small>Money habits, boringly simple.</small>
+        </span>
+      </button>
+
+      <nav class="workflow" aria-label="Workflow">
+        <button class="workflow-step active" type="button" data-view="research">
+          <span class="num">1</span><span>Research</span>
+        </button>
+        <button class="workflow-step" type="button" data-view="create">
+          <span class="num">2</span><span>Generate</span>
+        </button>
+        <button class="workflow-step" type="button" data-view="render">
+          <span class="num">3</span><span>Render</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <span id="apiStatusPill" class="pill status-pill">Checking…</span>
+        <button id="openSettingsBtn" class="btn ghost small" type="button">API key</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ============================================================ -->
+      <!-- 1 · RESEARCH                                                 -->
+      <!-- ============================================================ -->
+      <section id="view-research" class="view active" aria-labelledby="researchTitle">
+        <div class="view-head">
+          <p class="eyebrow">Step 1 · Research</p>
+          <h1 id="researchTitle">Find what’s already going viral</h1>
+          <p class="lede">
+            Search YouTube for <strong>outlier videos</strong> in your niche — clips that crush their
+            channel’s average views — then borrow the hook pattern, not the video.
+          </p>
+        </div>
+
+        <form id="researchForm" class="card research-form">
+          <div class="field span-2">
+            <label for="rQuery">Niche / keyword</label>
+            <input
+              id="rQuery"
+              name="query"
+              type="text"
+              value="money habits for adults"
+              placeholder="e.g. money habits for adults"
+              maxlength="120"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="rTimeframe">Timeframe</label>
+            <select id="rTimeframe" name="timeframeDays">
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="180">Last 6 months</option>
+              <option value="365" selected>Last 12 months</option>
+              <option value="0">Any time</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rRegion">Region</label>
+            <select id="rRegion" name="regionCode">
+              <option value="" selected>Worldwide</option>
+              <option value="US">United States</option>
+              <option value="GB">United Kingdom</option>
+              <option value="CA">Canada</option>
+              <option value="AU">Australia</option>
+              <option value="IN">India</option>
+              <option value="PH">Philippines</option>
+              <option value="NG">Nigeria</option>
+              <option value="KE">Kenya</option>
+              <option value="ZA">South Africa</option>
+              <option value="SG">Singapore</option>
+              <option value="AE">United Arab Emirates</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rOrder">Discover by</label>
+            <select id="rOrder" name="order">
+              <option value="viewCount" selected>Most viewed</option>
+              <option value="relevance">Relevance</option>
+              <option value="date">Newest</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rMinViews">Minimum views</label>
+            <select id="rMinViews" name="minViews">
+              <option value="0">Any views</option>
+              <option value="1000">1K+ views</option>
+              <option value="10000" selected>10K+ views</option>
+              <option value="100000">100K+ views</option>
+              <option value="1000000">1M+ views</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <label class="checkbox">
+              <input id="rShorts" type="checkbox" checked />
+              <span>Shorts only (≤ 3 min)</span>
+            </label>
+            <button id="researchBtn" class="btn primary" type="submit">
+              <span class="btn-label">Research niche</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="researchError" class="alert error hidden" role="alert"></div>
+
+        <div id="researchLoading" class="loading-card hidden" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong>Searching YouTube and scoring viral potential…</strong>
+            <p class="hint">
+              One search usually takes 2–5 seconds and uses ~102 API quota units. If results are
+              thin it also runs a broader keyword search (~204 units total).
+            </p>
+          </div>
+        </div>
+
+        <div id="researchResults" class="hidden">
+          <div id="researchNotice" class="notice hidden"></div>
+
+          <div id="researchStats" class="stat-grid"></div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>What the winners do</h3>
+                <span class="pill subtle">Insights</span>
+              </div>
+              <ul id="insightList" class="insights"></ul>
+              <div class="mini-label">Title patterns in the top 10</div>
+              <div id="titlePatterns" class="chips"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Top hooks</h3>
+                <span class="pill subtle">Click “Use as inspiration”</span>
+              </div>
+              <ol id="topHooks" class="top-hooks"></ol>
+              <div id="keywordsLine" class="small-note"></div>
+            </div>
+          </div>
+
+          <div class="list-head">
+            <div>
+              <h2>Videos ranked by viral potential</h2>
+              <p id="researchMeta" class="hint"></p>
+            </div>
+            <div class="sort-wrap">
+              <label for="videoSort" class="mini-label">Sort</label>
+              <select id="videoSort">
+                <option value="score" selected>Viral score</option>
+                <option value="views">Views</option>
+                <option value="outlier">Outlier multiple</option>
+                <option value="recent">Newest</option>
+                <option value="engagement">Engagement</option>
+              </select>
+            </div>
+          </div>
+          <div id="videoList" class="video-list"></div>
+          <p class="legend">
+            <strong>Viral score</strong> = 35% reach (log views) + 30% outlier (views ÷ channel’s
+            average views, with a 5K-view floor) + 20% engagement (confidence-weighted under 5K
+            views) + 15% recency. <strong>Outlier</strong> shows how many times a video beat its own
+            channel’s average — a better signal than raw views alone. Videos under your minimum
+            views are hidden unless nothing passes the filter.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2 · GENERATE                                                 -->
+      <!-- ============================================================ -->
+      <section id="view-create" class="view" aria-labelledby="createTitle">
+        <div class="view-head">
+          <p class="eyebrow">Step 2 · Generate</p>
+          <h1 id="createTitle">Turn an idea into a ready-to-render plan</h1>
+          <p class="lede">
+            No AI key needed. Write your angle — or pull one from Research — and get a reusable
+            <strong>niche prompt</strong>, title options, and a complete scene-by-scene money-habits
+            story.
+          </p>
+        </div>
+
+        <div class="create-grid">
+          <form id="createForm" class="card form-card">
+            <div class="field">
+              <label for="cIdea">Video idea / niche angle</label>
+              <textarea
+                id="cIdea"
+                rows="3"
+                maxlength="160"
+                placeholder="Why your paycheck disappears by Friday"
+                required
+              >Why your paycheck disappears by Friday</textarea>
+              <p class="hint">One clear promise — this becomes the episode title and prompt topic.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="cFormat">Story format</label>
+                <select id="cFormat"></select>
+              </div>
+              <div class="field">
+                <label for="cHeadline">Hook headline <span class="optional">optional</span></label>
+                <input
+                  id="cHeadline"
+                  type="text"
+                  maxlength="70"
+                  placeholder="Auto from format"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <p id="formatHint" class="hint format-hint"></p>
+
+            <div id="inspirationChip" class="inspiration hidden"></div>
+
+            <details class="advanced" id="detailsBox">
+              <summary>Story details <span>used in the script &amp; visuals</span></summary>
+              <div class="details-grid">
+                <div class="field">
+                  <label for="cItem">Everyday item</label>
+                  <input id="cItem" type="text" value="takeaway lunch" maxlength="30" />
+                </div>
+                <div class="field">
+                  <label for="cCost">Item cost ($)</label>
+                  <input id="cCost" type="number" value="12" min="1" max="9999" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cCheckout">Checkout total ($)</label>
+                  <input id="cCheckout" type="number" value="18" min="1" max="99999" step="1" />
+                </div>
+                <div class="field">
+                  <label for="cStatAge">Habit window (weeks on chart)</label>
+                  <input id="cStatAge" type="number" value="10" min="3" max="12" step="1" />
+                </div>
+                <div class="field full">
+                  <label for="cStatClaim">Key stat / claim</label>
+                  <input
+                    id="cStatClaim"
+                    type="text"
+                    value="Habits take about 66 days to stick"
+                    maxlength="90"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="cStatSource">Source / kicker</label>
+                  <input
+                    id="cStatSource"
+                    type="text"
+                    value="University College London"
+                    maxlength="70"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="cTakeaway">Takeaway</label>
+                  <input id="cTakeaway" type="text" value="Save first. Spend second." maxlength="90" />
+                </div>
+                <div class="field">
+                  <label for="cGoalItem">Savings goal item</label>
+                  <input id="cGoalItem" type="text" value="weekend trip" maxlength="30" />
+                </div>
+                <div class="field">
+                  <label for="cGoalAmount">Goal amount ($)</label>
+                  <input id="cGoalAmount" type="number" value="120" min="1" max="99999" />
+                </div>
+                <div class="field">
+                  <label for="cSaveAmount">Save jar starts at ($)</label>
+                  <input id="cSaveAmount" type="number" value="25" min="1" max="99999" />
+                </div>
+                <div class="field">
+                  <label for="cBonusAmount">Savings bonus ($)</label>
+                  <input id="cBonusAmount" type="number" value="5" min="1" max="99999" />
+                </div>
+                <div class="field">
+                  <label for="cMonths">Months to goal</label>
+                  <input id="cMonths" type="number" value="3" min="1" max="36" />
+                </div>
+                <div class="field">
+                  <label for="cCta">Outro button text</label>
+                  <input
+                    id="cCta"
+                    type="text"
+                    value="Subscribe for daily money lessons"
+                    maxlength="60"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="cOutro">Outro narration (spoken)</label>
+                  <input
+                    id="cOutro"
+                    type="text"
+                    value="Subscribe for simple money habits that stick."
+                    maxlength="110"
+                  />
+                </div>
+              </div>
+            </details>
+
+            <button id="generateBtn" class="btn primary wide" type="submit">
+              <span class="btn-label">Generate niche prompt + video plan</span>
+            </button>
+          </form>
+
+          <div class="output-col">
+            <div id="generateEmpty" class="card empty-card">
+              <div class="empty-icon" aria-hidden="true">✦</div>
+              <h3>Your prompt &amp; video plan will appear here</h3>
+              <p>
+                Tweak the idea, pick a format, and click <strong>Generate</strong>. You’ll get a
+                niche prompt you can reuse anywhere, plus a full Boring Cents episode ready to
+                render.
+              </p>
+              <ul class="empty-list">
+                <li><span>1</span> A reusable niche prompt (copy &amp; paste into any AI tool)</li>
+                <li><span>2</span> 5 title ideas, hooks, description &amp; tags</li>
+                <li><span>3</span> 18 scenes with visuals and word captions</li>
+                <li><span>4</span> One click to a voiced 9:16 MP4</li>
+              </ul>
+            </div>
+
+            <div id="generateOutput" class="hidden">
+              <div class="card prompt-card">
+                <div class="card-head">
+                  <div>
+                    <h3>Niche prompt</h3>
+                    <p class="hint">Copy this into any AI writer or video generator.</p>
+                  </div>
+                  <button id="copyPromptBtn" class="btn ghost small" type="button">Copy prompt</button>
+                </div>
+                <pre id="promptText" class="prompt-pre"></pre>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>Title &amp; hook options</h3>
+                  <span class="pill subtle">Click a title to copy</span>
+                </div>
+                <ul id="titleList" class="title-list"></ul>
+                <div class="mini-label">Opening lines</div>
+                <ul id="hookList" class="hook-list"></ul>
+                <div class="desc-block">
+                  <div class="desc-head">
+                    <h3>YouTube description</h3>
+                    <button id="copyDescBtn" class="btn ghost small" type="button">Copy description</button>
+                  </div>
+                  <pre id="descText" class="small-pre"></pre>
+                  <div class="desc-head tags-head">
+                    <span class="mini-label">Tags</span>
+                    <button id="copyTagsBtn" class="btn ghost small" type="button">Copy tags</button>
+                  </div>
+                  <div id="tagsWrap" class="tags-wrap"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h3>Video plan</h3>
+                  <span id="planMeta" class="pill"></span>
+                </div>
+                <ol id="sceneList" class="scene-list"></ol>
+                <button id="toRenderBtn" class="btn primary wide" type="button">
+                  Continue to render →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 3 · RENDER                                                   -->
+      <!-- ============================================================ -->
+      <section id="view-render" class="view" aria-labelledby="renderTitle">
+        <div class="view-head">
+          <p class="eyebrow">Step 3 · Render</p>
+          <h1 id="renderTitle">Pick a voice. Get your MP4.</h1>
+          <p class="lede">
+            Voiceover, word-by-word captions, scene timings and the final 9:16 video are produced
+            automatically. Renders usually take about 1–2 minutes.
+          </p>
+        </div>
+
+        <div class="render-grid">
+          <div class="card render-card">
+            <div id="renderEmpty" class="empty-inline">
+              <div class="empty-icon" aria-hidden="true">🎬</div>
+              <h3>No video plan loaded yet</h3>
+              <p class="hint">Generate a prompt and video plan first, then come back here to render.</p>
+              <button class="btn primary" type="button" data-nav="create">Go to Generate →</button>
+            </div>
+
+            <div id="renderReady" class="hidden">
+              <div class="loaded-plan">
+                <span class="mini-label">Loaded plan</span>
+                <strong id="renderPlanTitle"></strong>
+                <span id="renderPlanMeta" class="hint"></span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="voiceSelect">Voice</label>
+                  <select id="voiceSelect">
+                    <option value="af_heart">Heart — warm female (US)</option>
+                    <option value="af_bella">Bella — bright female (US)</option>
+                    <option value="af_sarah">Sarah — calm female (US)</option>
+                    <option value="am_michael">Michael — warm male (US)</option>
+                    <option value="am_fenrir">Fenrir — deeper male (US)</option>
+                    <option value="bm_george">George — male (UK)</option>
+                    <option value="bf_emma">Emma — female (UK)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="speedSelect">Pace</label>
+                  <select id="speedSelect">
+                    <option value="0.95">Relaxed (0.95×)</option>
+                    <option value="1" selected>Natural (1.0×)</option>
+                    <option value="1.05">Lively (1.05×)</option>
+                    <option value="1.1">Energetic (1.1×)</option>
+                    <option value="1.15">Fast (1.15×)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="renderWarn" class="alert warn hidden"></div>
+
+              <button id="renderBtn" class="btn primary wide" type="button">
+                <span class="btn-label">Render video</span>
+              </button>
+              <p class="hint">
+                Output: 1080×1920, 30 fps, H.264 + AAC. Uses the built-in Boring Cents template
+                with your watermark and Subscribe outro.
+              </p>
+            </div>
+
+            <div id="jobPanel" class="job-panel hidden" aria-live="polite">
+              <div class="job-head">
+                <strong id="jobStep">Starting render…</strong>
+                <span id="jobPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="jobBar" class="progress-fill"></div>
+              </div>
+              <pre id="jobLog" class="job-log"></pre>
+              <div id="jobError" class="alert error hidden" role="alert"></div>
+            </div>
+
+            <div id="resultPanel" class="result-panel hidden">
+              <video id="resultVideo" controls playsinline preload="metadata"></video>
+              <div class="result-actions">
+                <a id="downloadLink" class="btn primary" download>Download MP4</a>
+                <button id="renderAgainBtn" class="btn ghost" type="button">Render another</button>
+              </div>
+              <p id="resultMeta" class="hint result-meta"></p>
+
+              <div id="uploadKit" class="upload-kit">
+                <div class="upload-kit-head">
+                  <h3>Upload kit</h3>
+                  <span class="pill subtle">Thumbnail + description</span>
+                </div>
+                <div class="upload-kit-grid">
+                  <div class="upload-thumb-wrap">
+                    <img id="resultThumb" class="upload-thumb" alt="Video thumbnail" />
+                    <div class="upload-thumb-fallback" id="resultThumbFallback">No thumbnail yet</div>
+                    <a id="downloadThumbLink" class="btn ghost small" download>Download JPG</a>
+                  </div>
+                  <div class="upload-copy">
+                    <div class="upload-row">
+                      <span class="mini-label">Title</span>
+                      <div class="upload-value" id="uploadTitle"></div>
+                      <button id="copyUploadTitleBtn" class="btn ghost small" type="button">Copy title</button>
+                    </div>
+                    <div class="upload-row">
+                      <span class="mini-label">Description</span>
+                      <pre id="uploadDesc" class="small-pre upload-desc"></pre>
+                      <button id="copyUploadDescBtn" class="btn ghost small" type="button">Copy description</button>
+                    </div>
+                    <div class="upload-row">
+                      <span class="mini-label">Tags</span>
+                      <div class="upload-value tags-text" id="uploadTags"></div>
+                      <button id="copyUploadTagsBtn" class="btn ghost small" type="button">Copy tags</button>
+                    </div>
+                  </div>
+                </div>
+                <p class="hint">
+                  Thumbnail is a clean still from the hook scene, saved next to the MP4 in
+                  <code>out/renders/</code>. For YouTube Shorts you can also pick a frame in
+                  YouTube Studio; the JPG works for regular uploads, TikTok and Reels covers.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card recent-card">
+            <div class="card-head">
+              <h3>Recent renders</h3>
+              <button id="refreshRendersBtn" class="btn ghost small" type="button">Refresh</button>
+            </div>
+            <div id="recentRenders" class="recent-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- API key dialog -->
+    <dialog id="settingsDialog" class="modal">
+      <form id="settingsForm">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Setup</p>
+            <h2>YouTube Data API key</h2>
+          </div>
+          <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close">×</button>
+        </div>
+        <p class="hint modal-lede">
+          The research tool uses YouTube’s official free API. Your key is stored only on this
+          computer in <code>.data/settings.json</code> and is sent only to Google.
+        </p>
+        <ol class="steps-help">
+          <li>
+            Open
+            <a
+              href="https://console.cloud.google.com/apis/library/youtube.googleapis.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Google Cloud Console → YouTube Data API v3</a
+            >
+            and enable it.
+          </li>
+          <li>Go to <strong>Credentials → Create credentials → API key</strong>.</li>
+          <li>Copy the key (usually starts with <code>AIza</code>) and paste it below.</li>
+        </ol>
+        <div class="field">
+          <label for="apiKeyInput">API key</label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="AIza…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <p id="apiKeyHint" class="hint"></p>
+        </div>
+        <p class="hint">
+          Free quota: 10,000 units/day ≈ 95+ research searches. No billing account needed.
+        </p>
+        <div id="settingsError" class="alert error hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button id="removeKeyBtn" class="btn danger-ghost hidden" type="button">Remove key</button>
+          <span class="spacer"></span>
+          <button id="cancelSettingsBtn" class="btn ghost" type="button">Cancel</button>
+          <button class="btn primary" type="submit">Save key</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
