@@ -1,0 +1,47 @@
+services:
+  app:
+    build: .
+    image: boring-cents:latest
+    restart: unless-stopped
+    init: true
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3210
+      NODE_ENV: production
+    ports:
+      # Bound to localhost by default. For a public server, put Caddy in
+      # front with `--profile proxy` and point DOMAIN at your domain.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3210}:3210"
+    volumes:
+      # API key, research cache, generated plans, render jobs metadata.
+      - app-data:/app/.data
+      # Finished MP4s + thumbnails (out/renders/<slug>-<id>.mp4|.jpg).
+      - app-renders:/app/out/renders
+    # Chromium needs shared memory; 1 GB avoids crashes during long renders.
+    shm_size: "1gb"
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    environment:
+      # Leave unset for plain HTTP on port 80, or set DOMAIN=studio.example.com
+      # (with an A/AAAA record pointing at this server) for automatic HTTPS.
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  app-data:
+  app-renders:
+  caddy-data:
+  caddy-config:

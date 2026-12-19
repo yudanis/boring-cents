@@ -1,0 +1,12 @@
+# Caddy reverse proxy for the Boring Cents app.
+# Used by the optional `caddy` service in docker-compose.yml:
+#
+#   docker compose --profile proxy up -d --build
+#
+# With DOMAIN unset it serves plain HTTP on :80.
+# With DOMAIN=studio.example.com it obtains and renews a Let's Encrypt
+# certificate automatically (ports 80/443 must be reachable).
+{$DOMAIN::80} {
+	encode zstd gzip
+	reverse_proxy app:3210
+}

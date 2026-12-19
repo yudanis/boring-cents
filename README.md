@@ -93,6 +93,48 @@ The app is local-only by default (`127.0.0.1`). Set `HOST=0.0.0.0` or `PORT` in 
 
 ---
 
+## Deploy with Docker (VPS)
+
+The repo includes a self-contained Docker image (`Dockerfile`) and Compose stack (`docker-compose.yml` with an optional Caddy HTTPS proxy).
+
+**What's in the image:** Node 22, Python 3 + Kokoro TTS (venv + model baked in), ffmpeg, Remotion's Linux Chrome Headless Shell, and all npm dependencies. Build takes a few minutes and downloads ~1 GB (the image is ~1.9 GB).
+
+**Quick start on any Linux VPS (4 GB RAM minimum, 8 GB comfortable):**
+
+```bash
+git clone https://github.com/yudanis/boring-cents.git
+cd boring-cents
+cp .env.example .env                 # optional: change APP_PORT or DOMAIN
+docker compose up -d --build         # → http://localhost:3210
+docker compose logs -f app           # follow startup / render logs
+```
+
+Open `http://SERVER_IP:3210` if you set `APP_BIND=0.0.0.0` in `.env`; by default the app port is bound to `127.0.0.1` only.
+
+**HTTPS with Caddy (optional profile):**
+
+1. Point a domain's DNS `A`/`AAAA` record at the server.
+2. In `.env` set `DOMAIN=studio.example.com` (leave `APP_BIND=127.0.0.1`).
+3. Open ports 80 and 443 on the firewall, then run:
+
+```bash
+docker compose --profile proxy up -d --build
+```
+
+Caddy automatically obtains and renews a Let's Encrypt certificate and proxies to the app over the Compose network. With `DOMAIN` empty and the proxy profile enabled, it serves plain HTTP on port 80.
+
+**Persistence and updates:**
+
+- `app-data` volume → `.data/` (API key/settings, cached research, last generated plan, jobs metadata)
+- `app-renders` volume → `out/renders/` (finished MP4s + thumbnail JPGs)
+- `caddy-data` / `caddy-config` volumes → TLS certificates and Caddy config
+- Update after pulling new code: `git pull && docker compose up -d --build`
+- Reset all app data: `docker compose down -v` (deletes volumes — API key and renders included)
+
+**Important before exposing it publicly:** the app currently has **no user accounts or billing**, one shared API key, and one global render queue. Run it on a private network / behind a VPN or IP allowlist, or add authentication and per-user storage first — the Compose proxy serves whatever the app exposes to anyone who can reach it.
+
+---
+
 ## Under the hood — Remotion engine & JSON reference
 
 The rest of this README documents the rendering engine and JSON format that the app builds on. You can still edit episodes by hand or open the full Remotion Studio.
