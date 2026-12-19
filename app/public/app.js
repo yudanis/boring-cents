@@ -52,6 +52,7 @@ const state = {
   sort: 'score',
   view: 'research',
   appliedPreset: null,
+  promptRefreshSeq: 0,
 };
 
 const LS = {
@@ -556,8 +557,13 @@ function renderVideoList() {
 
 function guessFormat(title) {
   const t = String(title || '').toLowerCase();
+  if (/\b(motivation|motivational|never\s+give\s+up|never\s+quit|discipline|consistency|aura|polarexpress)\b/.test(t)) {
+    return 'system';
+  }
   if (/\b(myth|truth|born|really|secret)\b/.test(t)) return 'myth';
-  if (/\b(mistake|stop|don't|never|instead|wrong|avoid)\b/.test(t)) return 'mistake';
+  if (/\b(mistake|stop|don't|instead|wrong|avoid)\b|\bnever\b(?!\s+(?:give\s+up|quit))/.test(t)) {
+    return 'mistake';
+  }
   if (/\b(jars?|method|system|steps?|rule|routine|phrases|ways?|habits?)\b/.test(t)) return 'system';
   return 'contrast';
 }
@@ -590,14 +596,17 @@ async function useResearchVideo(video) {
   renderInspirationChip();
   showView('create');
   const preset = await syncPresetFromIdea({force: true});
-  if (preset && preset.topic !== 'general') {
-    toast(`${preset.label} story details loaded — tweak, then Generate`);
-  } else {
-    toast('Hook loaded — tweak the idea, then Generate');
+  const result = await refreshPromptFromInspiration();
+  if (result) {
+    toast(
+      preset && preset.topic !== 'general'
+        ? `Niche prompt adapted · ${preset.label} story details loaded`
+        : 'Niche prompt adapted to the inspired video',
+    );
   }
 }
 
-function clearInspiration() {
+async function clearInspiration() {
   state.selectedVideo = null;
   try {
     localStorage.removeItem(LS.selected);
@@ -605,6 +614,10 @@ function clearInspiration() {
     /* ignore */
   }
   renderInspirationChip();
+  if (state.generated) {
+    const result = await refreshPromptFromInspiration();
+    if (result) toast('Inspiration removed — niche prompt refreshed');
+  }
 }
 
 function renderInspirationChip() {
@@ -748,6 +761,13 @@ async function syncPresetFromIdea({force = false} = {}) {
   if (!force && !detailsUntouched()) return null;
   setDetailFields(preset.details);
   rememberPreset(preset.details);
+  if (preset.topic === 'motivation') {
+    const formatSelect = $('#cFormat');
+    if (formatSelect && [...formatSelect.options].some((o) => o.value === 'system')) {
+      formatSelect.value = 'system';
+      updateFormatHint();
+    }
+  }
   saveBrief();
   return preset;
 }
@@ -774,6 +794,57 @@ function buildResearchContext() {
     keywords: state.research?.keywords ?? [],
     demo: state.research?.demo ?? null,
   };
+}
+
+/** Regenerate the plan + niche prompt right away when the inspiration changes. */
+async function refreshPromptFromInspiration() {
+  const idea = $('#cIdea')?.value.trim();
+  if (!idea) return null;
+  const seq = ++state.promptRefreshSeq;
+  const btn = $('#generateBtn');
+  const promptEl = $('#promptText');
+  const note = $('#promptInspiredNote');
+  const output = $('#generateOutput');
+  const empty = $('#generateEmpty');
+  const previousPrompt = promptEl ? promptEl.textContent : '';
+  if (btn) setLoading(btn, true, 'Updating prompt…');
+  if (empty) empty.classList.add('hidden');
+  if (output) output.classList.remove('hidden');
+  if (note) {
+    note.textContent = state.selectedVideo
+      ? `Adapting from inspired video: “${state.selectedVideo.title}”…`
+      : 'Updating prompt…';
+    note.classList.remove('hidden');
+  }
+  if (promptEl) {
+    promptEl.textContent = state.selectedVideo
+      ? `Updating niche prompt from “${state.selectedVideo.title}”…`
+      : 'Removing the inspired video from this niche prompt…';
+  }
+  try {
+    await syncPresetFromIdea({force: false});
+    const brief = collectBrief();
+    brief.idea = idea;
+    saveBrief();
+    const result = await api('/api/generate', {
+      method: 'POST',
+      body: {brief, researchContext: buildResearchContext()},
+    });
+    if (seq !== state.promptRefreshSeq) return null;
+    state.generated = result;
+    syncDetailsFromBrief(result.brief);
+    renderGenerated(result);
+    updateRenderView();
+    return result;
+  } catch (error) {
+    if (seq === state.promptRefreshSeq) {
+      if (promptEl) promptEl.textContent = previousPrompt;
+      toast(error.message || 'Could not update the niche prompt');
+    }
+    return null;
+  } finally {
+    if (seq === state.promptRefreshSeq && btn) setLoading(btn, false);
+  }
 }
 
 async function loadLatestGenerated() {
@@ -848,6 +919,18 @@ function renderGenerated(result) {
 
   $('#promptText').textContent = result.prompt || '';
   $('#descText').textContent = result.description || '';
+  const inspiredTitle =
+    result.researchContext?.selectedVideo?.title ||
+    result.researchContext?.video?.title ||
+    result.meta?.inspiredBy ||
+    null;
+  const inspiredNote = $('#promptInspiredNote');
+  if (inspiredNote) {
+    inspiredNote.textContent = inspiredTitle
+      ? `Auto-adapted from inspired video: “${inspiredTitle}”`
+      : 'Pick a video in Research → “Use as inspiration” to auto-adapt this prompt.';
+    inspiredNote.classList.remove('hidden');
+  }
 
   $('#titleList').innerHTML = (result.titles || [])
     .map(
@@ -865,7 +948,9 @@ function renderGenerated(result) {
 
   const meta = result.meta || {};
   const sceneCount = result.episode?.scenes?.length ?? meta.sceneCount ?? 0;
-  $('#planMeta').textContent = `${sceneCount} scenes · ~${meta.estimatedSeconds ?? '—'}s voiced · ${meta.formatLabel || ''}`;
+  const topicSuffix =
+    meta.topicLabel && meta.topic && meta.topic !== 'general' ? ` · ${meta.topicLabel}` : '';
+  $('#planMeta').textContent = `${sceneCount} scenes · ~${meta.estimatedSeconds ?? '—'}s voiced · ${meta.formatLabel || ''}${topicSuffix}`;
 
   const scenes = result.episode?.scenes || [];
   $('#sceneList').innerHTML = scenes
@@ -1352,6 +1437,17 @@ async function init() {
   if (rendersRes.status === 'fulfilled') {
     state.renders = rendersRes.value.renders || [];
     renderRenders();
+  }
+
+  /* Keep the saved niche prompt in sync with the currently selected inspiration. */
+  if (state.generated) {
+    const currentId = state.selectedVideo?.id || null;
+    const promptId = state.generated?.researchContext?.selectedVideo?.id || null;
+    const currentTitle = state.selectedVideo?.title || null;
+    const promptInspired = state.generated?.meta?.inspiredBy || null;
+    if (currentId !== promptId || currentTitle !== promptInspired) {
+      refreshPromptFromInspiration();
+    }
   }
 
   updateRenderView();

@@ -28,7 +28,7 @@ Use a different port if needed: `npm run app -- --port=3211`.
 - Enter a niche keyword (default: `money habits for adults`), timeframe (default last 12 months), region, sort order, and minimum views (default 10K+).
 - The app calls YouTube Data API v3 (`search.list` → `videos.list` → `channels.list`) and scores each video:
   **viral score** = 35% reach (log views) + 30% outlier (`views ÷ channel's average views`, with a 5K-view floor) + 20% engagement (`likes + comments ÷ views`, confidence-weighted under 5K views) + 15% recency. Videos under the minimum views are hidden; if nothing passes, the filter is relaxed and the page says so. On a thin result set the app also runs a broader keyword search (e.g. `money habits for adults` → `money habits`) and merges the results. Videos are ranked, and the page summarizes what winning titles do (numbers, questions, "vs", naming the viewer, short titles, hooks, length, recurring words).
-- Click **Use as inspiration** on any video to carry its title, outlier stats and the niche insights into the Generate tab.
+- Click **Use as inspiration** on any video to carry its title, outlier stats and the niche insights into the Generate tab. The plan and **niche prompt regenerate immediately**, and the prompt gains an auto-adapted “Inspired video” block: the reference video, its detected hook formula (number/price, question, comparison, viewer address, how-to, short title), keywords from its title, and instructions to reuse that formula with fresh wording. Removing the inspiration refreshes the prompt again without those lines.
 
 **Connect live YouTube data (free):**
 
@@ -54,7 +54,7 @@ Fill in the idea (comes pre-filled from Research if you picked a video), pick a 
 
 Default example: *"Why your paycheck disappears by Friday"* — a $12 takeaway lunch, a 66-day habit stat, save-first / three-jars / automate steps, and a `$120 weekend trip` goal. Every value is editable under **Story details**.
 
-**Topic presets:** the story details adapt to the idea automatically. Ideas about buying a car (e.g. *"How poor vs rich people buy a car"*) switch to a dedicated car-buying blueprint — monthly payment vs. total price, the 20/4/10 rule, a used-car fund, the real cost of depreciation/interest/insurance, and a `Buy the car, not the payment` takeaway. Picking a research video applies its topic preset; editing a detail yourself keeps your custom value.
+**Topic presets:** the story details adapt to the idea automatically. Ideas about buying a car (e.g. *"How poor vs rich people buy a car"*) switch to a dedicated car-buying blueprint — monthly payment vs. total price, the 20/4/10 rule, a used-car fund, the real cost of depreciation/interest/insurance, and a `Buy the car, not the payment` takeaway. Motivation / discipline ideas (e.g. *"Never Give Up... #motivation"*) switch to a **Motivation → money discipline** blueprint — 18 scenes on starting small, automating, protecting the streak, never missing twice, and compounding a daily saving habit into a goal. Picking a research video applies its topic preset; editing a detail yourself keeps your custom value. Other ideas use the general money-habit blueprint.
 
 You get:
 

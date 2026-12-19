@@ -1229,6 +1229,10 @@ select option {
 .prompt-card .card-head .hint {
   margin-top: 3px;
 }
+.prompt-inspired {
+  color: var(--green);
+  font-weight: 600;
+}
 .prompt-pre {
   margin: 0;
   padding: 16px;
