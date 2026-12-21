@@ -131,8 +131,8 @@ def main() -> int:
             voice=args.voice,
             speed=args.speed,
             lang=args.lang,
-            sentence_pause=0.17,
-            clause_pause=0.06,
+            sentence_pause=0.14,
+            clause_pause=0.05,
         )
         seconds = write_wav(out, samples, sample_rate)
         print(

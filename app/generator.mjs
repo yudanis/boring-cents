@@ -7,6 +7,8 @@
  * Remotion renderer can turn into a video.
  */
 
+import {analyzeAttention, analyzeRankingAttention} from './viral.mjs';
+
 export const BRAND = {name: 'Boring Cents', handle: '@boringcents'};
 
 export const FORMATS = {
@@ -110,6 +112,21 @@ export const FORMATS = {
     quizOptionA: 'Earn more money',
     quizOptionB: 'Build better habits',
   },
+  ranking: {
+    id: 'ranking',
+    label: 'Ranking race (bar chart)',
+    hint: 'Light-theme animated bar-chart race: ranked bars, flags, year counter and side commentary.',
+    hookKicker: 'THE RANKING RACE',
+    hookHeadline: 'Who leads over time?',
+    hookLabel: 'Ranked bars. One clear winner.',
+    hookCaptions: 'Who leads over time?',
+    compareHeadline: 'Head to head',
+    compareLeft: {title: 'Leader', icon: 'trophy', text: ['Top rank'], tone: 'green'},
+    compareRight: {title: 'Chaser', icon: 'target', text: ['Closing in'], tone: 'red'},
+    compareCaptions: 'Who leads? Who is chasing?',
+    quizOptionA: 'Watch it play out',
+    quizOptionB: 'See the timeline',
+  },
 };
 
 const DEFAULT_STEPS = [
@@ -134,6 +151,35 @@ export const DETAIL_DEFAULTS = {
   outcomeMonths: 3,
 };
 
+/** Defaults for the Ranking Race template. */
+export const RANKING_DEFAULTS = {
+  title: 'Countries With the Most Chess Grandmasters (1950–2026)',
+  csv: `name,flag,color,1950,1960,1970,1981,1990,2000,2010,2020,2026
+Soviet Union,☭,#c9a227,8,22,44,70,88,104,116,124,130
+Yugoslavia,🇷🇸,#d9534f,3,10,20,37,42,46,49,51,52
+United States,US,#4f7cac,4,9,13,18,34,58,86,112,138
+Hungary,HU,#6b3fa0,5,9,13,16,19,22,25,28,31
+Germany,DE,#7cb342,4,7,9,10,14,22,30,38,45
+Bulgaria,BG,#d65fa5,2,5,7,9,11,13,15,17,19
+Argentina,AR,#8d5b3e,2,5,7,9,11,13,15,17,19
+Czechoslovakia,CZ,#4b9aa6,3,6,8,9,10,10,10,10,10
+England,GB,#3d7a4c,1,3,5,6,8,10,13,16,19
+Spain,ES,#c95b7b,0,1,2,4,6,10,15,21,27
+Netherlands,NL,#8e2f45,0,1,2,4,6,8,10,12,14
+Cuba,CU,#274b8f,0,1,2,4,5,6,7,8,9
+East Germany,DE,#9b7fc7,0,1,2,4,4,4,4,4,4`,
+  commentary: `1950: The Soviet Union dominates the early grandmaster list.
+1970: The Soviet lead is widening fast.
+1981: Hungary and Yugoslavia chase the Soviet giants.
+2000: The United States starts closing the gap.
+2026: The United States has become the new number one.`,
+  disclaimer:
+    'Illustrative sample data — replace with your own sourced figures. Counts are totals over time.',
+  unit: '',
+  maxBars: 12,
+  duration: 32,
+};
+
 /** Topic-specific story-detail presets, detected from the idea text. */
 export const TOPIC_PRESETS = {
   car: {
@@ -155,11 +201,11 @@ export const TOPIC_PRESETS = {
       outcomeMonths: 48,
     },
   },
-  motivation: {
-    key: 'motivation',
-    label: 'Motivation → money discipline',
+  habits: {
+    key: 'habits',
+    label: 'Habits → automatic money systems',
     match:
-      /\b(motivat\w*|never\s+give\s+up|never\s+quit|discipline|consistency|aura|polarexpress|give\s+up)\b/i,
+      /\b((?:atomic|tiny|small|daily|power\s+of)\s+habits?|habit\s+loop|habit\s+stacking|habit\s+formation)\b/i,
     details: {
       item: 'daily saving habit',
       cost: 5,
@@ -167,10 +213,50 @@ export const TOPIC_PRESETS = {
       statClaim: 'Small habits compound faster than motivation',
       statSource: 'Habit research',
       statAge: 10,
-      takeaway: 'Never give up on your money goals.',
+      takeaway: 'Small habits make saving automatic.',
       goalItem: 'emergency fund',
       goalAmount: 1000,
       saveAmount: 5,
+      bonusAmount: 5,
+      outcomeMonths: 7,
+    },
+  },
+  mindset: {
+    key: 'mindset',
+    label: 'Money mindset → identity & beliefs',
+    match:
+      /\b(mindset|money\s+mind|obsess\w*|your\s+mind|beliefs?|abundance|scarcity|money\s+identity|think(?:ing)?\s+(?:rich|poor))\b/i,
+    details: {
+      item: 'money belief',
+      cost: 10,
+      checkout: 300,
+      statClaim: 'Money beliefs are learned early and can be rewritten',
+      statSource: 'Money psychology',
+      statAge: 8,
+      takeaway: 'Change the money script, change the result.',
+      goalItem: 'emergency fund',
+      goalAmount: 1000,
+      saveAmount: 10,
+      bonusAmount: 10,
+      outcomeMonths: 4,
+    },
+  },
+  motivation: {
+    key: 'motivation',
+    label: 'Motivation → money discipline',
+    match:
+      /\b(motivat\w*|never\s+give\s+up|never\s+quit|discipline|consistency|aura|polarexpress|give\s+up|success\w*)\b/i,
+    details: {
+      item: 'daily saving habit',
+      cost: 3,
+      checkout: 90,
+      statClaim: 'Small habits compound faster than motivation',
+      statSource: 'Habit research',
+      statAge: 10,
+      takeaway: 'Never give up on your money goals.',
+      goalItem: 'emergency fund',
+      goalAmount: 600,
+      saveAmount: 3,
       bonusAmount: 5,
       outcomeMonths: 7,
     },
@@ -242,6 +328,70 @@ export function detectTopicPreset(idea) {
   return Object.values(TOPIC_PRESETS).find((p) => p.match.test(text)) || null;
 }
 
+function mindsetHeadline(idea) {
+  const t = clean(idea);
+  if (/\bwhich\s+money\s+mindset\b|\bwhich\s+one\s+are\s+(you|u)\b/i.test(t)) {
+    return 'Which money mindset are you?';
+  }
+  return 'Your money mindset shapes your results';
+}
+
+function motivationHeadline(idea) {
+  const t = clean(idea);
+  if (/\b(atomic|tiny|small|daily)\s+habits?\b|\bhabit\s+loop\b|\bhabit\s+stacking\b|\bpower\s+of\s+habit\b/i.test(t)) {
+    return 'Small habits make saving automatic';
+  }
+  if (/\bnever\s+give\s+up\b|\bgive\s+up\b|\bnever\s+quit\b/i.test(t)) {
+    return 'Never give up on your money goals';
+  }
+  if (/\b(mind|mindset|think|thought|brain)\b/i.test(t)) {
+    return 'Success starts with the right money mindset';
+  }
+  if (/\bsuccess\w*\b/i.test(t)) {
+    return 'Small money habits build real success';
+  }
+  return 'Discipline beats motivation';
+}
+
+/** Turn an inspired video's title into an original Boring Cents idea angle. */
+export function buildInspiredIdea(title) {
+  const raw = clean(title);
+  const display = cleanDisplayIdea(raw);
+  const preset = detectTopicPreset(raw);
+  const lower = display.toLowerCase();
+
+  if (preset?.key === 'car') {
+    if (/\b(poor|broke)\b/.test(lower) && /\b(rich|wealthy)\b/.test(lower)) {
+      return 'How rich people really buy cars';
+    }
+    return 'The smart way to buy a car';
+  }
+
+  if (preset?.key === 'habits') {
+    return 'Small habits: automatic saving that sticks';
+  }
+
+  if (preset?.key === 'mindset') {
+    if (/\bwhich\s+one\s+are\s+(you|u)\b|\bwhich\s+money\s+mindset\b/i.test(lower)) {
+      return 'Which money mindset are you?';
+    }
+    return 'Your money mindset shapes your results';
+  }
+
+  if (preset?.key === 'motivation') {
+    if (/\bdiscipline\b/.test(lower) && /\bmotivat/.test(lower) && !/\b(mind|success)/.test(lower)) {
+      return 'Why discipline beats motivation with money';
+    }
+    const headline = motivationHeadline(raw);
+    if (headline !== 'Discipline beats motivation') return headline;
+    return 'Small money habits that beat motivation';
+  }
+
+  // Generic inspiration: keep the topic but give it a Boring Cents money angle.
+  const short = clampText(display || raw, 42).replace(/…$/, '').trim();
+  return short ? `Money lesson: ${short}` : 'A money habit worth copying';
+}
+
 /** Story-detail values to prefill in the Generate form for an idea. */
 export function suggestBriefDetails(idea) {
   const preset = detectTopicPreset(idea);
@@ -249,7 +399,33 @@ export function suggestBriefDetails(idea) {
   return {
     topic: preset?.key || 'general',
     label: preset?.label || 'General money habit',
+    suggestedIdea: buildInspiredIdea(idea),
     details: {...details},
+  };
+}
+
+function rankingFields(raw = {}) {
+  const rawTitle = clean(raw.rankingTitle).slice(0, 120);
+  const rawCsv = String(raw.rankingCsv ?? '').trim();
+  const rawCommentary = String(raw.rankingCommentary ?? '').trim();
+  const rawDisclaimer = clean(raw.rankingDisclaimer).slice(0, 260);
+  const unit = clean(raw.rankingUnit).slice(0, 24);
+  const maxBarsNum = Number(raw.rankingMaxBars);
+  const maxBars = Number.isFinite(maxBarsNum)
+    ? Math.min(15, Math.max(3, Math.round(maxBarsNum)))
+    : RANKING_DEFAULTS.maxBars;
+  const durationNum = Number(raw.rankingDuration);
+  const rankingDuration = Number.isFinite(durationNum)
+    ? Math.min(120, Math.max(10, Math.round(durationNum)))
+    : RANKING_DEFAULTS.duration;
+  return {
+    rankingTitle: rawTitle || RANKING_DEFAULTS.title,
+    rankingCsv: rawCsv || RANKING_DEFAULTS.csv,
+    rankingCommentary: rawCommentary,
+    rankingDisclaimer: rawDisclaimer || RANKING_DEFAULTS.disclaimer,
+    rankingUnit: unit,
+    rankingMaxBars: maxBars,
+    rankingDuration,
   };
 }
 
@@ -257,7 +433,12 @@ export function suggestBriefDetails(idea) {
 export function normalizeBrief(raw = {}) {
   const idea = clean(raw.idea) || 'Why your paycheck disappears by Friday';
   const preset = detectTopicPreset(idea);
-  const format = preset?.key === 'motivation' ? 'system' : FORMATS[raw.format] ? raw.format : 'contrast';
+  const format =
+    preset?.key === 'motivation' || preset?.key === 'habits' || preset?.key === 'mindset'
+      ? 'system'
+      : FORMATS[raw.format]
+        ? raw.format
+        : 'contrast';
   const pd = preset ? preset.details : null;
   const has = (v) => v !== undefined && v !== null && clean(v) !== '';
   const textField = (value, fallback, presetValue) => {
@@ -297,6 +478,7 @@ export function normalizeBrief(raw = {}) {
   return {
     idea,
     topic: preset?.key || 'general',
+    ...rankingFields(raw),
     headline: clampText(raw.headline) || '',
     format,
     item: textField(raw.item, DETAIL_DEFAULTS.item, pd?.item),
@@ -362,7 +544,7 @@ function episodeEnvelope(b, scenes, topics, title = b.idea) {
       showProgress: true,
       splashSeconds: 1.4,
       voiceoverEngine: 'kokoro',
-      kokoroVoice: 'af_heart',
+      kokoroVoice: 'af_bella',
       kokoroSpeed: 1.05,
       kokoroLang: 'en-us',
       narrator: 'Samantha',
@@ -405,7 +587,7 @@ function buildCarEpisode(b, hookHeadline) {
         size: 440,
         tilt: -3,
       }),
-      captions: words('Poor vs rich. Same car. Two different deals.'),
+      captions: words('Same car. Two buyers. Why could the same car cost you thousands more?'),
     },
     {
       headline: 'Poor: shops by the monthly payment',
@@ -422,7 +604,7 @@ function buildCarEpisode(b, hookHeadline) {
         total: {label: 'Monthly payment', value: moneyCost, tone: 'red'},
       },
       note: 'Illustrative deal example, not financial advice.',
-      captions: words("Poor buyers ask: what's the monthly payment?"),
+      captions: words("What's your monthly payment? That's the question poor buyers ask."),
     },
     {
       headline: 'Rich: shops by the total price',
@@ -437,7 +619,7 @@ function buildCarEpisode(b, hookHeadline) {
           {text: 'Payment under 10% of income', tone: 'blue'},
         ],
       },
-      captions: words('Rich buyers ask the total price and rate.'),
+      captions: words('Your total price and rate come first.'),
     },
     {
       headline: 'Two questions. Two outcomes.',
@@ -526,7 +708,7 @@ function buildCarEpisode(b, hookHeadline) {
         },
         'sparkles',
       ),
-      captions: words('Step one: negotiate the total price, not the payment.'),
+      captions: words('Step one: negotiate the total price, not your monthly payment.'),
     },
     {
       kicker: 'STEP 2 · THE 20/4/10 RULE',
@@ -543,7 +725,7 @@ function buildCarEpisode(b, hookHeadline) {
         ],
       },
       captions: words(
-        'Step two: twenty percent down, four years max, ten percent income.',
+        'Step two: twenty percent down, four years max, ten percent of your income.',
       ),
     },
     {
@@ -718,12 +900,12 @@ function buildMotivationEpisode(b, hookHeadline) {
       accent: 'white',
       duration: 5.5,
       visual: visual.icon('flame', {
-        label: 'Small steps. Every single day.',
+        label: 'Motivation is a trap. Systems win.',
         glow: 'gold',
         size: 430,
         tilt: -3,
       }),
-      captions: words(`${displayIdea}. Small money habits. Real results.`),
+      captions: words('Why does motivation fade before payday? You need a system, not a feeling.'),
     },
     {
       headline: 'Motivation fades. Habits stay.',
@@ -738,10 +920,10 @@ function buildMotivationEpisode(b, hookHeadline) {
           {text: 'Habits: compound quietly', tone: 'green'},
         ],
       },
-      captions: words('Motivation comes and goes. Systems run every day.'),
+      captions: words('Motivation comes and goes. Habits show up anyway.'),
     },
     {
-      headline: 'Day 1 feels easy',
+      headline: 'Week three is where people quit',
       accent: 'green',
       duration: 5,
       visual: {
@@ -773,7 +955,7 @@ function buildMotivationEpisode(b, hookHeadline) {
         ],
         '— the rule that keeps the streak alive',
       ),
-      captions: words('Missed yesterday? Start again today. Never miss twice.'),
+      captions: words("Missed yesterday? Don't quit. Never miss twice."),
     },
     {
       kicker: b.statSource.toUpperCase(),
@@ -792,7 +974,7 @@ function buildMotivationEpisode(b, hookHeadline) {
       captions: words(`${b.statSource}: ${lowerFirst(b.statClaim)}.`),
     },
     {
-      headline: `Start with ${moneySave} a day`,
+      headline: 'Make the first move tiny',
       accent: 'gold',
       duration: 5,
       visual: visual.icon('coin', {
@@ -801,7 +983,7 @@ function buildMotivationEpisode(b, hookHeadline) {
         glow: 'green',
         size: 430,
       }),
-      captions: words(`Start with just ${saveNum} dollars a day.`),
+      captions: words(`Here's the fix. Put ${saveNum} dollars to work on payday. Too small to skip.`),
     },
     {
       headline: 'Same paycheck. Different patience.',
@@ -861,7 +1043,7 @@ function buildMotivationEpisode(b, hookHeadline) {
           {label: 'Sun'},
         ],
       },
-      captions: words('Step two: automate the transfer. Motivation not required.'),
+      captions: words("Step two: automate it so motivation isn't invited."),
     },
     {
       kicker: 'STEP 3 · PROTECT THE STREAK',
@@ -880,7 +1062,7 @@ function buildMotivationEpisode(b, hookHeadline) {
           note: 'Watch the streak grow',
         },
       }),
-      captions: words('Step three: track the streak and never miss twice.'),
+      captions: words('Step three: track the streak, not your mood.'),
     },
     {
       headline: 'Back to the hard day',
@@ -908,7 +1090,7 @@ function buildMotivationEpisode(b, hookHeadline) {
         ],
         {columns: 3},
       ),
-      captions: words('Quit, and every day starts at day one again.'),
+      captions: words("Here's what nobody warns you about. Quitting resets the clock."),
     },
     {
       kicker: 'THE COMPOUND EFFECT',
@@ -922,7 +1104,9 @@ function buildMotivationEpisode(b, hookHeadline) {
         tilt: 0.85,
       },
       note: 'Illustrative example, not financial advice. Assumes the daily habit is kept for 10 years.',
-      captions: words(`Skipping ${saveNum} dollars a day costs ${saveNum * 365 * 10} dollars over ten years.`),
+      captions: words(
+        `Skip ${saveNum} dollars a day. Ten years later you're down ${(saveNum * 365 * 10).toLocaleString('en-US')} dollars.`,
+      ),
     },
     {
       kicker: laterKicker,
@@ -941,7 +1125,7 @@ function buildMotivationEpisode(b, hookHeadline) {
           note: `Saved over ${b.outcomeMonths} months`,
         },
       }),
-      captions: words(`${laterText}, the ${b.goalItem} is fully saved. You kept going.`),
+      captions: words(`${laterText}, the ${b.goalItem} is saved. You kept going.`),
     },
     {
       kicker: 'THE DIFFERENCE',
@@ -978,7 +1162,7 @@ function buildMotivationEpisode(b, hookHeadline) {
           {key: 'B', text: 'Do the small habit daily', correct: true},
         ],
       },
-      captions: words('Which habit builds wealth faster?'),
+      captions: words('Quick quiz. Which habit builds wealth faster?'),
     },
     {
       kicker: 'THE TAKEAWAY',
@@ -1011,20 +1195,972 @@ function buildMotivationEpisode(b, hookHeadline) {
   return episodeEnvelope(b, scenes, MOTIVATION_TOPICS, displayIdea);
 }
 
+/** Dedicated blueprint for habit-building ideas (Atomic Habits, small habits, habit loops). */
+function buildHabitsEpisode(b, hookHeadline) {
+  const displayIdea = cleanDisplayIdea(b.idea) || 'Small habits';
+  const {line1, line2} = takeawayLines(b.takeaway);
+  const moneyCost = money(b.cost);
+  const moneyGoal = money(b.goalAmount);
+  const moneySave = money(b.saveAmount);
+  const moneyBonus = money(b.bonusAmount);
+  const saveNum = Number(b.saveAmount) || 5;
+  const tenYearTotal = money(b.cost * 365 * 10);
+  const laterKicker = `${b.outcomeMonths} MONTHS LATER`;
+  const laterText = `${b.outcomeMonths} months later`;
+  const bars = Array.from({length: b.statAge}, (_, i) => ({
+    label: `W${i + 1}`,
+    value: b.statAge <= 1 ? 95 : Math.round(8 + (i / (b.statAge - 1)) * 87),
+  }));
+  const HABIT_TOPICS = ['Money Habits', 'Habit Formation', 'Personal Finance'];
+
+  const scenes = [
+    {
+      kicker: 'THE HABIT LOOP',
+      headline: hookHeadline || 'Small habits make saving automatic',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.icon('sparkles', {
+        label: 'Tiny habit. Automatic result.',
+        glow: 'green',
+        size: 430,
+        tilt: -3,
+      }),
+      captions: words('Why do tiny habits beat your big money goals? Here is how to make saving automatic.'),
+    },
+    {
+      headline: 'Make it 1% smaller than you think',
+      accent: 'gold',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: 'The habit loop',
+        items: [
+          {text: 'Cue: payday lands', tone: 'blue'},
+          {text: `Routine: transfer ${moneySave}`, tone: 'green'},
+          {text: 'Reward: watch the streak', tone: 'gold'},
+        ],
+      },
+      captions: words('Make the cue obvious. Make the routine tiny. Make the reward visible.'),
+    },
+    {
+      headline: 'Make it obvious',
+      accent: 'white',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: 'Design the cue',
+        items: [
+          {text: 'Name the account', tone: 'green'},
+          {text: 'Set a payday reminder', tone: 'green'},
+          {text: 'Automate the transfer', tone: 'blue'},
+        ],
+      },
+      captions: words("Design the cue so you don't rely on willpower."),
+    },
+    {
+      headline: 'Two minutes beats zero',
+      accent: 'white',
+      duration: 5,
+      visual: visual.quote(
+        [
+          {text: `"Just save ${moneySave}."`, tone: 'white', size: 68},
+          {text: '"That is the whole habit."', tone: 'green', size: 72},
+        ],
+        '— the two-minute rule',
+      ),
+      captions: words(`Start with a two-minute version. Just save ${saveNum} dollars.`),
+    },
+    {
+      kicker: b.statSource.toUpperCase(),
+      headline: b.statClaim,
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'bars',
+        label: 'Consistency beats intensity',
+        prefix: 'Progress by week',
+        highlight: 'last',
+        accent: 'green',
+        bars,
+      },
+      note: `${b.statClaim} — ${b.statSource}.`,
+      captions: words(`${b.statSource}: ${lowerFirst(b.statClaim)}.`),
+    },
+    {
+      headline: 'Stack it on a routine you already have',
+      accent: 'gold',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: 'Habit stacking',
+        items: [
+          {text: `After payday → transfer ${moneySave}`, tone: 'green'},
+          {text: 'After coffee → check balance', tone: 'green'},
+          {text: 'After Friday → log the streak', tone: 'blue'},
+        ],
+      },
+      captions: words('Stack the new habit on something you already do every day.'),
+    },
+    {
+      headline: 'Environment beats willpower',
+      accent: 'white',
+      duration: 5,
+      visual: visual.compare(
+        {
+          title: 'Friction',
+          icon: 'phone',
+          text: ['Saving takes 5 steps', 'Overspending takes 1 tap'],
+          tone: 'red',
+        },
+        {
+          title: 'Easier choice',
+          icon: 'bank',
+          text: ['Saving takes 1 tap', 'Spending needs 5 steps'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Make saving one tap away. Make overspending one step harder.'),
+    },
+    {
+      kicker: 'STEP 1 · START TINY',
+      headline: 'Shrink the habit until it is easy',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.compare(
+        {
+          title: 'Too big',
+          icon: 'trophy',
+          text: [`Save ${moneyGoal} this month`, 'Quits by week two'],
+          tone: 'red',
+        },
+        {
+          title: 'Tiny start',
+          icon: 'coin',
+          text: [`${moneySave} a day`, 'Too easy to skip'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Step one: shrink the habit until it takes two minutes.'),
+    },
+    {
+      kicker: 'STEP 2 · STACK IT',
+      headline: 'Attach it to payday',
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'progress',
+        label: 'Automatic payday transfer',
+        value: 1,
+        valueLabel: '100%',
+        tone: 'green',
+        days: [
+          {label: 'Mon', active: true},
+          {label: 'Tue', active: true},
+          {label: 'Wed', active: true},
+          {label: 'Thu', active: true},
+          {label: 'Fri', active: true},
+          {label: 'Sat'},
+          {label: 'Sun'},
+        ],
+      },
+      captions: words('Step two: attach it to payday and automate it once.'),
+    },
+    {
+      kicker: 'STEP 3 · TRACK IT',
+      headline: 'Track the streak, not the mood',
+      accent: 'gold',
+      duration: 5.5,
+      visual: visual.jar({
+        label: 'Habit jar',
+        amountText: moneySave,
+        fill: 0.5,
+        tone: 'green',
+        bonus: {text: `BONUS +${moneyBonus}`, tone: 'gold'},
+        goal: {
+          icon: 'target',
+          label: `${moneyGoal} ${cap(b.goalItem)}`,
+          note: 'Watch the streak grow',
+        },
+      }),
+      captions: words('Step three: track the streak until the habit feels automatic.'),
+    },
+    {
+      headline: 'Miss a day? Never miss twice',
+      accent: 'white',
+      duration: 5,
+      visual: visual.quote(
+        [
+          {text: '"I missed a day."', tone: 'white', size: 64},
+          {text: '"Never miss twice."', tone: 'green', size: 74},
+        ],
+        '— the rule that saves the habit',
+      ),
+      captions: words('Missed a day? Never miss twice.'),
+    },
+    {
+      kicker: 'THE REAL COST OF QUITTING',
+      headline: 'Quitting resets the habit clock',
+      accent: 'green',
+      duration: 5,
+      visual: visual.items(
+        [
+          {icon: 'clock', label: 'Restart', value: 'Day 1', tone: 'red'},
+          {icon: 'flame', label: 'Momentum', value: 'Lost', tone: 'red'},
+          {icon: 'coin', label: 'Progress', value: 'Paused', tone: 'gold'},
+        ],
+        {columns: 3},
+      ),
+      captions: words("Here's what nobody warns you about. Quitting resets the habit clock."),
+    },
+    {
+      kicker: 'THE COMPOUND EFFECT',
+      headline: 'Same habit. Different decades.',
+      accent: 'white',
+      duration: 6,
+      visual: {
+        type: 'balance',
+        left: {value: moneyCost, label: 'skipped today', tone: 'white'},
+        right: {value: tenYearTotal, label: 'saved over 10 years', tone: 'green'},
+        tilt: 0.85,
+      },
+      note: 'Illustrative example, not financial advice. Assumes the daily habit is kept for 10 years.',
+      captions: words(
+        `Skip ${saveNum} dollars a day. Ten years later you're down ${(saveNum * 365 * 10).toLocaleString('en-US')} dollars.`,
+      ),
+    },
+    {
+      kicker: laterKicker,
+      headline: 'The habit pays for itself',
+      accent: 'green',
+      duration: 5,
+      visual: visual.jar({
+        label: 'Goal reached',
+        amountText: moneyGoal,
+        fill: 1,
+        tone: 'green',
+        bonus: {text: 'GOAL REACHED', tone: 'green'},
+        goal: {
+          icon: 'target',
+          label: `${moneyGoal} ${cap(b.goalItem)}`,
+          note: `Saved over ${b.outcomeMonths} months`,
+        },
+      }),
+      captions: words(`${laterText}, the ${b.goalItem} is saved. You kept going.`),
+    },
+    {
+      kicker: 'THE DIFFERENCE',
+      headline: 'Goals vs. systems',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.compare(
+        {
+          title: 'Goal thinking',
+          icon: 'trophy',
+          text: ['Waits for motivation', 'Stops after one finish'],
+          tone: 'red',
+        },
+        {
+          title: 'System thinking',
+          icon: 'target',
+          text: ['Shows up daily', 'Habits run automatically'],
+          tone: 'green',
+        },
+        'coin',
+      ),
+      captions: words('Goals set the direction. Systems make saving automatic.'),
+    },
+    {
+      kicker: 'QUICK QUIZ',
+      headline: 'Which habit actually sticks?',
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'choice',
+        revealDelay: 1.6,
+        options: [
+          {key: 'A', text: `Save ${moneyGoal} once`, tone: 'red'},
+          {key: 'B', text: `Save ${moneySave} every day`, correct: true},
+        ],
+      },
+      captions: words('Which habit actually sticks?'),
+    },
+    {
+      kicker: 'THE TAKEAWAY',
+      headline: '',
+      accent: 'green',
+      duration: 4.5,
+      visual: visual.quote(
+        [
+          {text: line1, tone: 'white', size: 96},
+          {text: line2, tone: 'green', size: 104},
+        ],
+        'Make it obvious. Make it easy. Make it automatic.',
+      ),
+      captions: words(b.takeaway),
+    },
+    {
+      headline: '',
+      accent: 'green',
+      duration: 8,
+      visual: {
+        type: 'outro',
+        handle: BRAND.handle,
+        topics: HABIT_TOPICS,
+        followText: b.cta,
+      },
+      captions: words(b.outroNarration),
+    },
+  ];
+
+  return episodeEnvelope(b, scenes, HABIT_TOPICS, displayIdea);
+}
+
+/** Dedicated blueprint for money-mindset ideas (scarcity vs. abundance, money identity). */
+function buildMindsetEpisode(b, hookHeadline) {
+  const displayIdea = cleanDisplayIdea(b.idea) || 'Your money mindset';
+  const {line1, line2} = takeawayLines(b.takeaway);
+  const moneyCost = money(b.cost);
+  const moneyGoal = money(b.goalAmount);
+  const moneySave = money(b.saveAmount);
+  const moneyBonus = money(b.bonusAmount);
+  const saveNum = Number(b.saveAmount) || 10;
+  const tenYearTotal = money(b.cost * 365 * 10);
+  const laterKicker = `${b.outcomeMonths} MONTHS LATER`;
+  const laterText = `${b.outcomeMonths} months later`;
+  const bars = Array.from({length: b.statAge}, (_, i) => ({
+    label: `W${i + 1}`,
+    value: b.statAge <= 1 ? 95 : Math.round(8 + (i / (b.statAge - 1)) * 87),
+  }));
+  const MINDSET_TOPICS = ['Money Mindset', 'Money Habits', 'Personal Finance'];
+
+  const scenes = [
+    {
+      kicker: 'THE MONEY MIRROR',
+      headline: hookHeadline || 'Which money mindset are you?',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.icon('sparkles', {
+        label: 'Two mindsets. Two money stories.',
+        glow: 'gold',
+        size: 430,
+        tilt: -3,
+      }),
+      captions: words(`${hookHeadline || 'Which money mindset are you?'} Two money scripts. Two very different bank accounts.`),
+    },
+    {
+      headline: 'Your bank account follows your beliefs',
+      accent: 'gold',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: 'The money script',
+        items: [
+          {text: 'Money is a tool', tone: 'green'},
+          {text: 'Money is a threat', tone: 'red'},
+          {text: 'Repeat it every payday', tone: 'blue'},
+        ],
+      },
+      captions: words('Your bank account follows the money story you repeat.'),
+    },
+    {
+      headline: 'Watch your money words',
+      accent: 'white',
+      duration: 5,
+      visual: visual.quote(
+        [
+          {text: '"I can\'t afford that."', tone: 'white', size: 62},
+          {text: '"How can I afford that?"', tone: 'green', size: 68},
+        ],
+        '— one phrase changes the search',
+      ),
+      captions: words('Watch your words. One phrase changes what you notice.'),
+    },
+    {
+      headline: 'Scarcity vs. abundance',
+      accent: 'gold',
+      duration: 5.5,
+      visual: visual.compare(
+        {
+          title: 'Scarcity script',
+          icon: 'wallet',
+          text: ['Protects what is left', 'Sees only bills'],
+          tone: 'red',
+        },
+        {
+          title: 'Abundance script',
+          icon: 'bank',
+          text: ['Asks what money can do', 'Sees choices'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Scarcity protects what is left. Abundance asks what money can do.'),
+    },
+    {
+      kicker: b.statSource.toUpperCase(),
+      headline: b.statClaim,
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'bars',
+        label: 'Rewiring the money script',
+        prefix: 'New mindset by week',
+        highlight: 'last',
+        accent: 'green',
+        bars,
+      },
+      note: `${b.statClaim} — ${b.statSource}.`,
+      captions: words(`${b.statSource}: ${lowerFirst(b.statClaim)}.`),
+    },
+    {
+      headline: 'Spot the trigger',
+      accent: 'gold',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: 'Payday patterns',
+        items: [
+          {text: 'Payday → treat yourself', tone: 'gold'},
+          {text: 'Stress → tap your card', tone: 'red'},
+          {text: 'Boredom → browse deals', tone: 'red'},
+        ],
+      },
+      captions: words('Spot the moment your old money script takes over.'),
+    },
+    {
+      headline: 'Same paycheck. Different script.',
+      accent: 'white',
+      duration: 4.5,
+      visual: {
+        type: 'checklist',
+        header: 'Same paycheck',
+        items: [
+          {text: 'Same income', tone: 'blue'},
+          {text: 'Same bills', tone: 'blue'},
+          {text: 'Different money beliefs', tone: 'green'},
+        ],
+      },
+      captions: words('Same paycheck. Same bills. Different script.'),
+    },
+    {
+      kicker: 'STEP 1 · NOTICE',
+      headline: 'Catch the story in real time',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.compare(
+        {
+          title: 'Old script',
+          icon: 'wallet',
+          text: ['Money is always tight', 'I always mess this up'],
+          tone: 'red',
+        },
+        {
+          title: 'New question',
+          icon: 'target',
+          text: ['What is this costing me?', 'What would a saver do?'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Step one: catch the old money story in real time.'),
+    },
+    {
+      kicker: 'STEP 2 · REWRITE',
+      headline: 'Write a new money rule',
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'checklist',
+        header: 'New money rules',
+        items: [
+          {text: 'Pay myself first', tone: 'green'},
+          {text: 'Ask: can I afford the future?', tone: 'green'},
+          {text: 'Choose the boring option', tone: 'gold'},
+        ],
+      },
+      captions: words('Step two: write a new money rule and repeat it out loud.'),
+    },
+    {
+      kicker: 'STEP 3 · PROVE IT',
+      headline: 'Take one small action',
+      accent: 'gold',
+      duration: 5.5,
+      visual: visual.jar({
+        label: 'Proof fund',
+        amountText: moneySave,
+        fill: 0.5,
+        tone: 'green',
+        bonus: {text: `FIRST WIN +${moneyBonus}`, tone: 'gold'},
+        goal: {
+          icon: 'target',
+          label: `${moneyGoal} ${cap(b.goalItem)}`,
+          note: 'Proof beats positive thinking',
+        },
+      }),
+      captions: words('Step three: prove the new mindset with one small transfer today.'),
+    },
+    {
+      headline: 'The hard day is the test',
+      accent: 'white',
+      duration: 5,
+      visual: visual.quote(
+        [
+          {text: '"I don\'t feel like saving."', tone: 'white', size: 62},
+          {text: '"That is the old script talking."', tone: 'green', size: 64},
+        ],
+        '— name it, then choose again',
+      ),
+      captions: words("I don't feel like saving. That is the old script talking."),
+    },
+    {
+      kicker: 'THE REAL COST OF THE OLD SCRIPT',
+      headline: 'Old beliefs charge interest',
+      accent: 'green',
+      duration: 5,
+      visual: visual.items(
+        [
+          {icon: 'clock', label: 'Delay', value: 'Years', tone: 'red'},
+          {icon: 'flame', label: 'Stress', value: 'Daily', tone: 'red'},
+          {icon: 'coin', label: 'Missed growth', value: 'Real', tone: 'gold'},
+        ],
+        {columns: 3},
+      ),
+      captions: words("Here's what nobody warns you about. Old money beliefs charge interest."),
+    },
+    {
+      kicker: 'THE COMPOUND EFFECT',
+      headline: 'Same habit. Different decades.',
+      accent: 'white',
+      duration: 6,
+      visual: {
+        type: 'balance',
+        left: {value: moneyCost, label: 'old choice today', tone: 'white'},
+        right: {value: tenYearTotal, label: 'new habit over 10 years', tone: 'green'},
+        tilt: 0.85,
+      },
+      note: 'Illustrative example, not financial advice. Assumes the daily habit is kept for 10 years.',
+      captions: words(
+        `Skip ${saveNum} dollars a day. Ten years later you're down ${(saveNum * 365 * 10).toLocaleString('en-US')} dollars.`,
+      ),
+    },
+    {
+      kicker: laterKicker,
+      headline: 'New mindset. Real money.',
+      accent: 'green',
+      duration: 5,
+      visual: visual.jar({
+        label: 'Goal reached',
+        amountText: moneyGoal,
+        fill: 1,
+        tone: 'green',
+        bonus: {text: 'GOAL REACHED', tone: 'green'},
+        goal: {
+          icon: 'target',
+          label: `${moneyGoal} ${cap(b.goalItem)}`,
+          note: `Saved over ${b.outcomeMonths} months`,
+        },
+      }),
+      captions: words(`${laterText}, the ${b.goalItem} is saved. Proof the new script works.`),
+    },
+    {
+      kicker: 'THE DIFFERENCE',
+      headline: 'Who you were vs. who you are becoming',
+      accent: 'white',
+      duration: 5.5,
+      visual: visual.compare(
+        {
+          title: 'Old money identity',
+          icon: 'wallet',
+          text: ['Spends to feel better', 'Avoids the balance'],
+          tone: 'red',
+        },
+        {
+          title: 'New money identity',
+          icon: 'bank',
+          text: ['Saves before spending', 'Checks the plan'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('You are not stuck with the old money identity.'),
+    },
+    {
+      kicker: 'QUICK QUIZ',
+      headline: 'Which script builds wealth faster?',
+      accent: 'white',
+      duration: 5.5,
+      visual: {
+        type: 'choice',
+        revealDelay: 1.6,
+        options: [
+          {key: 'A', text: 'I always stay broke', tone: 'red'},
+          {key: 'B', text: 'I can learn to save', correct: true},
+        ],
+      },
+      captions: words('Which script builds wealth faster?'),
+    },
+    {
+      kicker: 'THE TAKEAWAY',
+      headline: '',
+      accent: 'green',
+      duration: 4.5,
+      visual: visual.quote(
+        [
+          {text: line1, tone: 'white', size: 96},
+          {text: line2, tone: 'green', size: 104},
+        ],
+        'Name the script. Choose a new one.',
+      ),
+      captions: words(b.takeaway),
+    },
+    {
+      headline: '',
+      accent: 'green',
+      duration: 8,
+      visual: {
+        type: 'outro',
+        handle: BRAND.handle,
+        topics: MINDSET_TOPICS,
+        followText: b.cta,
+      },
+      captions: words(b.outroNarration),
+    },
+  ];
+
+  return episodeEnvelope(b, scenes, MINDSET_TOPICS, displayIdea);
+}
+
+/* ------------------------------------------------------------------ */
+/* Ranking race (light-theme animated bar-chart race)                  */
+/* ------------------------------------------------------------------ */
+
+const RANKING_PALETTE = [
+  '#c9a227',
+  '#d9534f',
+  '#4f7cac',
+  '#6b3fa0',
+  '#7cb342',
+  '#d65fa5',
+  '#8d5b3e',
+  '#4b9aa6',
+  '#3d7a4c',
+  '#c95b7b',
+  '#8e2f45',
+  '#274b8f',
+  '#9b7fc7',
+];
+
+function splitCsvLine(line) {
+  const cells = [];
+  let cur = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (ch === ',' && !quoted) {
+      cells.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells.map((c) => c.trim());
+}
+
+/** Parse CSV: name, flag, color, then one numeric column per year. */
+export function parseRankingCsv(csvText) {
+  const lines = String(csvText ?? '')
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  if (lines.length < 2) {
+    throw new Error('Ranking data needs a header row and at least one entity row.');
+  }
+  const header = splitCsvLine(lines[0]).map((h) => h.replace(/^["']|["']$/g, '').trim());
+  const yearCols = [];
+  header.forEach((h, idx) => {
+    if (/^(19|20)\d{2}$/.test(h)) yearCols.push({year: Number(h), idx});
+  });
+  if (yearCols.length === 0) {
+    throw new Error('Ranking data needs at least one year column (e.g. 1950,1981,2026).');
+  }
+  let nameIdx = header.findIndex((h) => /^(name|entity|country|label|team|player)$/i.test(h));
+  if (nameIdx < 0) {
+    nameIdx = header.findIndex(
+      (h, idx) =>
+        !yearCols.some((yc) => yc.idx === idx) && !/^(flag|emoji|code|color|colour)$/i.test(h),
+    );
+  }
+  if (nameIdx < 0) nameIdx = 0;
+  const flagIdx = header.findIndex((h) => /^(flag|emoji|code)$/i.test(h));
+  const colorIdx = header.findIndex((h) => /^(color|colour)$/i.test(h));
+
+  const entities = [];
+  const seen = new Set();
+  for (const line of lines.slice(1)) {
+    const cells = splitCsvLine(line);
+    const name = clean(cells[nameIdx] ?? '');
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (entities.length >= 24) break;
+    const values = yearCols.map(({year, idx}) => {
+      const rawCell = String(cells[idx] ?? '').replace(/[,$€£₹₦%\s]/g, '');
+      const n = Number(rawCell || 0);
+      return {year, value: Number.isFinite(n) ? n : 0};
+    });
+    const colorCell = colorIdx >= 0 ? clean(cells[colorIdx] ?? '') : '';
+    entities.push({
+      name,
+      flag: flagIdx >= 0 ? clean(cells[flagIdx] ?? '') : '',
+      color: /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(colorCell)
+        ? colorCell
+        : RANKING_PALETTE[entities.length % RANKING_PALETTE.length],
+      values,
+    });
+  }
+  if (entities.length === 0) throw new Error('No entity rows found in the ranking data.');
+  const years = [...new Set(yearCols.map((y) => y.year))].sort((a, b) => a - b);
+  return {years, entities};
+}
+
+function rankValueAt(values, year) {
+  if (!Array.isArray(values) || values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a.year - b.year);
+  if (year <= sorted[0].year) return sorted[0].value;
+  if (year >= sorted[sorted.length - 1].year) return sorted[sorted.length - 1].value;
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (year >= a.year && year <= b.year) {
+      const t = b.year === a.year ? 0 : (year - a.year) / (b.year - a.year);
+      return a.value + (b.value - a.value) * t;
+    }
+  }
+  return sorted[sorted.length - 1].value;
+}
+
+const formatRankNumber = (n) => {
+  const v = Number(n) || 0;
+  const rounded = Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : Math.round(v * 10) / 10;
+  return rounded.toLocaleString('en-US');
+};
+
+function parseRankingSteps(b, parsed) {
+  const {years, entities} = parsed;
+  const firstYear = years[0];
+  const lastYear = years[years.length - 1];
+  const unit = b.rankingUnit ? ` ${b.rankingUnit}` : '';
+  const rawLines = String(b.rankingCommentary ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  let steps = [];
+  rawLines.forEach((line, index) => {
+    const match = /^(\d{4})\s*[:|\-–—]\s*(.+)$/.exec(line);
+    if (match) {
+      const year = Math.min(lastYear, Math.max(firstYear, Number(match[1])));
+      steps.push({year, text: clean(match[2])});
+    } else if (rawLines.length > 1) {
+      const year = Math.round(firstYear + (index / (rawLines.length - 1)) * (lastYear - firstYear));
+      steps.push({year, text: clean(line)});
+    } else {
+      steps.push({year: firstYear, text: clean(line)});
+    }
+  });
+  steps = steps.filter((step) => step.text);
+
+  if (steps.length === 0) {
+    const pickYears =
+      years.length <= 7
+        ? years
+        : [
+            years[0],
+            years[Math.round((years.length - 1) / 3)],
+            years[Math.round(((years.length - 1) * 2) / 3)],
+            years[years.length - 1],
+          ];
+    const uniqueYears = [...new Set(pickYears)];
+    for (const year of uniqueYears) {
+      const top = [...entities]
+        .map((e) => ({name: e.name, value: rankValueAt(e.values, year)}))
+        .sort((a, b) => b.value - a.value)[0];
+      steps.push({
+        year,
+        text: `${top.name} leads with ${formatRankNumber(top.value)}${unit}.`,
+      });
+    }
+  }
+  steps.sort((a, b) => a.year - b.year);
+  return steps;
+}
+
+function speechYearRange(text) {
+  return String(text ?? '').replace(/\((\d{4})\s*[–-]\s*(\d{4})\)/g, '($1 to $2)');
+}
+
+/** Build a single-scene Ranking Race episode (bar-chart race). */
+export function buildRankingEpisode(b) {
+  const parsed = parseRankingCsv(b.rankingCsv);
+  const steps = parseRankingSteps(b, parsed);
+  const {years} = parsed;
+  const firstYear = years[0];
+  const lastYear = years[years.length - 1];
+  const title = clean(b.rankingTitle) || RANKING_DEFAULTS.title;
+  const narration = [
+    speechYearRange(title),
+    ...steps.map((step) => `${step.year}. ${step.text}`),
+  ].join(' ');
+  const scene = {
+    headline: '',
+    accent: 'white',
+    duration: Math.min(120, Math.max(10, Number(b.rankingDuration) || 32)),
+    visual: {
+      type: 'ranking',
+      title,
+      entities: parsed.entities,
+      steps,
+      disclaimer: clean(b.rankingDisclaimer) || RANKING_DEFAULTS.disclaimer,
+      ...(b.rankingUnit ? {unit: b.rankingUnit} : {}),
+      maxBars: b.rankingMaxBars || RANKING_DEFAULTS.maxBars,
+    },
+    captions: words(narration),
+  };
+  const episode = episodeEnvelope(
+    b,
+    [scene],
+    ['Ranking', 'Data Visualization', 'Boring Cents'],
+    title,
+  );
+  return {
+    ...episode,
+    settings: {
+      ...episode.settings,
+      showLiveOverlay: false,
+      showProgress: false,
+      splashSeconds: 0,
+      voiceoverEngine: 'none',
+      music: {src: 'audio/viral-beat.mp3', volume: 0.85},
+    },
+  };
+}
+
+function buildRankingPrompt(b, researchContext = null, episode = null) {
+  const parsed = parseRankingCsv(b.rankingCsv);
+  const {years, entities} = parsed;
+  const steps = episode?.scenes?.[0]?.visual?.steps ?? parseRankingSteps(b, parsed);
+  const firstYear = years[0];
+  const lastYear = years[years.length - 1];
+  const title = clean(b.rankingTitle) || RANKING_DEFAULTS.title;
+  const titleIdea = cleanSentence(title);
+  const topAt = (year) =>
+    [...entities]
+      .map((e) => ({name: e.name, value: rankValueAt(e.values, year)}))
+      .sort((a, b) => b.value - a.value)[0];
+  const firstTop = topAt(firstYear);
+  const lastTop = topAt(lastYear);
+  const unit = b.rankingUnit ? ` ${b.rankingUnit}` : '';
+  const rawTitles = [
+    titleIdea,
+    `${titleIdea} — Bar Chart Race`,
+    `Watch ${firstYear}–${lastYear} in One Chart`,
+    `${lastTop.name} Takes the Lead (${lastYear})`,
+    `Who Led ${firstTop.name === lastTop.name ? 'Every Year' : 'Every Decade'}?`,
+  ];
+  const seen = new Set();
+  const titles = rawTitles
+    .filter((t) => {
+      const k = t.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .concat(['Bar Chart Race: The Full Timeline', 'Who Wins Over Time?'])
+    .slice(0, 5);
+  const hooks = steps.slice(0, 4).map((s) => `${s.year}: ${s.text}`);
+  const entitySummary = entities
+    .map(
+      (e) =>
+        `${e.name} (${firstYear}: ${formatRankNumber(rankValueAt(e.values, firstYear))}${unit}, ${lastYear}: ${formatRankNumber(rankValueAt(e.values, lastYear))}${unit})`,
+    )
+    .join('; ');
+  const prompt = `You are the writer and data-video director for ${BRAND.name} (${BRAND.handle}), a faceless YouTube Shorts channel for adults.
+
+RANKING RACE VIDEO — ${title}
+- Format: vertical 9:16, light clean background, ~30–45 seconds, animated horizontal bar-chart race.
+- Audio: NO voiceover. Use an energetic viral-style background beat (built-in track) and let the on-screen side commentary carry the story.
+- Visual style: bold 2-line title at the top; ranked colored horizontal bars (largest on top) with entity names inside, flags/icons and numeric values at the end; large animated year counter and side commentary; bottom source/disclaimer.
+- Years: ${firstYear} → ${lastYear}
+- Entities: ${entitySummary}
+- Commentary beats: ${steps.map((s) => `${s.year}: ${s.text}`).join(' | ')}
+- Source / disclaimer: ${clean(b.rankingDisclaimer) || RANKING_DEFAULTS.disclaimer}
+
+RULES
+1. Lead with a clear promise and the years covered within the first 3 words.
+2. Every beat names the leader and one number; keep narration short, concrete and easy to follow.
+3. Make the year progression the story: who starts ahead, who closes the gap, who wins at the end.
+4. Keep every claim tied to the supplied data. Do not invent numbers, sources or rankings.
+5. End with the final leader, the last year and a crisp takeaway.
+6. If data is illustrative or estimated, keep the on-screen disclaimer honest.`;
+
+  const description = `${title}. A ${firstYear}–${lastYear} bar-chart race. ${steps
+    .map((s) => `${s.year}: ${s.text}`)
+    .join(' ')}\n\nSource / notes: ${clean(b.rankingDisclaimer) || RANKING_DEFAULTS.disclaimer}\n\n#BarChartRace #DataVisualization #Ranking #BoringCents`;
+  const tags = Array.from(
+    new Set([
+      'bar chart race',
+      'ranking video',
+      'data visualization',
+      'timeline comparison',
+      'ranking over time',
+      ...entities.slice(0, 3).map((e) => e.name.toLowerCase()),
+      'boring cents',
+    ]),
+  ).slice(0, 12);
+  return {
+    prompt,
+    titles,
+    hooks,
+    description,
+    tags,
+    headline: title,
+    format: 'ranking',
+    inspiredBy:
+      researchContext?.selectedVideo?.title ||
+      researchContext?.inspirations?.[0]?.title ||
+      null,
+  };
+}
+
 /** Build the Episode JSON (silent; `npm run narrate` adds WAVs + timings). */
 export function buildEpisode(briefInput) {
   const b = normalizeBrief(briefInput);
+  if (b.format === 'ranking') return buildRankingEpisode(b);
   const fmt = FORMATS[b.format];
   if (b.topic === 'car') {
     return buildCarEpisode(b, b.headline || 'Poor vs rich: how they buy a car');
   }
-  if (b.topic === 'motivation') {
-    const defaultHeadline = /\bnever\s+give\s+up\b/i.test(b.idea)
-      ? 'Never give up on your money goals'
-      : 'Discipline beats motivation';
-    return buildMotivationEpisode(b, b.headline || defaultHeadline);
+  if (b.topic === 'habits') {
+    return buildHabitsEpisode(b, b.headline || motivationHeadline(b.idea));
   }
-  const hookHeadline = b.headline || fmt.hookHeadline;
+  if (b.topic === 'mindset') {
+    return buildMindsetEpisode(b, b.headline || mindsetHeadline(b.idea));
+  }
+  if (b.topic === 'motivation') {
+    return buildMotivationEpisode(b, b.headline || motivationHeadline(b.idea));
+  }
+  const hookHeadline = b.headline || clampText(cleanDisplayIdea(b.idea), 46);
   const itemCap = cap(b.item);
   const goalCap = cap(b.goalItem);
   const moneyCost = money(b.cost);
@@ -1067,7 +2203,7 @@ export function buildEpisode(briefInput) {
       accent: 'white',
       duration: 5.5,
       visual: visual.icon('wallet', {label: fmt.hookLabel, glow: 'green', size: 400}),
-      captions: words(fmt.hookCaptions),
+      captions: words(`${cleanDisplayIdea(b.idea)}. Here's what most people miss about your money.`),
     },
     {
       headline: `It starts with a ${moneyCost} ${b.item}`,
@@ -1373,20 +2509,26 @@ export function analyzeTitleHooks(title) {
 /** Compose title ideas, hooks and the long copy-paste niche prompt. */
 export function buildPrompt(briefInput, researchContext = null) {
   const b = normalizeBrief(briefInput);
+  if (b.format === 'ranking') return buildRankingPrompt(b, researchContext);
   const fmt = FORMATS[b.format];
   const car = b.topic === 'car';
-  const motivation = b.topic === 'motivation';
+  const habits = b.topic === 'habits';
+  const mindset = b.topic === 'mindset';
+  const motivation = b.topic === 'motivation' || habits;
   const ideaText = cleanDisplayIdea(b.idea);
   const defaultHeadline = car
     ? 'Poor vs rich: how they buy a car'
-    : motivation
-      ? /\bnever\s+give\s+up\b/i.test(b.idea)
-        ? 'Never give up on your money goals'
-        : 'Discipline beats motivation'
-      : fmt.hookHeadline;
+    : habits
+      ? motivationHeadline(b.idea)
+      : mindset
+        ? mindsetHeadline(b.idea)
+        : motivation
+          ? motivationHeadline(b.idea)
+          : clampText(cleanDisplayIdea(b.idea), 46);
   const headline = b.headline || defaultHeadline;
   const moneyCost = money(b.cost);
   const moneyGoal = money(b.goalAmount);
+  const moneySave = money(b.saveAmount);
   const saveNum = Number(b.saveAmount) || 5;
   const titleIdea = cap(cleanSentence(ideaText));
 
@@ -1398,28 +2540,83 @@ export function buildPrompt(briefInput, researchContext = null) {
         `${b.takeaway.replace(/[.]+$/, '')} (The Car Deal Test)`,
         "How Rich People Buy Cars (And Poor People Don't)",
       ]
-    : motivation
+    : habits
       ? [
           titleIdea,
-          'Never Give Up on Your Money Goals',
+          'Small Habits Make Saving Automatic',
           `The ${saveNum} Dollar a Day Habit`,
           `${b.takeaway.replace(/[.]+$/, '')} (Do This Every Day)`,
           'Why Motivation Fails (And What Works Instead)',
+          'The Habit That Beats Motivation Every Time',
         ]
-      : [
-          titleIdea,
-          `The ${moneyCost} ${titleCase(b.item)} Lesson`,
-          `${b.statClaim} — Here's What To Do`,
-          `${b.takeaway.replace(/[.]+$/, '')} (The ${moneyCost} ${titleCase(b.item)} Test)`,
-          `The ${moneyCost} ${titleCase(b.item)} Habit Test`,
-        ];
+      : mindset
+        ? [
+            titleIdea,
+            'Which money mindset are you?',
+            'Rich Mindset vs. Poor Mindset',
+            'Rewrite Your Money Beliefs in 3 Steps',
+            `${b.takeaway.replace(/[.]+$/, '')} (Do This Daily)`,
+          ]
+        : motivation
+          ? [
+              titleIdea,
+              'Never Give Up on Your Money Goals',
+              `The ${saveNum} Dollar a Day Habit`,
+              `${b.takeaway.replace(/[.]+$/, '')} (Do This Every Day)`,
+              'Why Motivation Fails (And What Works Instead)',
+              'The Habit That Beats Motivation Every Time',
+            ]
+          : [
+              titleIdea,
+              `The ${moneyCost} ${titleCase(b.item)} Lesson`,
+              `${b.statClaim} — Here's What To Do`,
+              `${b.takeaway.replace(/[.]+$/, '')} (The ${moneyCost} ${titleCase(b.item)} Test)`,
+              `The ${moneyCost} ${titleCase(b.item)} Habit Test`,
+            ];
+  const selectedVideo = researchContext?.selectedVideo || researchContext?.video || null;
+  const rawInspirations = Array.isArray(researchContext?.inspirations)
+    ? researchContext.inspirations.filter((item) => item && typeof item === 'object')
+    : [];
+  const videoInspirations = rawInspirations.filter(
+    (item) => (item.type || 'video') === 'video' && item.title,
+  );
+  if (selectedVideo?.title) {
+    const dup = videoInspirations.some(
+      (v) =>
+        (v.id && selectedVideo.id && String(v.id) === String(selectedVideo.id)) ||
+        clean(v.title).toLowerCase() === clean(selectedVideo.title).toLowerCase(),
+    );
+    if (!dup) videoInspirations.unshift(selectedVideo);
+  }
+  const bookInspirations = rawInspirations.filter(
+    (item) => item.type === 'book' && (item.title || item.author),
+  );
+  const quoteInspirations = rawInspirations.filter(
+    (item) => item.type === 'quote' && (item.text || item.quote || item.title),
+  );
+  const primaryInspiration = rawInspirations[0] || selectedVideo || null;
+  const referenceNorms = new Set(
+    videoInspirations
+      .map((v) => cleanDisplayIdea(v.title).toLowerCase().replace(/[^a-z0-9]+/g, ''))
+      .filter(Boolean),
+  );
+  /* Never let a generated title be an exact copy of any reference video. */
+  const fallbackTitles = [
+    'The Money Habit Most People Miss',
+    'A Simple Money Habit That Actually Sticks',
+    'What Smart Savers Do Differently',
+  ];
   const seenTitles = new Set();
-  const titles = titleOptions.filter((t) => {
-    const k = t.toLowerCase();
-    if (seenTitles.has(k)) return false;
-    seenTitles.add(k);
-    return true;
-  });
+  const titles = [...titleOptions, ...fallbackTitles]
+    .filter((t) => {
+      const k = clean(t).toLowerCase();
+      if (seenTitles.has(k)) return false;
+      seenTitles.add(k);
+      const norm = cleanDisplayIdea(t).toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (referenceNorms.size > 0 && referenceNorms.has(norm)) return false;
+      return true;
+    })
+    .slice(0, 5);
 
   const hooks = car
     ? [
@@ -1428,39 +2625,120 @@ export function buildPrompt(briefInput, researchContext = null) {
         `That ${moneyCost} car payment is the most expensive number in the room.`,
         'Same car. One buyer asks the price. The other asks the payment.',
       ]
-    : motivation
+    : habits
       ? [
-          `${ideaText} — here's the money lesson nobody tells you.`,
-          'Motivation gets you started. Discipline keeps you saving.',
-          `Start with ${saveNum} dollars a day. Too small to skip.`,
+          "You don't need more motivation. You need a habit that survives your worst day.",
+          'Small habits compound. Motivation fades.',
+          `A ${moneySave} daily transfer. Too small to skip.`,
           'Never miss twice. That is how the streak survives.',
         ]
-      : [
-          `It starts with a ${moneyCost} ${b.item}.`,
-          '"Just tap your card."',
-          `${b.statSource} found that ${lowerFirst(b.statClaim)}.`,
-          'Most adults mean well. One small money mistake changes everything.',
-        ];
+      : mindset
+        ? [
+            'Your bank account is a mirror of your money mindset.',
+            'Rich and poor are not just balances. They are scripts.',
+            'Catch the money story you repeat every payday.',
+            'Change the script. Change the result.',
+          ]
+        : motivation
+          ? [
+              `${ideaText} — here's the money lesson nobody tells you.`,
+              'Motivation gets you started. Discipline keeps you saving.',
+              `Make the first move tiny. ${moneySave} on payday is enough.`,
+              'Never miss twice. That is how the streak survives.',
+            ]
+          : [
+              `It starts with a ${moneyCost} ${b.item}.`,
+              '"Just tap your card."',
+              `${b.statSource} found that ${lowerFirst(b.statClaim)}.`,
+              'Most adults mean well. One small money mistake changes everything.',
+            ];
 
   const researchLines = [];
   const inspirationLines = [];
-  const selectedVideo = researchContext?.selectedVideo || researchContext?.video || null;
-  if (selectedVideo && selectedVideo.title) {
-    const v = selectedVideo;
-    const hookLabels = analyzeTitleHooks(v.title);
-    const videoWords = extractKeywords([v.title], 6);
-    inspirationLines.push(
-      `- Inspired by: “${v.title}”${v.channel ? ` by ${v.channel}` : ''}${v.views ? ` — ${compact(v.views)} views` : ''}${v.outlier ? `, ${Number(v.outlier).toFixed(1)}× the channel's average views` : ''}${v.daysOld ? `, ${v.daysOld} days old` : ''}.`,
-    );
-    inspirationLines.push(
-      `- Hook formula detected: ${hookLabels.length ? hookLabels.join('; ') : 'curiosity gap + concrete promise'}.`,
-    );
-    if (videoWords.length > 0) {
-      inspirationLines.push(`- Keywords from the inspired title: ${videoWords.join(', ')}.`);
+  const bookLines = [];
+  const quoteLines = [];
+  const personalLines = [];
+  const PERSONAL_LABELS = {
+    book: 'Book',
+    article: 'Article / newsletter',
+    podcast: 'Podcast / talk',
+    personal: 'Personal story',
+    quote: 'Quote / idea',
+  };
+  const personalRaw = researchContext?.personalInspiration;
+  if (personalRaw && typeof personalRaw === 'object') {
+    const typeKey = PERSONAL_LABELS[personalRaw.type] ? personalRaw.type : 'book';
+    const pTitle = clean(personalRaw.title).slice(0, 120);
+    const pAuthor = clean(personalRaw.author).slice(0, 120);
+    const pNote = clean(personalRaw.note).slice(0, 600);
+    if (pTitle || pAuthor || pNote) {
+      personalLines.push(`- Source type: ${PERSONAL_LABELS[typeKey]}.`);
+      if (pTitle || pAuthor) {
+        personalLines.push(
+          `- Source: ${pTitle ? `“${pTitle}”` : 'Untitled source'}${pAuthor ? ` by ${pAuthor}` : ''}.`,
+        );
+      }
+      if (pNote) personalLines.push(`- Key idea / note: ${pNote}`);
+      personalLines.push(
+        `- Treat this as original thinking fuel: turn the principle into Boring Cents' own money-habit lesson on “${ideaText}”, in fresh words. Do not copy long passages or another creator's script, and do not invent quotes or claims attributed to the source.`,
+      );
     }
+  }
+  if (videoInspirations.length > 0) {
+    videoInspirations.slice(0, 4).forEach((v, index) => {
+      const hookLabels = analyzeTitleHooks(v.title);
+      const videoWords = extractKeywords([v.title], 6);
+      const stats = `${v.channel ? ` by ${v.channel}` : ''}${v.views ? ` — ${compact(v.views)} views` : ''}${v.outlier ? `, ${Number(v.outlier).toFixed(1)}× the channel's average views` : ''}${v.daysOld ? `, ${v.daysOld} days old` : ''}`;
+      inspirationLines.push(`- Reference video ${index + 1}: “${v.title}”${stats}.`);
+      inspirationLines.push(
+        `  - Hook formula: ${hookLabels.length ? hookLabels.join('; ') : 'curiosity gap + concrete promise'}.`,
+      );
+      if (videoWords.length > 0) inspirationLines.push(`  - Keywords: ${videoWords.join(', ')}.`);
+    });
     inspirationLines.push(
-      `- Use that same hook formula with fresh wording for Boring Cents' own take on “${ideaText}”, ending with the takeaway “${b.takeaway}” Do not copy the reference title, channel name, or script.`,
+      `- Use these hook formulas with fresh wording for Boring Cents' own take on “${ideaText}”, ending with the takeaway “${b.takeaway}” Do not copy any reference title, channel name, or script.`,
     );
+  }
+  if (bookInspirations.length > 0) {
+    bookInspirations.slice(0, 6).forEach((bk, index) => {
+      const title = clean(bk.title || bk.name).slice(0, 160);
+      const author = clean(bk.author).slice(0, 120);
+      const year = bk.year ? ` (${bk.year})` : '';
+      const subtitle = clean(bk.subtitle).slice(0, 120);
+      const subjects = Array.isArray(bk.subjects)
+        ? bk.subjects.slice(0, 5).map((s) => clean(s)).filter(Boolean)
+        : clean(bk.subjects)
+            ? [clean(bk.subjects)]
+            : [];
+      bookLines.push(
+        `- Book ${index + 1}: “${title}”${author ? ` by ${author}` : ''}${year}${subtitle ? ` — ${subtitle}` : ''}.`,
+      );
+      if (subjects.length > 0) bookLines.push(`  - Themes: ${subjects.join(', ')}.`);
+      if (bk.note) bookLines.push(`  - My note: ${clean(bk.note).slice(0, 400)}`);
+    });
+    bookLines.push(
+      `- Draw on these books' principles as original thinking fuel for “${ideaText}”. Do not copy long passages, summarize chapter-by-chapter, or attribute invented quotes or claims to the author.`,
+    );
+  }
+  if (quoteInspirations.length > 0) {
+    quoteInspirations.slice(0, 6).forEach((q, index) => {
+      const text = clean(q.text || q.quote || '').slice(0, 400);
+      const pageTitle = clean(q.title || '').slice(0, 120);
+      const author = clean(q.author || '').slice(0, 120);
+      if (!text) return;
+      const sourceBits = [
+        pageTitle ? `source page: ${pageTitle}${q.source ? `, ${clean(q.source)}` : ''}` : '',
+        !pageTitle && q.source ? clean(q.source) : '',
+      ].filter(Boolean);
+      quoteLines.push(
+        `- Quote / idea ${index + 1}: “${text}”${author ? ` — ${author}` : ''}${sourceBits.length ? ` (${sourceBits.join('; ')})` : ''}.`,
+      );
+    });
+    if (quoteLines.length > 0) {
+      quoteLines.push(
+        `- Use these quotes as a springboard, not a script: build an original money-habit lesson on “${ideaText}”, paraphrase the idea, keep any direct quote short, and do not misattribute it.`,
+      );
+    }
   }
   if (researchContext) {
     if (researchContext.demo === true) {
@@ -1469,9 +2747,11 @@ export function buildPrompt(briefInput, researchContext = null) {
       );
     }
     const insights = Array.isArray(researchContext.insights) ? researchContext.insights : [];
-    const otherInsights = selectedVideo?.title
-      ? insights.filter((line) => !String(line).includes(selectedVideo.title))
-      : insights;
+    const videoTitles = videoInspirations.map((v) => clean(v.title)).filter(Boolean);
+    const otherInsights =
+      videoTitles.length > 0
+        ? insights.filter((line) => !videoTitles.some((t) => String(line).includes(t)))
+        : insights;
     for (const line of otherInsights.slice(0, 4)) researchLines.push(`- ${line}`);
     const patterns = Array.isArray(researchContext.titlePatterns)
       ? researchContext.titlePatterns
@@ -1493,12 +2773,17 @@ export function buildPrompt(briefInput, researchContext = null) {
 - Anchor claim: ${b.statClaim} — ${b.statSource}
 - Three-step method: (1) Negotiate the out-the-door price, not the monthly payment. (2) Follow the 20/4/10 rule — 20% down, 4-year loan max, payment under 10% of income. (3) Buy a few years used and keep it 10 years.
 - Car fund goal: ${moneyGoal} ${b.goalItem}; save ${money(b.saveAmount)}/month, bonus ${money(b.bonusAmount)}; goal reached in ${b.outcomeMonths} months`
-    : motivation
-      ? `- Story anchor: a ${moneyCost} daily saving habit (about ${money(b.checkout)} a month)
+    : mindset
+      ? `- Story anchor: a ${moneyCost} money belief (and the ${money(b.checkout)} monthly habit it creates)
+- Anchor claim: ${b.statClaim} — ${b.statSource} (rewire window: ${b.statAge} weeks)
+- Three-step method: (1) Notice the money story you repeat. (2) Flip it to a new money rule. (3) Prove it with one small action every payday.
+- Goal: ${moneyGoal} ${b.goalItem}; save ${money(b.saveAmount)}, bonus ${money(b.bonusAmount)}; reached in ${b.outcomeMonths} months`
+      : motivation
+        ? `- Story anchor: a ${moneyCost} daily saving habit (about ${money(b.checkout)} a month)
 - Anchor claim: ${b.statClaim} — ${b.statSource} (consistency window: ${b.statAge} weeks)
-- Three-step method: (1) Start with ${money(b.saveAmount)} a day — too small to skip. (2) Automate the transfer so motivation isn't required. (3) Track the streak and never miss twice.
+- Three-step method: (1) Make the first move tiny — ${money(b.saveAmount)} on payday is enough. (2) Automate the transfer so motivation isn't required. (3) Track the streak and never miss twice.
 - Goal: ${moneyGoal} ${b.goalItem}; bonus ${money(b.bonusAmount)}; reached in ${b.outcomeMonths} months`
-      : `- Everyday example: a ${moneyCost} ${b.item} (checkout total ${money(b.checkout)})
+        : `- Everyday example: a ${moneyCost} ${b.item} (checkout total ${money(b.checkout)})
 - Research / stat to anchor it: ${b.statClaim} — ${b.statSource} (habit window: ${b.statAge} weeks)
 - Three-step method: ${b.steps.map((s, i) => `(${i + 1}) ${s}`).join(' ')}
 - Savings goal: ${moneyGoal} ${b.goalItem}; save ${money(b.saveAmount)}, savings bonus ${money(b.bonusAmount)}; goal reached in ${b.outcomeMonths} months`;
@@ -1515,33 +2800,40 @@ BRAND & NICHE
 THIS VIDEO
 - Idea / topic: ${ideaText}
 - Hook headline (on screen): ${headline}
-- Story format: ${car ? `${fmt.label} — poor-vs-rich comparison` : motivation ? `${fmt.label} — consistency over motivation` : `${fmt.label} — ${fmt.hint}`}
+- Story format: ${car ? `${fmt.label} — poor-vs-rich comparison` : habits ? `${fmt.label} — habits over motivation` : mindset ? `${fmt.label} — identity & money beliefs` : motivation ? `${fmt.label} — consistency over motivation` : `${fmt.label} — ${fmt.hint}`}
 ${videoLines}
 - Takeaway: ${b.takeaway}
 - Outro button: ${b.cta}
-${inspirationLines.length ? `\nINSPIRED VIDEO → AUTO-ADAPTED DIRECTION\n${inspirationLines.join('\n')}\n` : ''}${researchLines.length ? `\nWHAT IS WORKING IN THIS NICHE (research signal)\n${researchLines.join('\n')}\n` : ''}
-SCRIPT RULES
-${motivation ? '1. Open with a 2–3 second pattern interrupt that ties the inspired idea to a money habit — contrast, number, or a line everyone has felt.\n' : '1. Open with a 2–3 second pattern interrupt in the first 3 words: a contrast, a number, or a line every shopper has said.\n'}2. Every caption is 1–4 words and matches the spoken narration word-for-word; total narration 80–140 words.
-3. One idea per scene. Move from hook → everyday example → cost/price → belief shift (stat) → 3-step fix → payoff → takeaway → Subscribe CTA.
-4. Use concrete numbers, not adjectives. Keep sentences short enough to read aloud in one breath.
-5. Never lecture the viewer; show the script an adult can copy tonight.
-6. End with the takeaway "${b.takeaway}" and the CTA "${b.cta}".
-7. Do not invent fake studies or fake returns. If a claim is illustrative, say so on screen.
+${inspirationLines.length ? `\nINSPIRED VIDEOS → AUTO-ADAPTED DIRECTION\n${inspirationLines.join('\n')}\n` : ''}${bookLines.length ? `\nINSPIRED BOOKS → ORIGINAL ANGLE\n${bookLines.join('\n')}\n` : ''}${quoteLines.length ? `\nINSPIRED QUOTES → ORIGINAL ANGLE\n${quoteLines.join('\n')}\n` : ''}${personalLines.length ? `\nPERSONAL INSPIRATION → ORIGINAL ANGLE\n${personalLines.join('\n')}\n` : ''}${researchLines.length ? `\nWHAT IS WORKING IN THIS NICHE (research signal)\n${researchLines.join('\n')}\n` : ''}
+SCRIPT RULES (RETENTION-FIRST)
+${motivation || mindset ? '1. First 3 words = pattern interrupt: a bold claim, a number, a contradiction, or a line the viewer is already feeling. Tie it to a money habit. No "welcome", no slow intro, no "in this video".\n' : '1. First 3 words = pattern interrupt: a bold claim, a number, a contradiction, or the question the viewer is already asking. No "welcome", no slow intro, no "in this video".\n'}2. Open a curiosity loop in scene 1 ("Here\'s the part most people miss…") and pay it off in the final third.
+3. Every caption is 1–4 words and matches the spoken narration word-for-word; total narration 110–150 words.
+4. One idea per scene. Move from hook → everyday example → cost/price → belief shift (stat) → 3-step fix → payoff → takeaway → Subscribe CTA.
+5. Re-hook at the midpoint (scene 8–10): a pattern interrupt, a "But here\'s the part nobody tells you…" line, or a surprising number.
+6. End every scene with a forward pull so the next scene feels necessary ("And that\'s not even the expensive part…", "Here\'s where it gets worse…"). Avoid flat endings.
+7. Write for the ear: second person ("you"), contrast ("most people… you…"), short punchy sentences, concrete numbers. One breath per sentence. Put emphasis words (numbers, "never", "truth", "trap") at the start or end of a line.
+8. Never lecture the viewer; show the script an adult can copy tonight.
+9. End with the takeaway "${b.takeaway}" and the CTA "${b.cta}". Before the CTA, call back the opening hook for a satisfying payoff.
+10. Do not invent fake studies or fake returns. If a claim is illustrative, say so on screen.
 
 DELIVERABLE
 Write the final video as 12–18 scenes. For each scene give:
 - kicker (optional) and headline (max 6 words)
 - visual type + props (choose from icon, receipt, bars, checklist, jars, jar, balance, compare, choice, progress, quote, stat, items, outro)
 - caption words in spoken order
-- a one-line delivery note for the voiceover
+- a one-line voiceover delivery note (emphasize numbers and contrast; rising curiosity early, warm confident payoff at the end; keep momentum with no dead air)
 
 Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (<7 words), a 3-line description with hashtags, and 8–12 relevant tags for a personal finance + money habits audience.`;
 
   const description = car
     ? `${b.takeaway} ${b.statClaim}. A simple car-buying money script for adults.\n\n${b.cta}: ${BRAND.handle}\n\n#CarBuying #MoneyHabits #PersonalFinance #CarLoanTips`
-    : motivation
-      ? `${b.takeaway} ${b.statClaim}. A short money-motivation script for adults who want habits that last.\n\n${b.cta}: ${BRAND.handle}\n\n#MoneyMotivation #MoneyHabits #PersonalFinance #Consistency`
-      : `${b.takeaway} ${b.statClaim} — ${b.statSource}. A simple money-habit script for adults.\n\n${b.cta}: ${BRAND.handle}\n\n#MoneyHabits #PersonalFinance #BudgetingTips #FinancialLiteracy`;
+    : habits
+      ? `${b.takeaway} ${b.statClaim}. A short money-habit script for adults who want saving to run on autopilot.\n\n${b.cta}: ${BRAND.handle}\n\n#AtomicHabits #MoneyHabits #PersonalFinance #HabitFormation`
+      : mindset
+        ? `${b.takeaway} ${b.statClaim}. A short money-mindset script for adults who want to rewrite their money story.\n\n${b.cta}: ${BRAND.handle}\n\n#MoneyMindset #MoneyHabits #PersonalFinance #MoneyPsychology`
+        : motivation
+          ? `${b.takeaway} ${b.statClaim}. A short money-motivation script for adults who want habits that last.\n\n${b.cta}: ${BRAND.handle}\n\n#MoneyMotivation #MoneyHabits #PersonalFinance #Consistency`
+          : `${b.takeaway} ${b.statClaim} — ${b.statSource}. A simple money-habit script for adults.\n\n${b.cta}: ${BRAND.handle}\n\n#MoneyHabits #PersonalFinance #BudgetingTips #FinancialLiteracy`;
   const tags = car
     ? [
         'how to buy a car',
@@ -1556,45 +2848,80 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
         'build wealth',
         'boring cents',
       ]
-    : motivation
+    : habits
       ? [
-          'money motivation',
-          'money discipline',
-          'never give up',
-          'consistency',
+          'atomic habits',
+          'habit formation',
+          'small habits',
           'money habits',
+          'automatic saving',
           'personal finance tips',
           'save money',
           'build wealth',
           'daily habits',
-          'mindset',
+          'consistency',
           'boring cents',
         ]
-      : [
-          'money habits for adults',
-          'money habits',
-          'personal finance tips',
-          'budgeting tips',
-          'save money',
-          'pay yourself first',
-          'build better money habits',
-          'money mindset',
-          'adulting money tips',
-          'financial freedom',
-          'boring cents',
-        ];
+      : mindset
+        ? [
+            'money mindset',
+            'rich vs poor mindset',
+            'money beliefs',
+            'money psychology',
+            'rewire your mindset',
+            'personal finance tips',
+            'save money',
+            'build wealth',
+            'mindset shift',
+            'boring cents',
+          ]
+        : motivation
+          ? [
+              'money motivation',
+              'money discipline',
+              'never give up',
+              'consistency',
+              'money habits',
+              'personal finance tips',
+              'save money',
+              'build wealth',
+              'daily habits',
+              'mindset',
+              'boring cents',
+            ]
+          : [
+              'money habits for adults',
+              'money habits',
+              'personal finance tips',
+              'budgeting tips',
+              'save money',
+              'pay yourself first',
+              'build better money habits',
+              'money mindset',
+              'adulting money tips',
+              'financial freedom',
+              'boring cents',
+            ];
 
-  return {prompt, titles, hooks, description, tags, headline, format: fmt.id, inspiredBy: selectedVideo?.title || null};
+  return {prompt, titles, hooks, description, tags, headline, format: fmt.id, inspiredBy: primaryInspiration?.title || primaryInspiration?.text || null};
 }
 
 /** One-call helper used by the web API. */
 export function generate(rawBrief, researchContext = null) {
   const brief = normalizeBrief(rawBrief);
   const episode = buildEpisode(brief);
-  const p = buildPrompt(brief, researchContext);
+  const p =
+    brief.format === 'ranking'
+      ? buildRankingPrompt(brief, researchContext, episode)
+      : buildPrompt(brief, researchContext);
+  const attention =
+    brief.format === 'ranking'
+      ? analyzeRankingAttention(episode)
+      : analyzeAttention(episode, brief);
   return {
     brief,
     episode,
+    attention,
     prompt: p.prompt,
     titles: p.titles,
     hooks: p.hooks,
@@ -1604,12 +2931,18 @@ export function generate(rawBrief, researchContext = null) {
       format: p.format,
       formatLabel: FORMATS[p.format].label,
       topic: brief.topic,
-      topicLabel: TOPIC_PRESETS[brief.topic]?.label || 'General money habit',
+      topicLabel:
+        brief.format === 'ranking'
+          ? 'Ranking race · bar chart'
+          : TOPIC_PRESETS[brief.topic]?.label || 'General money habit',
       inspiredBy: p.inspiredBy,
       sceneCount: episode.scenes.length,
-      estimatedSeconds: Math.round(
-        episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0) * 0.7,
-      ),
+      estimatedSeconds:
+        brief.format === 'ranking'
+          ? Math.round(episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0))
+          : Math.round(
+              episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0) * 0.7,
+            ),
     },
   };
 }

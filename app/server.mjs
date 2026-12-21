@@ -26,7 +26,15 @@ import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BRAND, FORMATS, generate, suggestBriefDetails} from './generator.mjs';
-import {runDemoResearch, runYouTubeResearch} from './research.mjs';
+import {
+  getNicheSuggestions,
+  runDemoResearch,
+  runYouTubeResearch,
+  searchBooks,
+  searchQuotes,
+} from './research.mjs';
+import {analyzeRenderedVideo} from './viral.mjs';
+import {fetchWorldBankRanking, RANKING_TOPICS, searchWorldBankTopic} from './worldbank.mjs';
 
 if (Number(process.versions.node.split('.')[0]) < 18) {
   console.error(
@@ -157,11 +165,149 @@ function getStatus() {
     formats: Object.values(FORMATS).map((f) => ({id: f.id, label: f.label, hint: f.hint})),
     hasApiKey: Boolean(settings.apiKey),
     apiKeyHint: maskKey(settings.apiKey),
+    aiConfigured: Boolean(settings.ai?.provider && settings.ai?.apiKey),
+    aiProvider: settings.ai?.provider || '',
+    aiKeyHint: maskKey(settings.ai?.apiKey),
     modelReady:
       existsSync(p.python) && existsSync(p.model) && existsSync(p.voices),
     rendererReady: existsSync(p.cli),
     activeRenderId: active?.id ?? null,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Optional AI review (OpenAI / Google Gemini / OpenRouter)            */
+/* ------------------------------------------------------------------ */
+
+const AI_PROVIDERS = ['openai', 'gemini', 'openrouter'];
+
+function sanitizeForAi(value, depth = 0) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string') return value.slice(0, 8000);
+  if (typeof value === 'number' || typeof value === 'boolean') return value;
+  if (depth >= 4) return '';
+  if (Array.isArray(value)) {
+    return value.slice(0, 40).map((item) => sanitizeForAi(item, depth + 1));
+  }
+  if (typeof value === 'object') {
+    const out = {};
+    for (const [key, val] of Object.entries(value).slice(0, 40)) {
+      out[key] = sanitizeForAi(val, depth + 1);
+    }
+    return out;
+  }
+  return '';
+}
+
+function parseAiJson(raw) {
+  let text = String(raw ?? '').trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start >= 0 && end > start) text = text.slice(start, end + 1);
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      score: null,
+      verdict: text.slice(0, 1200),
+      strengths: [],
+      risks: [],
+      fixes: [],
+      titleIdeas: [],
+    };
+  }
+}
+
+function normalizeAiReview(obj) {
+  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean).slice(0, 10) : []);
+  const scoreNum = Number(obj?.score);
+  return {
+    score: Number.isFinite(scoreNum) ? Math.min(100, Math.max(0, Math.round(scoreNum))) : null,
+    verdict: String(obj?.verdict ?? '').slice(0, 1200),
+    strengths: arr(obj?.strengths),
+    risks: arr(obj?.risks),
+    fixes: arr(obj?.fixes),
+    titleIdeas: arr(obj?.titleIdeas),
+  };
+}
+
+async function callAiProvider(provider, apiKey, systemPrompt, userPrompt) {
+  const timeout = AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined;
+  const stageLabel = 'YouTube Shorts retention strategist';
+  if (provider === 'gemini') {
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      signal: timeout,
+      body: JSON.stringify({
+        system_instruction: {parts: [{text: systemPrompt}]},
+        contents: [{role: 'user', parts: [{text: userPrompt}]}],
+        generationConfig: {temperature: 0.4, responseMimeType: 'application/json'},
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini returned HTTP ${res.status}`);
+    }
+    return (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('') || '';
+  }
+  const isOpenRouter = provider === 'openrouter';
+  const model = isOpenRouter
+    ? process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini'
+    : process.env.OPENAI_MODEL || 'gpt-4o-mini';
+  const url = isOpenRouter
+    ? 'https://openrouter.ai/api/v1/chat/completions'
+    : 'https://api.openai.com/v1/chat/completions';
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${apiKey}`,
+  };
+  if (isOpenRouter) {
+    headers['HTTP-Referer'] = 'http://localhost';
+    headers['X-Title'] = 'Boring Cents';
+  }
+  const res = await fetch(url, {
+    method: 'POST',
+    headers,
+    signal: timeout,
+    body: JSON.stringify({
+      model,
+      temperature: 0.4,
+      response_format: {type: 'json_object'},
+      messages: [
+        {role: 'system', content: `${systemPrompt} You are a ${stageLabel}.`},
+        {role: 'user', content: userPrompt},
+      ],
+    }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(
+      data?.error?.message || data?.error || `AI provider returned HTTP ${res.status}`,
+    );
+  }
+  return data?.choices?.[0]?.message?.content || '';
+}
+
+async function runAiReview(stage, context, ai) {
+  const stageNames = {
+    inspiration: 'INSPIRATION SOURCE',
+    plan: 'VIDEO PLAN / SCRIPT',
+    video: 'RENDERED VIDEO CHECK',
+  };
+  const systemPrompt = [
+    'You are a ruthless YouTube Shorts retention and virality strategist for a money-habits channel aimed at adults.',
+    'Evaluate the supplied content honestly for scroll-stopping attention and retention.',
+    'Return ONLY valid JSON with this exact shape:',
+    '{"score": number 0-100, "verdict": string (one or two punchy sentences), "strengths": string[], "risks": string[], "fixes": string[] (specific rewrite actions), "titleIdeas": string[]}',
+    'Keep every item short and concrete. No markdown, no extra keys, no long essays.',
+  ].join('\n');
+  const userPrompt = `STAGE: ${stageNames[stage] || stage}\nReview the following and predict viral potential / viewer retention.\n\n${JSON.stringify(context, null, 2)}`;
+  const raw = await callAiProvider(ai.provider, ai.apiKey, systemPrompt, userPrompt);
+  return normalizeAiReview(parseAiJson(raw));
 }
 
 /* ------------------------------------------------------------------ */
@@ -227,6 +373,7 @@ function publicJob(job, includeLogs = true) {
     size: job.size,
     sizeLabel: job.size ? compactBytes(job.size) : null,
     durationSec: job.durationSec,
+    videoCheck: job.videoCheck || null,
     thumbnailUrl: job.thumbnailUrl || null,
     thumbnailFileName: job.thumbnailFileName || null,
     createdAt: job.createdAt,
@@ -276,53 +423,78 @@ async function runRenderJob(job, ctx) {
   };
 
   try {
-    /* 1 — voiceover + retiming -------------------------------------- */
-    job.status = 'narrating';
-    job.step = 'Writing voiceover with Kokoro…';
-    job.progress = 1;
-    let narrateCarry = '';
-    let scenesNarrated = 0;
-    const narrate = await spawnCapture(
-      [
-        'scripts/narrate.mjs',
-        '--engine',
-        'kokoro',
-        '--in',
-        silentPath,
-        '--out',
-        narratedPath,
-        '--audio-dir',
-        audioDir,
-        '--voice',
-        voice,
-        '--speed',
-        String(speed),
-      ],
-      job,
-      (text) => {
-        narrateCarry = (narrateCarry + stripAnsi(text)).slice(-5000);
-        const matches = [...narrateCarry.matchAll(/Scene\s+(\d+)\s+\(/g)];
-        if (matches.length > 0) {
-          const n = Number(matches[matches.length - 1][1]);
-          if (n > scenesNarrated) {
-            scenesNarrated = n;
-            job.progress = 1 + (scenesNarrated / Math.max(1, sceneCount)) * 19;
-            job.step = `Voiceover ${scenesNarrated}/${sceneCount} scenes…`;
-          }
-        }
-      },
-    );
-    if (narrate.error) throw narrate.error;
-    if (narrate.code !== 0 || !existsSync(narratedPath)) {
-      throw new Error(
-        'Voiceover generation failed. If this is the first run, check that Kokoro TTS is set up (`npm run setup:tts`).',
-      );
-    }
+    const silentScript = readJson(silentPath, null);
+    const skipVoiceover = silentScript?.settings?.voiceoverEngine === 'none';
+    let finalScriptPath = narratedPath;
+    let narratedScript = null;
+    let durationSec = 0;
 
-    const narratedScript = readJson(narratedPath, null);
-    const durationSec = Math.round(
-      (narratedScript?.scenes ?? []).reduce((sum, s) => sum + (Number(s.duration) || 0), 0) * 10,
-    ) / 10;
+    /* 1 — voiceover + retiming (skipped for music-only templates) --- */
+    if (skipVoiceover) {
+      job.status = 'rendering';
+      job.step = 'Skipping voiceover — using background beat…';
+      job.progress = 21;
+      job.logs.push('Voiceover disabled — using the built-in background music track.');
+      finalScriptPath = silentPath;
+      narratedScript = silentScript;
+      durationSec =
+        Math.round(
+          (silentScript?.scenes ?? []).reduce(
+            (sum, s) => sum + (Number(s.duration) || 0),
+            0,
+          ) * 10,
+        ) / 10;
+    } else {
+      job.status = 'narrating';
+      job.step = 'Writing voiceover with Kokoro…';
+      job.progress = 1;
+      let narrateCarry = '';
+      let scenesNarrated = 0;
+      const narrate = await spawnCapture(
+        [
+          'scripts/narrate.mjs',
+          '--engine',
+          'kokoro',
+          '--in',
+          silentPath,
+          '--out',
+          narratedPath,
+          '--audio-dir',
+          audioDir,
+          '--voice',
+          voice,
+          '--speed',
+          String(speed),
+        ],
+        job,
+        (text) => {
+          narrateCarry = (narrateCarry + stripAnsi(text)).slice(-5000);
+          const matches = [...narrateCarry.matchAll(/Scene\s+(\d+)\s+\(/g)];
+          if (matches.length > 0) {
+            const n = Number(matches[matches.length - 1][1]);
+            if (n > scenesNarrated) {
+              scenesNarrated = n;
+              job.progress = 1 + (scenesNarrated / Math.max(1, sceneCount)) * 19;
+              job.step = `Voiceover ${scenesNarrated}/${sceneCount} scenes…`;
+            }
+          }
+        },
+      );
+      if (narrate.error) throw narrate.error;
+      if (narrate.code !== 0 || !existsSync(narratedPath)) {
+        throw new Error(
+          'Voiceover generation failed. If this is the first run, check that Kokoro TTS is set up (`npm run setup:tts`).',
+        );
+      }
+      narratedScript = readJson(narratedPath, null);
+      durationSec =
+        Math.round(
+          (narratedScript?.scenes ?? []).reduce(
+            (sum, s) => sum + (Number(s.duration) || 0),
+            0,
+          ) * 10,
+        ) / 10;
+    }
 
     /* 2 — Remotion render ------------------------------------------- */
     job.status = 'rendering';
@@ -333,7 +505,7 @@ async function runRenderJob(job, ctx) {
       [
         'scripts/render.mjs',
         '--script',
-        narratedPath,
+        finalScriptPath,
         '--out',
         outPath,
         '--concurrency',
@@ -363,6 +535,13 @@ async function runRenderJob(job, ctx) {
     }
 
     const stat = statSync(outPath);
+    const videoCheck = analyzeRenderedVideo({
+      script: narratedScript || readJson(silentPath, null),
+      durationSec,
+      sizeBytes: stat.size,
+    });
+    job.videoCheck = videoCheck;
+    job.logs.push(`Viral potential check → ${videoCheck.score}/100 (${videoCheck.grade})`);
 
     /* 3 — thumbnail JPG: clean still of the hook scene --------------- */
     let thumbnailFileName = null;
@@ -467,6 +646,7 @@ async function runRenderJob(job, ctx) {
         tags: Array.isArray(job.tags) ? job.tags : [],
         size: stat.size,
         durationSec: job.durationSec,
+        videoCheck: job.videoCheck || null,
         thumbnailFileName,
         createdAt: job.finishedAt,
       },
@@ -491,7 +671,7 @@ async function runRenderJob(job, ctx) {
 
 function startRender(episode, options = {}) {
   const id = randomUUID().slice(0, 8);
-  const voice = String(options.voice || 'af_heart');
+  const voice = String(options.voice || 'af_bella');
   const speed = Math.min(1.6, Math.max(0.5, Number(options.speed) || 1.05));
   const jobDir = path.join(jobsDir, id);
   mkdirSync(jobDir, {recursive: true});
@@ -523,6 +703,7 @@ function startRender(episode, options = {}) {
     thumbnailFileName: null,
     size: null,
     durationSec: null,
+    videoCheck: null,
     createdAt: new Date().toISOString(),
     finishedAt: null,
     logs: [],
@@ -695,6 +876,7 @@ function listRenders() {
         size: st.size,
         sizeLabel: compactBytes(st.size),
         durationSec: info.durationSec ?? null,
+        videoCheck: info.videoCheck || null,
         createdAt: info.createdAt || st.mtime.toISOString(),
         videoUrl: `/renders/${encodeURIComponent(name)}`,
         thumbnailUrl: hasThumb ? `/renders/${encodeURIComponent(thumbName)}` : null,
@@ -727,6 +909,10 @@ const server = createServer(async (req, res) => {
         return json(res, 200, getStatus());
       }
 
+      if (pathname === '/api/suggestions' && method === 'GET') {
+        return json(res, 200, getNicheSuggestions());
+      }
+
       if (pathname === '/api/settings' && method === 'POST') {
         const body = await readBody(req);
         const settings = readSettings();
@@ -741,6 +927,159 @@ const server = createServer(async (req, res) => {
         }
         writeJson(settingsPath, settings);
         return json(res, 200, getStatus());
+      }
+
+      if (pathname === '/api/settings/ai' && method === 'POST') {
+        const body = await readBody(req);
+        const settings = readSettings();
+        const provider = String(body.provider ?? '').trim().toLowerCase();
+        if (body.apiKey === '' || body.apiKey === null) {
+          delete settings.ai;
+        } else {
+          if (!AI_PROVIDERS.includes(provider)) {
+            return json(res, 400, {error: 'Choose an AI provider: OpenAI, Google Gemini or OpenRouter.'});
+          }
+          const key = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
+          if (key.length < 10) {
+            return json(res, 400, {error: 'That AI API key looks too short. Paste the full key.'});
+          }
+          settings.ai = {provider, apiKey: key};
+        }
+        writeJson(settingsPath, settings);
+        return json(res, 200, getStatus());
+      }
+
+      if (pathname === '/api/ai/review' && method === 'POST') {
+        const body = await readBody(req, 2_000_000);
+        const stage = String(body.stage ?? '').trim();
+        if (!['inspiration', 'plan', 'video'].includes(stage)) {
+          return json(res, 400, {error: 'Unknown review stage.'});
+        }
+        const settings = readSettings();
+        const ai = settings.ai;
+        if (!ai?.provider || !ai?.apiKey) {
+          return json(res, 400, {
+            error: 'Add an AI review API key in Setup first (OpenAI, Gemini or OpenRouter).',
+            code: 'no-ai-key',
+          });
+        }
+        try {
+          const review = await runAiReview(stage, sanitizeForAi(body.context || {}), ai);
+          return json(res, 200, {stage, provider: ai.provider, review});
+        } catch (error) {
+          const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+          return json(res, 502, {
+            error: timeout
+              ? 'The AI review timed out. Try again in a moment.'
+              : error?.message || 'AI review failed.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ranking/topics' && method === 'GET') {
+        return json(res, 200, {
+          topics: RANKING_TOPICS.map((topic) => ({
+            id: topic.id,
+            label: topic.label,
+            hint: topic.hint,
+          })),
+        });
+      }
+
+      if (pathname === '/api/ranking/topic' && method === 'POST') {
+        const body = await readBody(req);
+        const topic = RANKING_TOPICS.find((t) => t.id === String(body.id ?? ''));
+        if (!topic) return json(res, 404, {error: 'Unknown ranking topic.'});
+        try {
+          const result = await fetchWorldBankRanking({
+            countries: topic.countries,
+            indicator: topic.indicator,
+            startYear: topic.startYear,
+            endYear: topic.endYear,
+            yearCount: topic.yearCount,
+            titleOverride: `${topic.label} (${topic.startYear}–${topic.endYear})`,
+          });
+          return json(res, 200, {
+            ...result,
+            topic: {id: topic.id, label: topic.label, hint: topic.hint},
+            request: {
+              indicator: topic.indicator,
+              countries: topic.countries,
+              startYear: topic.startYear,
+              endYear: topic.endYear,
+              yearCount: topic.yearCount,
+              customIndicator: '',
+            },
+          });
+        } catch (error) {
+          return json(res, 502, {
+            error:
+              error?.friendly ||
+              error?.message ||
+              'Could not fetch World Bank data for this topic. Try another topic or check your connection.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ranking/topic-search' && method === 'POST') {
+        const body = await readBody(req);
+        try {
+          const found = await searchWorldBankTopic(body.topic);
+          const result = await fetchWorldBankRanking({
+            countries: found.countries,
+            indicator: found.indicator.code,
+            startYear: found.startYear,
+            endYear: found.endYear,
+            yearCount: found.yearCount,
+          });
+          return json(res, 200, {
+            ...result,
+            topic: {
+              id: 'custom',
+              label: found.topic,
+              hint: `Matched: ${found.indicator.label}`,
+            },
+            matchedIndicator: found.indicator,
+            matches: found.matches,
+            request: {
+              indicator: found.indicator.code,
+              customIndicator: found.indicator.code,
+              countries: found.countries,
+              startYear: found.startYear,
+              endYear: found.endYear,
+              yearCount: found.yearCount,
+            },
+          });
+        } catch (error) {
+          return json(res, 502, {
+            error:
+              error?.friendly ||
+              error?.message ||
+              'Could not find World Bank data for that topic. Try another phrasing or paste your own CSV.',
+          });
+        }
+      }
+
+      if (pathname === '/api/ranking/worldbank' && method === 'POST') {
+        const body = await readBody(req);
+        try {
+          const result = await fetchWorldBankRanking({
+            countries: body.countries,
+            indicator: body.indicator,
+            customIndicator: body.customIndicator,
+            startYear: body.startYear,
+            endYear: body.endYear,
+            yearCount: body.yearCount,
+          });
+          return json(res, 200, result);
+        } catch (error) {
+          return json(res, 502, {
+            error:
+              error?.friendly ||
+              error?.message ||
+              'Could not fetch World Bank data. Try another indicator or year range.',
+          });
+        }
       }
 
       if (pathname === '/api/preset' && method === 'POST') {
@@ -779,6 +1118,32 @@ const server = createServer(async (req, res) => {
         }
         writeJson(researchPath, result);
         return json(res, 200, result);
+      }
+
+      if (pathname === '/api/research/books' && method === 'POST') {
+        const body = await readBody(req);
+        const query = String(body.query ?? '').trim();
+        if (!query) return json(res, 400, {error: 'Enter a book title, author or topic to search.'});
+        try {
+          const result = await searchBooks(query);
+          writeJson(path.join(dataDir, 'research-books.json'), result);
+          return json(res, 200, result);
+        } catch (error) {
+          return json(res, 502, {error: error?.friendly || error?.message || 'Book search failed.'});
+        }
+      }
+
+      if (pathname === '/api/research/quotes' && method === 'POST') {
+        const body = await readBody(req);
+        const query = String(body.query ?? '').trim();
+        if (!query) return json(res, 400, {error: 'Enter a topic, author or phrase to search quotes.'});
+        try {
+          const result = await searchQuotes(query);
+          writeJson(path.join(dataDir, 'research-quotes.json'), result);
+          return json(res, 200, result);
+        } catch (error) {
+          return json(res, 502, {error: error?.friendly || error?.message || 'Quote search failed.'});
+        }
       }
 
       if (pathname === '/api/research/latest' && method === 'GET') {

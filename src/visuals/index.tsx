@@ -46,6 +46,8 @@ export const VisualRenderer: React.FC<{visual: Visual; meta: Meta}> = ({visual, 
       return <Items visual={visual} />;
     case 'outro':
       return <Outro visual={visual} meta={meta} />;
+    case 'ranking':
+      return null;
     default: {
       const _exhaustive: never = visual;
       return _exhaustive;

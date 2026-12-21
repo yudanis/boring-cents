@@ -10,6 +10,8 @@
  * so the app stays usable before setup.
  */
 
+import {analyzeInspirationHook} from './viral.mjs';
+
 const API_BASE = 'https://www.googleapis.com/youtube/v3';
 
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
@@ -355,9 +357,11 @@ async function fetchSearchVideos({query, baseParams, shortsOnly, apiKey, nowMs})
       channel,
       nowMs,
     });
+    const hook = analyzeInspirationHook(v.snippet?.title ?? '', 'video');
     videos.push({
       id: v.id,
       title: v.snippet?.title ?? '(untitled)',
+      hookScore: hook.score,
       url: `https://www.youtube.com/watch?v=${v.id}`,
       thumbnail: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,
       description: v.snippet?.description ?? '',
@@ -482,6 +486,217 @@ export async function runYouTubeResearch(options, apiKey) {
     broadened: searchedQueries.length > 1,
     videos,
     ...buildInsights(videos),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Curated niche / keyword suggestions (no API key needed)            */
+/* ------------------------------------------------------------------ */
+
+const NICHE_SUGGESTIONS = {
+  video: [
+    'money habits for adults',
+    'rich vs poor habits',
+    'living paycheck to paycheck',
+    'how to save money fast',
+    'frugal living tips',
+    'no spend challenge',
+    'credit card debt payoff',
+    'budgeting for beginners',
+    'investing for beginners',
+    'compound interest explained',
+    'side hustle ideas',
+    'buying a used car',
+    'emergency fund',
+    'money mindset',
+    'salary negotiation',
+    'cooking at home to save money',
+    'success habits',
+    'motivation for success',
+    'discipline habits',
+    'minimalism saving money',
+  ],
+  book: [
+    'atomic habits',
+    'the psychology of money',
+    'rich dad poor dad',
+    'the total money makeover',
+    'i will teach you to be rich',
+    'your money or your life',
+    'the millionaire next door',
+    'the simple path to wealth',
+    'die with zero',
+    'money mindset',
+    'personal finance',
+    'frugal living',
+    'habit formation',
+    'investing for beginners',
+  ],
+  quote: [
+    'compound interest',
+    'saving money',
+    'Warren Buffett',
+    'Benjamin Franklin',
+    'wealth',
+    'frugality',
+    'budget',
+    'money',
+    'discipline',
+    'success',
+    'habits',
+    'investing',
+  ],
+};
+
+/** Curated ideas for the Research search box. */
+export function getNicheSuggestions() {
+  return {
+    video: [...NICHE_SUGGESTIONS.video],
+    book: [...NICHE_SUGGESTIONS.book],
+    quote: [...NICHE_SUGGESTIONS.quote],
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Books (Open Library) + quotes (Wikiquote) — no API key needed       */
+/* ------------------------------------------------------------------ */
+
+const WEB_HEADERS = {
+  Accept: 'application/json',
+  'User-Agent': 'BoringCentsLocal/1.0 (local video studio)',
+};
+
+const decodeSnippet = (html) =>
+  String(html ?? '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&quot;|&#34;/g, '"')
+    .replace(/&#0?39;|&apos;|&#8217;/g, '’')
+    .replace(/&#8216;/g, '‘')
+    .replace(/&#8220;/g, '“')
+    .replace(/&#8221;/g, '”')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Search Open Library for books (no API key). */
+export async function searchBooks(rawQuery) {
+  const query = String(rawQuery ?? '').trim().slice(0, 120);
+  if (!query) throw new Error('Enter a book title, author or topic to search.');
+  const url = new URL('https://openlibrary.org/search.json');
+  url.searchParams.set('q', query);
+  url.searchParams.set('limit', '12');
+  url.searchParams.set(
+    'fields',
+    'key,title,subtitle,author_name,first_publish_year,subject,cover_i,language',
+  );
+  let res;
+  try {
+    res = await fetch(url, {headers: WEB_HEADERS});
+  } catch (error) {
+    const e = new Error(`Could not reach Open Library: ${error.message}`);
+    e.friendly = 'Could not reach Open Library. Check your internet connection and try again.';
+    throw e;
+  }
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ignore */
+  }
+  if (!res.ok) {
+    const e = new Error(`Open Library returned HTTP ${res.status}`);
+    e.friendly = 'Open Library could not complete the search. Try a different title or topic.';
+    throw e;
+  }
+  const seen = new Set();
+  const results = [];
+  for (const doc of data?.docs ?? []) {
+    const title = String(doc.title ?? '').trim();
+    if (!title) continue;
+    const id = String(doc.key ?? `book-${title}`).trim();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    results.push({
+      type: 'book',
+      id,
+      title,
+      hookScore: analyzeInspirationHook(`${title} ${String(doc.subtitle ?? '')}`, 'book').score,
+      subtitle: String(doc.subtitle ?? '').trim(),
+      author: Array.isArray(doc.author_name) ? doc.author_name.slice(0, 3).join(', ') : '',
+      year: Number(doc.first_publish_year) || null,
+      subjects: Array.isArray(doc.subject)
+        ? doc.subject.slice(0, 8).map((s) => String(s).trim()).filter(Boolean)
+        : [],
+      coverUrl: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : null,
+      url: doc.key ? `https://openlibrary.org${doc.key}` : '',
+    });
+    if (results.length >= 12) break;
+  }
+  return {
+    source: 'book',
+    query,
+    fetchedAt: new Date().toISOString(),
+    provider: 'Open Library',
+    results,
+  };
+}
+
+/** Search Wikiquote for quotes / ideas (no API key). */
+export async function searchQuotes(rawQuery) {
+  const query = String(rawQuery ?? '').trim().slice(0, 120);
+  if (!query) throw new Error('Enter a topic, author or phrase to search quotes.');
+  const url = new URL('https://en.wikiquote.org/w/api.php');
+  url.searchParams.set('action', 'query');
+  url.searchParams.set('list', 'search');
+  url.searchParams.set('srsearch', query);
+  url.searchParams.set('srlimit', '12');
+  url.searchParams.set('srnamespace', '0');
+  url.searchParams.set('format', 'json');
+  url.searchParams.set('origin', '*');
+  let res;
+  try {
+    res = await fetch(url, {headers: WEB_HEADERS});
+  } catch (error) {
+    const e = new Error(`Could not reach Wikiquote: ${error.message}`);
+    e.friendly = 'Could not reach Wikiquote. Check your internet connection and try again.';
+    throw e;
+  }
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ignore */
+  }
+  if (!res.ok) {
+    const e = new Error(`Wikiquote returned HTTP ${res.status}`);
+    e.friendly = 'Wikiquote could not complete the search. Try a different topic or author.';
+    throw e;
+  }
+  const results = [];
+  for (const item of data?.query?.search ?? []) {
+    const text = decodeSnippet(item.snippet);
+    const title = String(item.title ?? '').trim();
+    if (!text || !title) continue;
+    results.push({
+      type: 'quote',
+      id: String(item.pageid ?? title),
+      title,
+      hookScore: analyzeInspirationHook(text, 'quote').score,
+      author: '',
+      text,
+      source: 'Wikiquote',
+      url: item.pageid ? `https://en.wikiquote.org/?curid=${item.pageid}` : '',
+    });
+  }
+  return {
+    source: 'quote',
+    query,
+    fetchedAt: new Date().toISOString(),
+    provider: 'Wikiquote',
+    results,
   };
 }
 
@@ -691,6 +906,7 @@ export function runDemoResearch(options = {}) {
     return {
       id: row.id,
       title: row.title,
+      hookScore: analyzeInspirationHook(row.title, 'video').score,
       url: '',
       thumbnail: '',
       description:

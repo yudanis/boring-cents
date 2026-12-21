@@ -254,6 +254,40 @@ const OutroVisualSchema = z.object({
   avatar: z.string().optional(),
 });
 
+const RankingVisualSchema = z.object({
+  type: z.literal('ranking'),
+  title: z.string(),
+  entities: z
+    .array(
+      z.object({
+        name: z.string(),
+        flag: z.string().optional(),
+        color: z.string().default('#4f7cac'),
+        values: z
+          .array(
+            z.object({
+              year: z.number().int(),
+              value: z.number(),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+  /** Right-side commentary keyed by milestone year. */
+  steps: z
+    .array(
+      z.object({
+        year: z.number().int(),
+        text: z.string(),
+      }),
+    )
+    .default([]),
+  disclaimer: z.string().optional(),
+  unit: z.string().optional(),
+  maxBars: z.number().int().min(3).max(15).default(10),
+});
+
 export const VisualSchema = z.discriminatedUnion('type', [
   IconVisualSchema,
   ReceiptVisualSchema,
@@ -269,6 +303,7 @@ export const VisualSchema = z.discriminatedUnion('type', [
   StatVisualSchema,
   ItemsVisualSchema,
   OutroVisualSchema,
+  RankingVisualSchema,
 ]);
 
 export type Visual = z.infer<typeof VisualSchema>;
@@ -287,6 +322,7 @@ export type QuoteVisual = z.infer<typeof QuoteVisualSchema>;
 export type StatVisual = z.infer<typeof StatVisualSchema>;
 export type ItemsVisual = z.infer<typeof ItemsVisualSchema>;
 export type OutroVisual = z.infer<typeof OutroVisualSchema>;
+export type RankingVisual = z.infer<typeof RankingVisualSchema>;
 
 /* ------------------------------------------------------------------ */
 /* Script                                                              */
@@ -345,7 +381,7 @@ export const SettingsSchema = z.object({
     })
     .optional(),
   /** Narration engine used by `npm run narrate`: "kokoro" (neural), "say" (macOS) or omitted for auto */
-  voiceoverEngine: z.enum(['kokoro', 'say', 'auto']).optional(),
+  voiceoverEngine: z.enum(['kokoro', 'say', 'auto', 'none']).optional(),
   /** Kokoro voice name, e.g. af_heart, af_bella, am_michael, bm_george */
   kokoroVoice: z.string().default('af_heart'),
   /** Kokoro speaking speed (1 = natural, 1.05–1.15 = livelier) */

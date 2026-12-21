@@ -25,10 +25,27 @@ Use a different port if needed: `npm run app -- --port=3211`.
 
 ### 1 · Research tab
 
+Use the source tabs at the top of the search form to research **YouTube videos**, **Books**, or **Online quotes** — and select as many sources as you like.
+
+**Need a niche idea?** The curated suggestion chips under the search form show 10 ready-to-search niches/topics for the active source (money-habit video niches by default, plus book and quote topics when you switch tabs). Click any chip to fill the query and run the search in one click; use **Shuffle ↻** to cycle through more ideas. Suggestions load from `GET /api/suggestions` and need no API key.
+
+**YouTube videos**
 - Enter a niche keyword (default: `money habits for adults`), timeframe (default last 12 months), region, sort order, and minimum views (default 10K+).
 - The app calls YouTube Data API v3 (`search.list` → `videos.list` → `channels.list`) and scores each video:
   **viral score** = 35% reach (log views) + 30% outlier (`views ÷ channel's average views`, with a 5K-view floor) + 20% engagement (`likes + comments ÷ views`, confidence-weighted under 5K views) + 15% recency. Videos under the minimum views are hidden; if nothing passes, the filter is relaxed and the page says so. On a thin result set the app also runs a broader keyword search (e.g. `money habits for adults` → `money habits`) and merges the results. Videos are ranked, and the page summarizes what winning titles do (numbers, questions, "vs", naming the viewer, short titles, hooks, length, recurring words).
-- Click **Use as inspiration** on any video to carry its title, outlier stats and the niche insights into the Generate tab. The plan and **niche prompt regenerate immediately**, and the prompt gains an auto-adapted “Inspired video” block: the reference video, its detected hook formula (number/price, question, comparison, viewer address, how-to, short title), keywords from its title, and instructions to reuse that formula with fresh wording. Removing the inspiration refreshes the prompt again without those lines.
+
+**Books** (Open Library) and **Online quotes** (Wikiquote)
+- Switch to the **Books** tab to search by title, author or topic (e.g. `atomic habits`, `money mindset`, `investing`). Results show title, author, year, subjects and cover, with an Open Library link. No API key is needed.
+- Switch to the **Online quotes** tab to search topics, authors or phrases (e.g. `compound interest`, `saving money`, `Warren Buffett`). Results show quote/idea excerpts and their Wikiquote source page. No API key is needed.
+- Book and quote searches use the same `rQuery` field; the form hides the YouTube-only filters while you're on those tabs.
+
+**Multi-select inspiration**
+- Every video, book and quote card has **Add to inspiration +** (turns into **Added ✓**). The selection bar below the search form lists everything you've picked across all three source tabs; remove one with **×** or clear everything.
+- Click **Use N as inspiration →** to jump to Generate. The first selected source drives the original idea-field rewrite and topic preset, while all selected videos, books and quotes are included in the niche prompt:
+  - `INSPIRED VIDEOS → AUTO-ADAPTED DIRECTION` — each reference video, its hook formula, title keywords, and a no-copying rule (generated titles are filtered so none exactly matches any selected video)
+  - `INSPIRED BOOKS → ORIGINAL ANGLE` — title, author, year, themes, with instructions to turn principles into Boring Cents' own lesson without long excerpts or invented attribution
+  - `INSPIRED QUOTES → ORIGINAL ANGLE` — quote/idea + Wikiquote source page, with paraphrase/short-quote/no-misattribution rules
+- The selection persists in the browser, and the Generate view shows the selected sources as removable chips. Adding or removing sources automatically refreshes the niche prompt.
 
 **Connect live YouTube data (free):**
 
@@ -51,10 +68,19 @@ Fill in the idea (comes pre-filled from Research if you picked a video), pick a 
 | `Mistake → Fix` | Name the everyday money mistake adults make, then show the simple fix. |
 | `3-step system` | A repeatable framework for adults: save first, split your paycheck, automate the rest. |
 | `Myth vs. Truth` | Bust a common money belief adults hold. |
+| `Ranking race (bar chart)` | Light-theme animated bar-chart race: ranked colored bars with flags + values, large animated year counter, side commentary and bottom source/disclaimer. |
 
 Default example: *"Why your paycheck disappears by Friday"* — a $12 takeaway lunch, a 66-day habit stat, save-first / three-jars / automate steps, and a `$120 weekend trip` goal. Every value is editable under **Story details**.
 
-**Topic presets:** the story details adapt to the idea automatically. Ideas about buying a car (e.g. *"How poor vs rich people buy a car"*) switch to a dedicated car-buying blueprint — monthly payment vs. total price, the 20/4/10 rule, a used-car fund, the real cost of depreciation/interest/insurance, and a `Buy the car, not the payment` takeaway. Motivation / discipline ideas (e.g. *"Never Give Up... #motivation"*) switch to a **Motivation → money discipline** blueprint — 18 scenes on starting small, automating, protecting the streak, never missing twice, and compounding a daily saving habit into a goal. Picking a research video applies its topic preset; editing a detail yourself keeps your custom value. Other ideas use the general money-habit blueprint.
+**Ranking race template:** pick **Ranking race (bar chart)** as the Story format and a **Ranking race** panel appears with the video title, CSV data, bars shown, optional value suffix, commentary lines (`YEAR: text`) and bottom disclaimer/source. CSV headers are `name,flag,color` followed by one column per year — for example `name,flag,color,1950,1981,2026`; `flag` accepts a 2-letter code (`US` → 🇺🇸), an emoji or an image URL. The included chess-grandmasters 1950–2026 dataset is illustrative sample data (matching the 1981 snapshot from the reference style); replace it with your own sourced figures. The generated video is a single light-theme scene (no dark watermark/progress bar): bold title at top, ranked colored bars with flags and values, animated year, side commentary and disclaimer. **Ranking race uses a viral-style background beat instead of voiceover** — the built-in track is `public/audio/viral-beat.mp3` (128 BPM, 15 s seamless loop, generated royalty-free for this project) looped over the scene; the **Duration (seconds)** field (default 32, range 10–120) controls the video length; Kokoro narration is skipped and the side commentary text carries the story. The voice/pace selectors are hidden for this template. Renders vertically at 1080×1920 with H.264 + AAC.
+
+**User-friendly Generate form for Ranking race:** when **Ranking race (bar chart)** is selected, the generic **Video idea / Hook headline / Story details / Research inspiration / Beyond YouTube** fields are hidden so the form only shows the ranking template: title → data CSV → duration/bars/unit → commentary → disclaimer, with the **World Bank data fetcher collapsed at the bottom** (`Get data automatically`, closed by default) so it doesn't dominate or suggest GDP data is related to non-economic topics like chess. A note explains World Bank only covers economic/demographic data. If an older saved brief left the title/CSV blank, the default sample is restored. Changing the title to mention GDP per capita, population, inflation, savings, debt, remittances, FDI or stock-market cap auto-selects the matching World Bank indicator.
+
+**Get data automatically (World Bank):** open the collapsed World Bank section inside the Ranking race panel and it fetches real data with no API key, filling the title, CSV, commentary and source/disclaimer in one click. Choose an indicator (GDP current US$ in billions, GDP per capita, population, inflation, gross savings, government debt, personal remittances, FDI inflows, stock-market capitalization — or enter a custom World Bank indicator code), a country group preset (Top 10 economies, G7, BRICS, Asia, ASEAN, Europe — or type ISO3 codes), From/To years and how many year columns to sample (5–12). The backend endpoint is `POST /api/ranking/worldbank`; it calls `api.worldbank.org`, carries forward the nearest known value for gap years, scales big dollar series to billions, and derives auto commentary naming the leader at milestone years. For example, fetching GDP for the Top 10 economies 1990–2024 fills 10 countries × 8 year columns automatically. All fields remain editable after fetching.
+
+**Topic presets:** the story details adapt to the idea automatically. Ideas about buying a car (e.g. *"How poor vs rich people buy a car"*) switch to a dedicated car-buying blueprint — monthly payment vs. total price, the 20/4/10 rule, a used-car fund, the real cost of depreciation/interest/insurance, and a `Buy the car, not the payment` takeaway. Motivation / discipline ideas (e.g. *"Never Give Up... #motivation"*) switch to a **Motivation → money discipline** blueprint — 18 scenes on making the first move tiny, automating, protecting the streak, never missing twice, and compounding a daily saving habit into a goal. Habit ideas (e.g. *"Atomic Habits"*, *"small habits"*, *"habit loop"*) switch to a **Habits → automatic money systems** blueprint (cue → routine → reward, make it obvious, two minutes beats zero, habit stacking, environment design, goals vs. systems). Mindset ideas (e.g. *"Which one are u? #mindset #money #motivation"*) switch to a **Money mindset → identity & beliefs** blueprint (which money mindset are you?, scarcity vs. abundance, watch your money words, catch/rewrite/prove the money script, who you were vs. who you are becoming) with its own $10/day → $1,000 example. Picking a research video applies its topic preset; the daily habit amount, goal, months, takeaway and other inputs are editable under **Story details** — the plan and prompt use your edited values. Other ideas use the general money-habit blueprint, whose opening headline and narration follow your idea text. When the first selected inspiration changes, the idea field, story preset, niche prompt, and video plan are all refreshed together; adding extra sources on top of the same primary source refreshes the niche prompt (and keeps the plan aligned with the primary idea).
+
+**Personal inspiration (books, articles, podcasts, your own stories):** in the Generate form, the **Beyond YouTube** block lets you add a source type, title, author/creator and the key idea, short quote or personal story. It needs no API key. As you type, the niche prompt refreshes automatically and gains a **`PERSONAL INSPIRATION → ORIGINAL ANGLE`** section with your source, the idea, and rules to turn it into Boring Cents' own lesson without copying long passages, inventing quotes, or reusing another creator's script. You can use it on its own or alongside a YouTube inspired video; both appear in the prompt. Sources are saved locally in the browser (and with the generated plan in `.data/last-generated.json`).
 
 You get:
 
@@ -64,7 +90,9 @@ You get:
 
 ### 3 · Render tab
 
-Pick a Kokoro voice (`Heart`, `Bella`, `Sarah`, `Michael`, `Fenrir`, `George`, `Emma`) and pace, then click **Render video**. Progress is shown live with logs; renders take roughly 1–2 minutes.
+Pick a Kokoro voice (`Bella`, `Heart`, `Sarah`, `Michael`, `Fenrir`, `George`, `Emma`) and pace, then click **Render video**. Defaults are tuned for retention: **Bella — bright, energetic female (US)** at **Lively 1.05×**. Progress is shown live with logs; renders take roughly 1–2 minutes.
+
+Voice delivery is polished automatically: each clip gets presence EQ, gentle compression and a limiter, scene lead/tail silence is kept tight, and short scenes cut faster so there's no dead air. The stories are written retention-first: a pattern-interrupt hook in the first 3 words, an open curiosity loop, a midpoint re-hook, forward pulls at scene ends, a callback before the CTA, and speed bumps in the pacing. Disable voice polish with `node scripts/narrate.mjs --no-enhance`.
 
 Behind the scenes the server:
 
@@ -77,6 +105,16 @@ Behind the scenes the server:
 When the render finishes, the **Upload kit** under the video shows the thumbnail with **Download JPG**, plus the video title, description, and tags with one-click copy buttons. The same description and tags are always available in the Generate tab under **YouTube description**.
 
 Only one render runs at a time. If Kokoro is missing, the Render tab tells you to run `npm run setup:tts` once.
+
+### Viral potential checks (built-in + optional AI)
+
+The app checks attention/viral potential at each step:
+
+1. **Inspiration — Research:** YouTube cards keep their viral score and now also show a **Hook potential** score; Books and Quotes show hook potential too. It looks for questions, numbers/prices, contrast/tension, curiosity and direct viewer address.
+2. **Video plan — Generate:** an **Attention scorecard** scores each plan out of 100 (grade A+ to D) across 7 checks — Hook · first 3 seconds, Curiosity & open loops, Pacing & length, Visual variety, Concrete numbers & specifics, Speaks to the viewer, and Payoff & Subscribe CTA — with a specific fix for every weak metric.
+3. **Rendered video — Render:** after the MP4 finishes, a **Viral potential check** scores the actual rendered timeline (duration & speech pace, scene timing / dead air, hook, specifics, visual variety, viewer address, payoff & CTA). The score is also saved with each recent render.
+
+**Optional AI review:** open **API key** (top right) → **AI review key**, choose **OpenAI**, **Google Gemini**, or **OpenRouter**, paste a key and save. AI review buttons then appear in Research (inspiration), the Generate attention card (plan), and the Render result (video); they send the selected sources / plan / rendered-video script + timing + built-in metrics to the AI and return a score, verdict, strengths, risks, fixes and title ideas. Models default to `gpt-4o-mini` (OpenAI / OpenRouter) or `gemini-2.5-flash` (Gemini) and can be overridden with `OPENAI_MODEL`, `OPENROUTER_MODEL`, `GEMINI_MODEL`. The AI key is stored only in `.data/settings.json`; AI review is optional and may incur provider token costs. Built-in checks always run free and local. These scores are heuristics — no tool can guarantee virality.
 
 ### Local data & files
 
@@ -208,13 +246,14 @@ Other flags: `--crf`, `--quality` (JPEG frame quality), `--concurrency`. `--stil
 
 ```bash
 node scripts/narrate.mjs --in src/data/episode.json --out src/data/episode.narrated.json
-node scripts/narrate.mjs --engine kokoro --voice af_bella --speed 1.0   # neural voice (default engine)
+node scripts/narrate.mjs --engine kokoro --voice af_bella --speed 1.05  # neural voice (default engine + recommended voice)
 node scripts/narrate.mjs --engine kokoro --voice am_michael --speed 1.05
+node scripts/narrate.mjs --engine kokoro --no-enhance                    # skip EQ/compression/limiter
 node scripts/narrate.mjs --engine say --voice Daniel --rate 170         # macOS `say` fallback
 node scripts/narrate.mjs --lead 0.25 --tail 0.55 --audio-dir public/audio
 ```
 
-Kokoro voices include `af_heart` (default, warm female), `af_bella`, `af_sarah`, `af_nicole`, `am_michael`, `am_fenrir`, `am_adam`, `bm_george`, `bf_emma`. List them all with `.venv-tts/bin/python scripts/tts_kokoro.py --list-voices`. Kokoro runs locally on CPU/ONNX (no API key, no per-word cost, Apache-2.0 model); the batch of 18 clips synthesises in roughly 15 seconds on an Apple M1 Pro.
+Kokoro voices include `af_bella` (default, bright energetic female), `af_heart` (warm female), `af_sarah`, `af_nicole`, `am_michael`, `am_fenrir`, `am_adam`, `bm_george`, `bf_emma`. List them all with `.venv-tts/bin/python scripts/tts_kokoro.py --list-voices`. Kokoro runs locally on CPU/ONNX (no API key, no per-word cost, Apache-2.0 model); the batch of 18 clips synthesises in roughly 15 seconds on an Apple M1 Pro. `narrate.mjs` then applies ffmpeg voice polish (high-pass, 3.2 kHz presence EQ, compression, limiter) to every clip unless `--no-enhance` is passed.
 
 ---
 
@@ -297,7 +336,7 @@ Top-level shape (validated by Zod in `src/schema.ts`):
     "splashSeconds": 1.4,
     "music": { "src": "music.mp3", "volume": 0.18 },  // optional, loops
     "voiceoverEngine": "kokoro",    // "kokoro" (neural, default) | "say" (macOS fallback) | "auto"
-    "kokoroVoice": "af_heart",      // af_heart, af_bella, am_michael, am_fenrir, bm_george, …
+    "kokoroVoice": "af_bella",      // af_bella (default, bright/energetic), af_heart, am_michael, am_fenrir, bm_george, …
     "kokoroSpeed": 1.05,            // 1.0 natural, 1.05–1.15 livelier
     "kokoroLang": "en-us",
     "narrator": "Samantha",         // macOS `say` fallback voice
@@ -414,13 +453,13 @@ The narrated version is **66.2 s** at 1080×1920 / 30 fps / H.264 + AAC, voiced 
 
 ### Narration pipeline (`scripts/narrate.mjs` + `scripts/tts_kokoro.py`)
 
-1. Reads the source JSON (`episode.json`), joins each scene's captions into a sentence and synthesises it with **Kokoro-82M** (local ONNX neural TTS, Apache-2.0): default voice `af_heart`, speed `1.05`, 24 kHz mono WAV → `public/audio/scene-XX.wav`. `tts_kokoro.py` normalises written currency into spoken form first (`$12` → "12 dollar(s)") so the phonemiser doesn't read "dollar twelve"; numbers, `%` and pauses are handled by Kokoro. If Kokoro is not installed (or `--engine say` is passed), the script falls back to macOS `say`.
+1. Reads the source JSON (`episode.json`), joins each scene's captions into a sentence and synthesises it with **Kokoro-82M** (local ONNX neural TTS, Apache-2.0): default voice `af_bella`, speed `1.05`, 24 kHz mono WAV → `public/audio/scene-XX.wav`. `tts_kokoro.py` normalises written currency into spoken form first (`$12` → "12 dollar(s)") so the phonemiser doesn't read "dollar twelve"; numbers, `%` and pauses are handled by Kokoro. Each clip is then polished with ffmpeg (presence EQ, compression, limiter) unless `--no-enhance` is passed. If Kokoro is not installed (or `--engine say` is passed), the script falls back to macOS `say`.
 2. Parses the WAV header for the exact audio duration.
 3. Sets `scene.duration = max(3.0, lead (0.22 s) + audio + tail (0.5 s))`. For the `outro` it reserves extra hold before the end splash: `lead + audio + 0.75 s + splashSeconds`.
 4. Estimates each caption's `at` time by distributing token weights (rough spoken length: expanded `$12` → "12 dollars", letter counts, pauses for `.`, `,`) across the audio duration. The result is good enough to keep single-word captions in step; for frame-perfect lip-sync, supply your own `at` values.
 5. Writes `src/data/episode.narrated.json` with `voiceover: "audio/scene-XX.wav"` on every narrated scene.
 
-Re-run `npm run narrate` after changing any caption text. Pick a voice with `--voice` / `settings.kokoroVoice` (e.g. `af_heart`, `af_bella`, `af_sarah`, `am_michael`, `am_fenrir`, `bm_george`) and pace with `--speed`. For fully custom or premium voices (ElevenLabs, OpenAI, Azure, your own recording), put WAV/MP3 files in `public/audio/`, set `voiceover` on each scene, and set caption `at` times yourself — the renderer has no TTS or platform dependency.
+Re-run `npm run narrate` after changing any caption text. Pick a voice with `--voice` / `settings.kokoroVoice` (e.g. `af_bella`, `af_heart`, `af_sarah`, `am_michael`, `am_fenrir`, `bm_george`) and pace with `--speed`. For fully custom or premium voices (ElevenLabs, OpenAI, Azure, your own recording), put WAV/MP3 files in `public/audio/`, set `voiceover` on each scene, and set caption `at` times yourself — the renderer has no TTS or platform dependency.
 
 Optional background music: drop an audio file into `public/` and add `"music": {"src": "music.mp3", "volume": 0.18}` to `settings`. It loops for the whole episode.
 
@@ -451,7 +490,7 @@ Optional background music: drop an audio file into `public/` and add `"music": {
 
 ### The voice sounds like a robot
 
-- The earlier narration used macOS `say` (very robotic). The pipeline now defaults to **Kokoro-82M neural TTS** (`af_heart`) and `src/data/episode.narrated.json`, `public/audio/*.wav` and `out/daily-motive-sample.mp4` have been regenerated with it. When `npm run narrate` starts it prints `Engine: Kokoro (…) · voice af_heart · speed 1.05`.
+- The earlier narration used macOS `say` (very robotic). The pipeline now defaults to **Kokoro-82M neural TTS** (`af_bella` at speed `1.05`, with EQ/compression/limiter voice polish). When `npm run narrate` starts it prints `Engine: Kokoro (…) · voice af_bella · speed 1.05` and `Voice polish: …`.
 - If you still hear the old voice, re-run `npm run narrate`, make sure the output lists `Kokoro`, then restart Studio (`Ctrl+C`, `npm run studio`) and hard-refresh the browser tab (Studio caches audio in IndexedDB).
 - If it falls back to `say`: `.venv-tts/` or `models/kokoro/` is missing — run `npm run setup:tts`, or force it with `node scripts/narrate.mjs --engine kokoro`.
 - Want a different character? `node scripts/narrate.mjs --engine kokoro --voice am_michael` (deeper male) or `af_bella`, `am_fenrir`, `bm_george`; adjust `--speed 1.0` (calmer) … `1.12` (more energetic).

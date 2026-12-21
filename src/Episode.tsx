@@ -19,6 +19,7 @@ import {BG, FONT, TEXT, toneRgb} from './lib/theme';
 import {getTiming} from './lib/timing';
 import {parseScript, type Meta, type Scene, type ScriptInput, type Settings} from './schema';
 import {VisualRenderer} from './visuals';
+import {RankingRace} from './visuals/RankingRace';
 
 const resolveAudio = (src: string): string =>
   /^https?:\/\//.test(src) ? src : staticFile(src.replace(/^\/+/, ''));
@@ -38,6 +39,14 @@ const SceneView: React.FC<{
   const inOpacity = interpolate(frame, [0, fadeIn], [0, 1], CLAMP);
   const outOpacity = interpolate(frame, [Math.max(0, frames - fadeOut), frames], [1, 0], CLAMP);
   const opacity = Math.min(inOpacity, outOpacity);
+
+  if (scene.visual.type === 'ranking') {
+    return (
+      <AbsoluteFill style={{opacity: 1, backgroundColor: '#f2f2f1'}}>
+        <RankingRace visual={scene.visual} frames={frames} />
+      </AbsoluteFill>
+    );
+  }
 
   const glowTone = scene.glow ?? (scene.accent !== 'white' ? scene.accent : 'green');
   const captions: TimedCaption[] = useMemo(

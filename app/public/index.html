@@ -46,14 +46,26 @@
       <section id="view-research" class="view active" aria-labelledby="researchTitle">
         <div class="view-head">
           <p class="eyebrow">Step 1 · Research</p>
-          <h1 id="researchTitle">Find what’s already going viral</h1>
+          <h1 id="researchTitle">Find what’s working — videos, books &amp; quotes</h1>
           <p class="lede">
-            Search YouTube for <strong>outlier videos</strong> in your niche — clips that crush their
-            channel’s average views — then borrow the hook pattern, not the video.
+            Search <strong>YouTube outlier videos</strong>, <strong>books</strong>, and
+            <strong>online quotes</strong> in your niche. Pick as many as you like — they all feed
+            your niche prompt as inspiration, never as something to copy.
           </p>
         </div>
 
         <form id="researchForm" class="card research-form">
+          <div class="source-tabs" role="tablist" aria-label="Inspiration source">
+            <button class="source-tab active" type="button" role="tab" data-source="video" aria-selected="true">
+              YouTube videos
+            </button>
+            <button class="source-tab" type="button" role="tab" data-source="book" aria-selected="false">
+              Books
+            </button>
+            <button class="source-tab" type="button" role="tab" data-source="quote" aria-selected="false">
+              Online quotes
+            </button>
+          </div>
           <div class="field span-2">
             <label for="rQuery">Niche / keyword</label>
             <input
@@ -67,7 +79,7 @@
               required
             />
           </div>
-          <div class="field">
+          <div class="field video-filter">
             <label for="rTimeframe">Timeframe</label>
             <select id="rTimeframe" name="timeframeDays">
               <option value="30">Last 30 days</option>
@@ -77,7 +89,7 @@
               <option value="0">Any time</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field video-filter">
             <label for="rRegion">Region</label>
             <select id="rRegion" name="regionCode">
               <option value="" selected>Worldwide</option>
@@ -94,7 +106,7 @@
               <option value="AE">United Arab Emirates</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field video-filter">
             <label for="rOrder">Discover by</label>
             <select id="rOrder" name="order">
               <option value="viewCount" selected>Most viewed</option>
@@ -103,7 +115,7 @@
               <option value="rating">Top rated</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field video-filter">
             <label for="rMinViews">Minimum views</label>
             <select id="rMinViews" name="minViews">
               <option value="0">Any views</option>
@@ -114,27 +126,61 @@
             </select>
           </div>
           <div class="form-actions">
-            <label class="checkbox">
+            <label class="checkbox video-filter">
               <input id="rShorts" type="checkbox" checked />
               <span>Shorts only (≤ 3 min)</span>
             </label>
             <button id="researchBtn" class="btn primary" type="submit">
-              <span class="btn-label">Research niche</span>
+              <span class="btn-label">Research videos</span>
             </button>
           </div>
         </form>
 
         <div id="researchError" class="alert error hidden" role="alert"></div>
 
+        <div id="nicheSuggestions" class="niche-suggestions">
+          <div class="suggestions-head">
+            <div>
+              <span class="mini-label">Need a niche idea? Try one of these</span>
+              <p id="suggestionsHint" class="hint">Click a suggestion to search it instantly.</p>
+            </div>
+            <button id="shuffleSuggestionsBtn" class="btn ghost small" type="button">
+              Shuffle ↻
+            </button>
+          </div>
+          <div id="suggestionChips" class="suggestion-chips"></div>
+        </div>
+
         <div id="researchLoading" class="loading-card hidden" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
           <div>
-            <strong>Searching YouTube and scoring viral potential…</strong>
-            <p class="hint">
+            <strong id="researchLoadingTitle">Searching YouTube and scoring viral potential…</strong>
+            <p id="researchLoadingHint" class="hint">
               One search usually takes 2–5 seconds and uses ~102 API quota units. If results are
               thin it also runs a broader keyword search (~204 units total).
             </p>
           </div>
+        </div>
+
+        <div id="inspirationBar" class="inspiration-bar hidden">
+          <div class="inspiration-bar-head">
+            <div>
+              <strong id="inspirationCount">0 inspiration sources selected</strong>
+              <p class="hint">
+                Mix videos, books, and quotes — they all go into the niche prompt. Select more
+                before continuing if you want a richer angle.
+              </p>
+            </div>
+            <div class="inspiration-bar-actions">
+              <button id="aiInspirationBtn" class="btn ghost small" type="button">AI review inspiration</button>
+              <button id="clearInspirationsBtn" class="btn ghost small" type="button">Clear all</button>
+              <button id="useInspirationsBtn" class="btn primary small" type="button">
+                Use as inspiration →
+              </button>
+            </div>
+          </div>
+          <div id="inspirationList" class="inspiration-list"></div>
+          <div id="aiInspirationReview" class="ai-review hidden"></div>
         </div>
 
         <div id="researchResults" class="hidden">
@@ -155,7 +201,7 @@
             <div class="card">
               <div class="card-head">
                 <h3>Top hooks</h3>
-                <span class="pill subtle">Click “Use as inspiration”</span>
+                <span class="pill subtle">Click “Add to inspiration”</span>
               </div>
               <ol id="topHooks" class="top-hooks"></ol>
               <div id="keywordsLine" class="small-note"></div>
@@ -187,6 +233,28 @@
             views are hidden unless nothing passes the filter.
           </p>
         </div>
+
+        <div id="bookResults" class="hidden">
+          <div id="bookNotice" class="notice hidden"></div>
+          <div class="list-head">
+            <div>
+              <h2>Books to draw inspiration from</h2>
+              <p id="bookMeta" class="hint"></p>
+            </div>
+          </div>
+          <div id="bookList" class="video-list book-list"></div>
+        </div>
+
+        <div id="quoteResults" class="hidden">
+          <div id="quoteNotice" class="notice hidden"></div>
+          <div class="list-head">
+            <div>
+              <h2>Quotes &amp; ideas to draw inspiration from</h2>
+              <p id="quoteMeta" class="hint"></p>
+            </div>
+          </div>
+          <div id="quoteList" class="video-list quote-list"></div>
+        </div>
       </section>
 
       <!-- ============================================================ -->
@@ -205,7 +273,7 @@
 
         <div class="create-grid">
           <form id="createForm" class="card form-card">
-            <div class="field">
+            <div class="field" id="ideaField">
               <label for="cIdea">Video idea / niche angle</label>
               <textarea
                 id="cIdea"
@@ -222,7 +290,7 @@
                 <label for="cFormat">Story format</label>
                 <select id="cFormat"></select>
               </div>
-              <div class="field">
+              <div class="field" id="headlineField">
                 <label for="cHeadline">Hook headline <span class="optional">optional</span></label>
                 <input
                   id="cHeadline"
@@ -236,6 +304,259 @@
             <p id="formatHint" class="hint format-hint"></p>
 
             <div id="inspirationChip" class="inspiration hidden"></div>
+
+            <div id="rankingPanel" class="ranking-panel hidden">
+              <div class="ranking-head">
+                <span class="mini-label">Ranking race · bar-chart race data</span>
+                <p class="hint">
+                  Light-theme animated bar chart with ranked bars, flags, an animated year counter
+                  and side commentary — set to a built-in viral-style background beat instead of
+                  voiceover. First CSV row = headers: <code>name, flag, color</code> then one
+                  column per year. <code>flag</code> can be a 2-letter code (e.g. US), emoji or
+                  image URL.
+                </p>
+              </div>
+              <div class="ranking-topics">
+                <div class="suggestions-head">
+                  <div>
+                    <span class="mini-label">Topic ideas — click one to fetch online data automatically</span>
+                    <p class="hint">
+                      Pick an idea and the app pulls real World Bank data, then fills the title,
+                      CSV, commentary and source below.
+                    </p>
+                  </div>
+                </div>
+                <div id="rankingTopicChips" class="suggestion-chips"></div>
+                <div class="custom-topic-row">
+                  <input
+                    id="customTopicInput"
+                    type="text"
+                    maxlength="90"
+                    placeholder="Or type your own topic: military spending, tourism arrivals, renewable energy…"
+                    autocomplete="off"
+                  />
+                  <button id="customTopicBtn" class="btn primary-ghost small" type="button">
+                    Get data
+                  </button>
+                </div>
+                <p id="customTopicMatch" class="hint custom-topic-match hidden"></p>
+                <div id="topicFetchError" class="alert error hidden" role="alert"></div>
+              </div>
+
+              <details class="wb-fetch">
+                <summary class="wb-head">
+                  <span class="mini-label">Get data automatically · World Bank Open Data (free, no key)</span>
+                  <p class="hint">
+                    Click to fetch real economic / demographic data — it fills the title, CSV,
+                    commentary and source. World Bank does <strong>not</strong> have chess, sports
+                    or company stats, so for those topics paste your own CSV above.
+                  </p>
+                </summary>
+                <div class="wb-body">
+                  <p class="hint wb-note">
+                    Pick an indicator, country group and years, then fetch. This replaces the CSV,
+                    title, commentary and disclaimer below — everything stays editable.
+                  </p>
+                  <div class="details-grid">
+                  <div class="field">
+                    <label for="wbIndicator">Indicator</label>
+                    <select id="wbIndicator">
+                      <option value="NY.GDP.MKTP.CD" selected>GDP (current US$, billions)</option>
+                      <option value="NY.GDP.PCAP.CD">GDP per capita (current US$)</option>
+                      <option value="SP.POP.TOTL">Population</option>
+                      <option value="FP.CPI.TOTL.ZG">Inflation (annual %)</option>
+                      <option value="NY.GNS.ICTR.ZS">Gross savings (% of GDP)</option>
+                      <option value="GC.DOD.TOTL.GD.ZS">Central government debt (% of GDP)</option>
+                      <option value="BX.TRF.PWKR.CD.DT">Personal remittances received (US$ billions)</option>
+                      <option value="BX.KLT.DINV.CD.WD">Foreign direct investment, net inflows (US$ billions)</option>
+                      <option value="CM.MKT.LCAP.GD.ZS">Stock market capitalization (% of GDP)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="wbPreset">Country group</label>
+                    <select id="wbPreset">
+                      <option value="USA,CHN,JPN,DEU,IND,GBR,FRA,ITA,CAN,BRA" selected>Top 10 economies</option>
+                      <option value="USA,JPN,DEU,GBR,FRA,ITA,CAN">G7</option>
+                      <option value="BRA,RUS,IND,CHN,ZAF">BRICS</option>
+                      <option value="CHN,JPN,IND,KOR,IDN,THA,VNM,MYS,PHL,SGP">Asia</option>
+                      <option value="IDN,THA,VNM,MYS,PHL,SGP,KHM,LAO,MMR">ASEAN</option>
+                      <option value="DEU,GBR,FRA,ITA,ESP,NLD,POL,CHE,SWE,NOR">Europe</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label for="wbCountries">Country codes (World Bank ISO3, comma-separated)</label>
+                    <input
+                      id="wbCountries"
+                      type="text"
+                      value="USA,CHN,JPN,DEU,IND,GBR,FRA,ITA,CAN,BRA"
+                      placeholder="USA, CHN, JPN, DEU, IND"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="wbStart">From year</label>
+                    <input id="wbStart" type="number" min="1960" max="2100" value="1990" />
+                  </div>
+                  <div class="field">
+                    <label for="wbEnd">To year</label>
+                    <input id="wbEnd" type="number" min="1960" max="2100" value="2024" />
+                  </div>
+                  <div class="field">
+                    <label for="wbYearCount">Year columns</label>
+                    <select id="wbYearCount">
+                      <option value="5">5 columns</option>
+                      <option value="6">6 columns</option>
+                      <option value="7">7 columns</option>
+                      <option value="8" selected>8 columns</option>
+                      <option value="9">9 columns</option>
+                      <option value="10">10 columns</option>
+                      <option value="12">12 columns</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="wbCustom">Custom indicator code <span class="optional">optional</span></label>
+                    <input
+                      id="wbCustom"
+                      type="text"
+                      maxlength="40"
+                      placeholder="overrides select, e.g. NY.GDP.MKTP.CD"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="field full wb-actions">
+                    <button id="wbFetchBtn" class="btn primary-ghost" type="button">
+                      <span class="btn-label">Fetch World Bank data → fill CSV</span>
+                    </button>
+                    <p id="wbHint" class="hint">
+                      Real data from api.worldbank.org — only economic/demographic indicators.
+                    </p>
+                  </div>
+                </div>
+                </div>
+                <div id="wbError" class="alert error hidden" role="alert"></div>
+              </details>
+
+              <div class="field rank-order-1">
+                <label for="rankTitle">Video title (top of video)</label>
+                <input
+                  id="rankTitle"
+                  type="text"
+                  maxlength="120"
+                  value="Countries With the Most Chess Grandmasters (1950–2026)"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field rank-order-2">
+                <label for="rankCsv">Data CSV</label>
+                <textarea id="rankCsv" rows="11" spellcheck="false">name,flag,color,1950,1960,1970,1981,1990,2000,2010,2020,2026
+Soviet Union,☭,#c9a227,8,22,44,70,88,104,116,124,130
+Yugoslavia,🇷🇸,#d9534f,3,10,20,37,42,46,49,51,52
+United States,US,#4f7cac,4,9,13,18,34,58,86,112,138
+Hungary,HU,#6b3fa0,5,9,13,16,19,22,25,28,31
+Germany,DE,#7cb342,4,7,9,10,14,22,30,38,45
+Bulgaria,BG,#d65fa5,2,5,7,9,11,13,15,17,19
+Argentina,AR,#8d5b3e,2,5,7,9,11,13,15,17,19
+Czechoslovakia,CZ,#4b9aa6,3,6,8,9,10,10,10,10,10
+England,GB,#3d7a4c,1,3,5,6,8,10,13,16,19
+Spain,ES,#c95b7b,0,1,2,4,6,10,15,21,27
+Netherlands,NL,#8e2f45,0,1,2,4,6,8,10,12,14
+Cuba,CU,#274b8f,0,1,2,4,5,6,7,8,9
+East Germany,DE,#9b7fc7,0,1,2,4,4,4,4,4,4</textarea>
+              </div>
+              <div class="field-row rank-order-3">
+                <div class="field">
+                  <label for="rankDuration">Duration (seconds)</label>
+                  <input id="rankDuration" type="number" min="10" max="120" value="32" />
+                </div>
+                <div class="field">
+                  <label for="rankMaxBars">Bars shown</label>
+                  <input id="rankMaxBars" type="number" min="3" max="15" value="12" />
+                </div>
+                <div class="field">
+                  <label for="rankUnit">Value suffix <span class="optional">optional</span></label>
+                  <input id="rankUnit" type="text" maxlength="20" placeholder="e.g. GMs" />
+                </div>
+              </div>
+              <div class="field rank-order-4">
+                <label for="rankCommentary">Commentary lines <span class="optional">optional</span></label>
+                <textarea id="rankCommentary" rows="5" spellcheck="false" placeholder="1950: The Soviet Union dominates the early list.&#10;1981: Hungary and Yugoslavia chase the Soviet giants.">1950: The Soviet Union dominates the early grandmaster list.
+1970: The Soviet lead is widening fast.
+1981: Hungary and Yugoslavia chase the Soviet giants.
+2000: The United States starts closing the gap.
+2026: The United States has become the new number one.</textarea>
+                <p class="hint">
+                  One per line as <code>YEAR: text</code>. Leave empty to auto-generate from the
+                  data. These lines also become the narration.
+                </p>
+              </div>
+              <div class="field rank-order-5">
+                <label for="rankDisclaimer">Bottom disclaimer / source</label>
+                <input
+                  id="rankDisclaimer"
+                  type="text"
+                  maxlength="240"
+                  value="Illustrative sample data — replace with your own sourced figures. Counts are totals over time."
+                />
+              </div>
+            </div>
+
+            <div class="personal-block" id="personalBlock">
+              <div class="personal-head">
+                <div>
+                  <span class="mini-label">Beyond YouTube · book, article, podcast or personal story</span>
+                  <p class="hint">
+                    Optional: add your own source and the niche prompt will draw on it too — an
+                    original angle, not a copy of a video.
+                  </p>
+                </div>
+                <button id="clearPersonalBtn" class="btn ghost small hidden" type="button">
+                  Clear
+                </button>
+              </div>
+              <div class="details-grid">
+                <div class="field">
+                  <label for="pSourceType">Source type</label>
+                  <select id="pSourceType">
+                    <option value="book">Book</option>
+                    <option value="article">Article / newsletter</option>
+                    <option value="podcast">Podcast / talk</option>
+                    <option value="personal">Personal story</option>
+                    <option value="quote">Quote / idea</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pSourceTitle">Title / source name</label>
+                  <input
+                    id="pSourceTitle"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g. Atomic Habits"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="pSourceAuthor">Author / creator <span class="optional">optional</span></label>
+                  <input
+                    id="pSourceAuthor"
+                    type="text"
+                    maxlength="80"
+                    placeholder="e.g. James Clear"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field full">
+                  <label for="pSourceNote">Key idea, short quote or personal story</label>
+                  <textarea
+                    id="pSourceNote"
+                    rows="2"
+                    maxlength="500"
+                    placeholder="What struck you? The insight, lesson, or moment you want to turn into a money-habit video."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
 
             <details class="advanced" id="detailsBox">
               <summary>Story details <span>used in the script &amp; visuals</span></summary>
@@ -287,7 +608,7 @@
                   <input id="cGoalAmount" type="number" value="120" min="1" max="99999" />
                 </div>
                 <div class="field">
-                  <label for="cSaveAmount">Save jar starts at ($)</label>
+                  <label for="cSaveAmount">Habit / save jar amount ($)</label>
                   <input id="cSaveAmount" type="number" value="25" min="1" max="99999" />
                 </div>
                 <div class="field">
@@ -379,6 +700,23 @@
                 </div>
               </div>
 
+              <div id="attentionCard" class="card attention-card hidden">
+                <div class="card-head">
+                  <div>
+                    <h3>Attention scorecard</h3>
+                    <p class="hint">
+                      Built-in viral check of this video plan — how likely it is to hook and hold a
+                      viewer.
+                    </p>
+                  </div>
+                  <div class="check-actions">
+                    <button id="aiPlanBtn" class="btn ghost small" type="button">AI review plan</button>
+                  </div>
+                </div>
+                <div id="attentionBody"></div>
+                <div id="aiPlanReview" class="ai-review hidden"></div>
+              </div>
+
               <div class="card">
                 <div class="card-head">
                   <h3>Video plan</h3>
@@ -423,12 +761,12 @@
                 <span id="renderPlanMeta" class="hint"></span>
               </div>
 
-              <div class="field-row">
+              <div class="field-row" id="voiceControls">
                 <div class="field">
                   <label for="voiceSelect">Voice</label>
                   <select id="voiceSelect">
+                    <option value="af_bella" selected>Bella — bright, energetic female (US) · recommended</option>
                     <option value="af_heart">Heart — warm female (US)</option>
-                    <option value="af_bella">Bella — bright female (US)</option>
                     <option value="af_sarah">Sarah — calm female (US)</option>
                     <option value="am_michael">Michael — warm male (US)</option>
                     <option value="am_fenrir">Fenrir — deeper male (US)</option>
@@ -440,8 +778,8 @@
                   <label for="speedSelect">Pace</label>
                   <select id="speedSelect">
                     <option value="0.95">Relaxed (0.95×)</option>
-                    <option value="1" selected>Natural (1.0×)</option>
-                    <option value="1.05">Lively (1.05×)</option>
+                    <option value="1">Natural (1.0×)</option>
+                    <option value="1.05" selected>Lively (1.05×) · recommended</option>
                     <option value="1.1">Energetic (1.1×)</option>
                     <option value="1.15">Fast (1.15×)</option>
                   </select>
@@ -453,7 +791,7 @@
               <button id="renderBtn" class="btn primary wide" type="button">
                 <span class="btn-label">Render video</span>
               </button>
-              <p class="hint">
+              <p id="renderOutputHint" class="hint">
                 Output: 1080×1920, 30 fps, H.264 + AAC. Uses the built-in Boring Cents template
                 with your watermark and Subscribe outro.
               </p>
@@ -478,6 +816,20 @@
                 <button id="renderAgainBtn" class="btn ghost" type="button">Render another</button>
               </div>
               <p id="resultMeta" class="hint result-meta"></p>
+
+              <div id="videoCheckCard" class="video-check hidden">
+                <div class="check-head">
+                  <div>
+                    <h3>Viral potential check</h3>
+                    <p class="hint">Built-in check of the rendered video before you upload.</p>
+                  </div>
+                  <div class="check-actions">
+                    <button id="aiVideoBtn" class="btn ghost small" type="button">AI review video</button>
+                  </div>
+                </div>
+                <div id="videoCheckBody"></div>
+                <div id="aiVideoReview" class="ai-review hidden"></div>
+              </div>
 
               <div id="uploadKit" class="upload-kit">
                 <div class="upload-kit-head">
@@ -576,6 +928,47 @@
           <span class="spacer"></span>
           <button id="cancelSettingsBtn" class="btn ghost" type="button">Cancel</button>
           <button class="btn primary" type="submit">Save key</button>
+        </div>
+      </form>
+
+      <form id="aiSettingsForm" class="ai-settings-form">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Optional</p>
+            <h2>AI review key</h2>
+          </div>
+        </div>
+        <p class="hint modal-lede">
+          Unlock AI viral reviews at Inspiration, Plan and Video. The built-in scorecards work
+          without this. Your AI key is stored only in <code>.data/settings.json</code> on this
+          computer.
+        </p>
+        <div class="field-row">
+          <div class="field">
+            <label for="aiProviderInput">AI provider</label>
+            <select id="aiProviderInput">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openrouter">OpenRouter</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aiKeyInput">AI API key</label>
+            <input
+              id="aiKeyInput"
+              type="password"
+              placeholder="sk-… / AIza…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <p id="aiKeyHint" class="hint"></p>
+          </div>
+        </div>
+        <div id="aiSettingsError" class="alert error hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button id="removeAiKeyBtn" class="btn danger-ghost hidden" type="button">Remove AI key</button>
+          <span class="spacer"></span>
+          <button class="btn primary" type="submit">Save AI key</button>
         </div>
       </form>
     </dialog>

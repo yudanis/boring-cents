@@ -52,8 +52,8 @@ if (audioDir !== publicDir && !audioDir.startsWith(publicDir + path.sep)) {
   process.exit(1);
 }
 const audioRel = path.relative(publicDir, audioDir).split(path.sep).join('/');
-const lead = opts.lead !== undefined ? Number(opts.lead) : 0.22;
-const tail = opts.tail !== undefined ? Number(opts.tail) : 0.5;
+const lead = opts.lead !== undefined ? Number(opts.lead) : 0.15;
+const tail = opts.tail !== undefined ? Number(opts.tail) : 0.28;
 const dataFormat = 'LEI16@22050';
 
 const script = JSON.parse(readFileSync(inPath, 'utf8'));
@@ -65,6 +65,11 @@ const settings = script.settings ?? {};
 
 const venvPython = path.join(root, '.venv-tts', 'bin', 'python');
 const requestedEngine = String(opts.engine ?? settings.voiceoverEngine ?? 'auto');
+if (requestedEngine === 'none') {
+  console.log('Voiceover disabled (engine "none") — keeping scene durations and writing script without audio.');
+  writeFileSync(outPath, `${JSON.stringify(script, null, 2)}\n`);
+  process.exit(0);
+}
 const engine =
   requestedEngine === 'auto' ? (existsSync(venvPython) ? 'kokoro' : 'say') : requestedEngine;
 
@@ -76,7 +81,7 @@ if (engine !== 'kokoro' && engine !== 'say') {
 const python = opts.python ?? process.env.KOKORO_PYTHON ?? (existsSync(venvPython) ? venvPython : 'python3');
 const modelPath = path.resolve(root, opts.model ?? 'models/kokoro/kokoro-v1.0.onnx');
 const voicesPath = path.resolve(root, opts.voices ?? 'models/kokoro/voices-v1.0.bin');
-const kokoroVoice = String(opts.voice ?? settings.kokoroVoice ?? 'af_heart');
+const kokoroVoice = String(opts.voice ?? settings.kokoroVoice ?? 'af_bella');
 const kokoroSpeed = Number(opts.speed ?? settings.kokoroSpeed ?? 1.05);
 const kokoroLang = String(opts.lang ?? settings.kokoroLang ?? 'en-us');
 const sayVoice = String(opts.voice ?? settings.narrator ?? 'Samantha');
@@ -217,6 +222,55 @@ if (engine === 'kokoro') {
 }
 
 /* ------------------------------------------------------------------ */
+/* Optional voice polish: presence EQ + compression + limiter          */
+/* Keeps the narration crisp and consistently loud for short-form.     */
+/* Disable with --no-enhance.                                          */
+/* ------------------------------------------------------------------ */
+
+if (opts['no-enhance'] !== true && jobs.length > 0) {
+  const ffmpegEnv = process.env.FFMPEG_PATH;
+  const ffmpegBin =
+    ffmpegEnv ||
+    ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/usr/bin/ffmpeg'].find((p) =>
+      existsSync(p),
+    ) ||
+    'ffmpeg';
+  const filter =
+    'highpass=f=70,equalizer=f=3200:t=q:w=1.1:g=2.2,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=1.5,alimiter=limit=0.95';
+  let polished = 0;
+  for (const job of jobs) {
+    const tmpOut = job.out.replace(/\.wav$/i, '.polish.wav');
+    const res = spawnSync(
+      ffmpegBin,
+      ['-y', '-loglevel', 'error', '-i', job.out, '-af', filter, '-ar', '24000', '-ac', '1', '-c:a', 'pcm_s16le', tmpOut],
+      {encoding: 'utf8'},
+    );
+    if (!res.error && res.status === 0 && existsSync(tmpOut)) {
+      try {
+        writeFileSync(job.out, readFileSync(tmpOut));
+        rmSync(tmpOut, {force: true});
+        polished++;
+      } catch {
+        try {
+          rmSync(tmpOut, {force: true});
+        } catch {
+          /* ignore */
+        }
+      }
+    } else {
+      try {
+        rmSync(tmpOut, {force: true});
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  console.log(
+    `Voice polish: EQ + compression + limiter on ${polished}/${jobs.length} clips${polished ? '' : ' (skipped — ffmpeg unavailable)'}`,
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Retime scenes + caption timestamps                                  */
 /* ------------------------------------------------------------------ */
 
@@ -238,7 +292,7 @@ script.scenes = entries.map(({scene, index, tokens, fileName, wavPath}) => {
   const duration =
     splash > 0
       ? Math.max(3, round2(lead + audioDur + 0.75 + splash))
-      : Math.max(3, round2(lead + audioDur + tail));
+      : Math.max(2.6, round2(lead + audioDur + tail));
 
   // Distribute caption start times across the spoken audio by token weight.
   const weights = tokens.map(tokenWeight);
