@@ -35,6 +35,7 @@ import {
 } from './research.mjs';
 import {analyzeRenderedVideo} from './viral.mjs';
 import {fetchWorldBankRanking, RANKING_TOPICS, searchWorldBankTopic} from './worldbank.mjs';
+import {fetchOlympicGoldRanking} from './olympics.mjs';
 
 if (Number(process.versions.node.split('.')[0]) < 18) {
   console.error(
@@ -991,25 +992,31 @@ const server = createServer(async (req, res) => {
         const topic = RANKING_TOPICS.find((t) => t.id === String(body.id ?? ''));
         if (!topic) return json(res, 404, {error: 'Unknown ranking topic.'});
         try {
-          const result = await fetchWorldBankRanking({
-            countries: topic.countries,
-            indicator: topic.indicator,
-            startYear: topic.startYear,
-            endYear: topic.endYear,
-            yearCount: topic.yearCount,
-            titleOverride: `${topic.label} (${topic.startYear}–${topic.endYear})`,
-          });
+          const result =
+            topic.source === 'olympics'
+              ? await fetchOlympicGoldRanking({season: topic.season})
+              : await fetchWorldBankRanking({
+                  countries: topic.countries,
+                  indicator: topic.indicator,
+                  startYear: topic.startYear,
+                  endYear: topic.endYear,
+                  yearCount: topic.yearCount,
+                  titleOverride: `${topic.label} (${topic.startYear}–${topic.endYear})`,
+                });
           return json(res, 200, {
             ...result,
             topic: {id: topic.id, label: topic.label, hint: topic.hint},
-            request: {
-              indicator: topic.indicator,
-              countries: topic.countries,
-              startYear: topic.startYear,
-              endYear: topic.endYear,
-              yearCount: topic.yearCount,
-              customIndicator: '',
-            },
+            request:
+              topic.source === 'olympics'
+                ? null
+                : {
+                    indicator: topic.indicator,
+                    countries: topic.countries,
+                    startYear: topic.startYear,
+                    endYear: topic.endYear,
+                    yearCount: topic.yearCount,
+                    customIndicator: '',
+                  },
           });
         } catch (error) {
           return json(res, 502, {
@@ -1024,6 +1031,26 @@ const server = createServer(async (req, res) => {
       if (pathname === '/api/ranking/topic-search' && method === 'POST') {
         const body = await readBody(req);
         try {
+          const topicText = String(body.topic ?? '');
+          if (/\bolympi|\bgold medals?\b/i.test(topicText)) {
+            const wantsAll = /summer\s*(?:and|\+|&)\s*winter|winter\s*(?:and|\+|&)\s*summer|all[- ]time|all olymp/i.test(
+              topicText,
+            );
+            const wantsWinter = /winter/i.test(topicText) && !/\bsummer\b/i.test(topicText);
+            const season = wantsAll ? 'all' : wantsWinter ? 'winter' : 'summer';
+            const result = await fetchOlympicGoldRanking({season});
+            return json(res, 200, {
+              ...result,
+              topic: {
+                id: `olympic-gold-${season}`,
+                label: topicText,
+                hint: `Matched: ${result.indicator.label}`,
+              },
+              matchedIndicator: result.indicator,
+              matches: [result.indicator],
+              request: null,
+            });
+          }
           const found = await searchWorldBankTopic(body.topic);
           const result = await fetchWorldBankRanking({
             countries: found.countries,

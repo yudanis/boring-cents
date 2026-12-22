@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, interpolate, useCurrentFrame} from 'remotion';
 import type {RankingVisual} from '../schema';
 
 const FALLBACK_COLORS = [
@@ -76,8 +76,18 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
   const firstYear = years[0] ?? new Date().getFullYear();
   const lastYear = years[years.length - 1] ?? firstYear;
   const progress = frames > 1 ? Math.min(1, Math.max(0, frame / (frames - 1))) : 0;
-  const yearFloat = firstYear + (lastYear - firstYear) * progress;
+  // Finish the race slightly before the last frame so the final standings hold
+  // instead of cutting off the instant the last year appears.
+  const raceProgress = Math.min(1, progress / 0.93);
+  const yearFloat = firstYear + (lastYear - firstYear) * raceProgress;
   const currentYear = Math.round(yearFloat);
+  // Soft fade to the light background at the very end (smoother outro).
+  const outroFade = interpolate(
+    frame,
+    [Math.max(0, frames - 14), Math.max(1, frames - 1)],
+    [0, 1],
+    {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'},
+  );
 
   const allValues = visual.entities.flatMap((entity) => entity.values.map((v) => v.value));
   const allIntegers = allValues.every((v) => Number.isInteger(v));
@@ -104,8 +114,11 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
   const rowBottom = 250;
   const chartHeight = 1920 - rowTop - rowBottom;
   const count = Math.max(1, ranked.length);
-  const rowHeight = Math.min(94, chartHeight / count);
-  const barHeight = Math.max(34, rowHeight - 12);
+  // Spread the rows across the whole chart area instead of stacking them at
+  // the top and leaving a huge empty block above the disclaimer.
+  const rowHeight = Math.min(160, chartHeight / count);
+  const barHeight = Math.min(90, Math.max(34, rowHeight * 0.66));
+  const blockTop = rowTop + Math.max(0, (chartHeight - rowHeight * count) / 2);
   const introScale = Math.min(1, frame / 20);
   const chartWidth = 742;
   // Leave room for the flag + value inside the chart column so big numbers
@@ -163,7 +176,7 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
       />
 
       {/* ranked bars */}
-      <div style={{position: 'absolute', left: 26, top: rowTop, width: chartWidth, height: chartHeight}}>
+      <div style={{position: 'absolute', left: 26, top: blockTop, width: chartWidth, height: chartHeight}}>
         {ranked.map((entity, rank) => {
           const color = entity.color || FALLBACK_COLORS[entity.index % FALLBACK_COLORS.length];
           // Bar length must stay proportional to the value. No large minimum
@@ -295,9 +308,9 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
       <div
         style={{
           position: 'absolute',
-          left: 782,
-          top: rowTop + 36,
-          width: 268,
+          left: 752,
+          top: rowTop + 64,
+          width: 294,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -306,12 +319,12 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
       >
         <div
           style={{
-            fontSize: 68,
+            fontSize: 72,
             lineHeight: 1,
             fontWeight: 900,
             letterSpacing: '-0.04em',
             color: '#2f2f2f',
-            marginBottom: 36,
+            marginBottom: 58,
             fontVariantNumeric: 'tabular-nums',
           }}
         >
@@ -320,12 +333,12 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
         {activeStep ? (
           <div
             style={{
-              fontSize: 25,
-              lineHeight: 1.35,
+              fontSize: 33,
+              lineHeight: 1.28,
               fontWeight: 800,
-              letterSpacing: '-0.01em',
+              letterSpacing: '-0.015em',
               color: '#222222',
-              minHeight: 170,
+              minHeight: 190,
             }}
           >
             {activeStep.text}
@@ -380,6 +393,17 @@ export const RankingRace: React.FC<{visual: RankingVisual; frames: number}> = ({
           {visual.disclaimer}
         </div>
       ) : null}
+
+      {/* smooth closing fade — the final year holds before the video ends */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundColor: '#f2f2f1',
+          opacity: outroFade,
+          pointerEvents: 'none',
+        }}
+      />
     </AbsoluteFill>
   );
 };

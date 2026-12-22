@@ -110,6 +110,7 @@ export const Episode: React.FC<{script: ScriptInput}> = ({script: rawScript}) =>
   const {fps} = useVideoConfig();
   const timing = useMemo(() => getTiming(script), [script]);
   const {settings, meta, scenes} = script;
+  const music = settings.music;
 
   const lastScene = scenes[scenes.length - 1];
   const lastTiming = timing.scenes[timing.scenes.length - 1];
@@ -137,8 +138,19 @@ export const Episode: React.FC<{script: ScriptInput}> = ({script: rawScript}) =>
     <AbsoluteFill style={{backgroundColor: BG, fontFamily: FONT, color: TEXT, overflow: 'hidden'}}>
       <Background frame={frame} toneRgb={rgb} />
 
-      {settings.music ? (
-        <Audio src={resolveAudio(settings.music.src)} volume={settings.music.volume} loop />
+      {music ? (
+        <Audio
+          src={resolveAudio(music.src)}
+          loop
+          loopVolumeCurveBehavior="extend"
+          volume={(f) => {
+            // Fade the beat out over the final ~0.9s instead of stopping abruptly.
+            const fadeFrames = Math.max(1, Math.round(fps * 0.9));
+            const remaining = timing.total - 1 - f;
+            const fade = Math.min(1, Math.max(0, remaining / fadeFrames));
+            return music.volume * fade;
+          }}
+        />
       ) : null}
 
       {settings.showProgress ? (

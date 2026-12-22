@@ -56,6 +56,20 @@ async function fetchWorldBankJson(url, {timeoutMs = 12000, attempts = 4} = {}) {
 /** Curated topic ideas for the Ranking Race template — click one to auto-fetch data. */
 export const RANKING_TOPICS = [
   {
+    id: 'olympic-gold-summer',
+    label: 'Olympic gold medals: Summer Games',
+    hint: 'Cumulative gold medals by country · 1896–2024',
+    source: 'olympics',
+    season: 'summer',
+  },
+  {
+    id: 'olympic-gold-all',
+    label: 'Olympic gold medals: Summer + Winter',
+    hint: 'All-time gold medals by country · 1896–2026',
+    source: 'olympics',
+    season: 'all',
+  },
+  {
     id: 'gdp-top10',
     label: 'GDP race: Top 10 economies',
     hint: 'GDP (current US$, billions) · 1990–2024',
