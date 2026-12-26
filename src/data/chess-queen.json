@@ -41,8 +41,8 @@
         "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
         "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "26...Be3!",
         "moveTone": "red",
@@ -67,8 +67,8 @@
         "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
         "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "26...Be3!",
         "moveTone": "red",
@@ -96,8 +96,8 @@
         ],
         "arrows": [{"from": "g6", "to": "h7", "tone": "red", "width": 13}],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "27.hxg6+!",
         "moveTone": "gold",
@@ -125,8 +125,8 @@
         ],
         "arrows": [{"from": "g2", "to": "g7", "tone": "green", "width": 14}],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "28.gxf7+!",
         "moveTone": "green",
@@ -151,8 +151,8 @@
         "highlights": [{"square": "d5", "tone": "red", "kind": "ring"}],
         "arrows": [],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "32...Kd5",
         "moveTone": "blue",
@@ -184,8 +184,8 @@
           {"from": "e3", "to": "d2", "tone": "red", "width": 10}
         ],
         "players": {
-          "top": {"name": "SantriG4", "rating": 1273},
-          "bottom": {"name": "permadanis", "rating": 1352}
+          "top": {"name": "Opponent", "rating": 1273},
+          "bottom": {"name": "You", "rating": 1352}
         },
         "moveLabel": "33.Rd7#",
         "moveTone": "green",
