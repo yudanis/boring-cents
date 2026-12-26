@@ -254,6 +254,67 @@ const OutroVisualSchema = z.object({
   avatar: z.string().optional(),
 });
 
+const SquareSchema = z.string().regex(/^[a-h][1-8]$/, 'Expected a chess square like e4');
+
+const ChessVisualSchema = z.object({
+  type: z.literal('chess'),
+  /** Position after the last move, in Forsyth–Edwards Notation. */
+  fen: z.string(),
+  orientation: z.enum(['white', 'black']).default('white'),
+  /** Squares tinted for the most recent move. */
+  lastMove: z
+    .object({
+      from: SquareSchema,
+      to: SquareSchema,
+    })
+    .optional(),
+  /** Extra square callouts (danger rings, key pieces, etc.). */
+  highlights: z
+    .array(
+      z.object({
+        square: SquareSchema,
+        tone: ToneSchema.default('red'),
+        kind: z.enum(['ring', 'fill']).default('ring'),
+      }),
+    )
+    .default([]),
+  /** Tactical arrows drawn over the board. */
+  arrows: z
+    .array(
+      z.object({
+        from: SquareSchema,
+        to: SquareSchema,
+        tone: ToneSchema.default('red'),
+        width: z.number().min(6).max(30).default(15),
+      }),
+    )
+    .default([]),
+  players: z
+    .object({
+      top: z
+        .object({
+          name: z.string(),
+          rating: z.number().int().optional(),
+          country: z.string().optional(),
+        })
+        .optional(),
+      bottom: z
+        .object({
+          name: z.string(),
+          rating: z.number().int().optional(),
+          country: z.string().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  /** Small notation pill in the player bar, e.g. "27.hxg6+!". */
+  moveLabel: z.string().optional(),
+  moveTone: ToneSchema.default('gold'),
+  /** Bold stamp across the board edge, e.g. "CHECKMATE". */
+  stamp: z.string().optional(),
+  stampTone: ToneSchema.default('red'),
+});
+
 const RankingVisualSchema = z.object({
   type: z.literal('ranking'),
   title: z.string(),
@@ -303,6 +364,7 @@ export const VisualSchema = z.discriminatedUnion('type', [
   StatVisualSchema,
   ItemsVisualSchema,
   OutroVisualSchema,
+  ChessVisualSchema,
   RankingVisualSchema,
 ]);
 
@@ -322,6 +384,7 @@ export type QuoteVisual = z.infer<typeof QuoteVisualSchema>;
 export type StatVisual = z.infer<typeof StatVisualSchema>;
 export type ItemsVisual = z.infer<typeof ItemsVisualSchema>;
 export type OutroVisual = z.infer<typeof OutroVisualSchema>;
+export type ChessVisual = z.infer<typeof ChessVisualSchema>;
 export type RankingVisual = z.infer<typeof RankingVisualSchema>;
 
 /* ------------------------------------------------------------------ */

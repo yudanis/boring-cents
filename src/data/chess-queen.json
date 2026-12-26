@@ -1,0 +1,233 @@
+{
+  "meta": {
+    "title": "I almost lost my queen but so what?",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": ["Chess Stories", "Chess Tactics", "Blitz"]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "word",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 1.05,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "A 2-MINUTE BLITZ STORY",
+      "headline": "I almost lost my queen but so what?",
+      "accent": "gold",
+      "duration": 5.5,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
+        "orientation": "white",
+        "lastMove": {"from": "b6", "to": "e3"},
+        "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
+        "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "26...Be3!",
+        "moveTone": "red",
+        "stamp": "QUEEN ATTACKED",
+        "stampTone": "red"
+      },
+      "captions": [
+        "I", "almost", "lost", "my", "queen.", "But", "so", "what?",
+        "Watch", "how", "this", "two-minute", "blitz", "ended."
+      ]
+    },
+    {
+      "kicker": "MOVE 26... BE3",
+      "headline": "My queen is under attack",
+      "accent": "red",
+      "duration": 5.5,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
+        "orientation": "white",
+        "lastMove": {"from": "b6", "to": "e3"},
+        "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
+        "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "26...Be3!",
+        "moveTone": "red",
+        "stamp": "SAVE HER?",
+        "stampTone": "red"
+      },
+      "captions": [
+        "My", "opponent's", "bishop", "takes", "the", "pawn", "and", "attacks",
+        "my", "queen", "on", "d2.", "Every", "instinct", "says:", "save", "her."
+      ]
+    },
+    {
+      "kicker": "THE ONLY MOVE THAT MATTERS",
+      "headline": "So what? I play hxg6+!",
+      "accent": "gold",
+      "duration": 5.8,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qpp2r1k/p5Pp/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 27",
+        "orientation": "white",
+        "lastMove": {"from": "h5", "to": "g6"},
+        "highlights": [
+          {"square": "g6", "tone": "gold", "kind": "fill"},
+          {"square": "h7", "tone": "red", "kind": "ring"}
+        ],
+        "arrows": [{"from": "g6", "to": "h7", "tone": "red", "width": 13}],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "27.hxg6+!",
+        "moveTone": "gold",
+        "stamp": "CHECK!",
+        "stampTone": "red"
+      },
+      "captions": [
+        "So", "what?", "I", "play", "h", "takes", "g6,", "check!", "I", "never",
+        "touch", "the", "queen.", "I", "go", "hunting", "for", "the", "king."
+      ]
+    },
+    {
+      "kicker": "CHECK NUMBER TWO",
+      "headline": "gxf7+! The rook joins in",
+      "accent": "green",
+      "duration": 5.6,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qpp2Pk1/p6p/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 28",
+        "orientation": "white",
+        "lastMove": {"from": "g6", "to": "f7"},
+        "highlights": [
+          {"square": "f7", "tone": "green", "kind": "fill"},
+          {"square": "g7", "tone": "red", "kind": "ring"}
+        ],
+        "arrows": [{"from": "g2", "to": "g7", "tone": "green", "width": 14}],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "28.gxf7+!",
+        "moveTone": "green",
+        "stamp": "DISCOVERED CHECK",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "King", "steps", "to", "g7?", "g", "takes", "f7,", "discovered", "check!",
+        "The", "rook", "on", "g2", "joins", "the", "attack."
+      ]
+    },
+    {
+      "kicker": "NO TIME TO BREATHE",
+      "headline": "Bishop. Rook. Rook. Check.",
+      "accent": "red",
+      "duration": 6.0,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qpp2R2/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 w - - 8 33",
+        "orientation": "white",
+        "lastMove": {"from": "e6", "to": "d5"},
+        "highlights": [{"square": "d5", "tone": "red", "kind": "ring"}],
+        "arrows": [],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "32...Kd5",
+        "moveTone": "blue",
+        "stamp": "KING ON THE RUN",
+        "stampTone": "red"
+      },
+      "captions": [
+        "Bishop", "h5,", "check.", "Rook", "f1,", "check.", "Rook", "f7,", "check.",
+        "Rook", "g6,", "check.", "The", "king", "is", "dragged", "to", "d5."
+      ]
+    },
+    {
+      "kicker": "CHECKMATE IN 33",
+      "headline": "Rd7 is checkmate.",
+      "accent": "green",
+      "duration": 6.2,
+      "visual": {
+        "type": "chess",
+        "fen": "r7/qppR4/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 b - - 9 33",
+        "orientation": "white",
+        "lastMove": {"from": "f7", "to": "d7"},
+        "highlights": [
+          {"square": "d7", "tone": "green", "kind": "fill"},
+          {"square": "d5", "tone": "red", "kind": "ring"},
+          {"square": "d2", "tone": "red", "kind": "ring"}
+        ],
+        "arrows": [
+          {"from": "d7", "to": "d5", "tone": "green", "width": 15},
+          {"from": "e3", "to": "d2", "tone": "red", "width": 10}
+        ],
+        "players": {
+          "top": {"name": "SantriG4", "rating": 1273},
+          "bottom": {"name": "permadanis", "rating": 1352}
+        },
+        "moveLabel": "33.Rd7#",
+        "moveTone": "green",
+        "stamp": "CHECKMATE",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "King", "to", "d5?", "Rook", "to", "d7.", "Checkmate.", "I", "never",
+        "saved", "my", "queen,", "and", "I", "never", "had", "to."
+      ]
+    },
+    {
+      "kicker": "THE LESSON",
+      "headline": "Sometimes the attack is the best defense",
+      "accent": "gold",
+      "duration": 5.8,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {"text": "\"I almost lost my queen\"", "tone": "white", "size": 64},
+          {"text": "\"but so what?\"", "tone": "gold", "size": 98}
+        ],
+        "sub": "When your queen is attacked, look for checks."
+      },
+      "captions": [
+        "Sometimes", "the", "best", "way", "to", "save", "your", "queen", "is",
+        "to", "ignore", "the", "threat", "and", "attack", "the", "king."
+      ]
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": ["Chess Stories", "Chess Tactics", "Blitz"],
+        "followText": "Follow for more chess stories"
+      },
+      "captions": [
+        "Follow", "for", "more", "chess", "stories", "like", "this", "one."
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import {Quote} from './Quote';
 import {Stat} from './Stat';
 import {Items} from './Items';
 import {Outro} from './Outro';
+import {ChessBoard} from './ChessBoard';
 
 /** Maps a scene's `visual.type` to its animated component. */
 export const VisualRenderer: React.FC<{visual: Visual; meta: Meta}> = ({visual, meta}) => {
@@ -46,6 +47,8 @@ export const VisualRenderer: React.FC<{visual: Visual; meta: Meta}> = ({visual, 
       return <Items visual={visual} />;
     case 'outro':
       return <Outro visual={visual} meta={meta} />;
+    case 'chess':
+      return <ChessBoard visual={visual} />;
     case 'ranking':
       return null;
     default: {
