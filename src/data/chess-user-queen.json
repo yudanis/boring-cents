@@ -1,0 +1,824 @@
+{
+  "meta": {
+    "title": "I Offered My Queen On Move 6",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": [
+      "Chess Debate",
+      "Chess Tactics",
+      "Brilliant Moves"
+    ]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "phrase",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 0.96,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "MOVE 6 · 2+1 BLITZ",
+      "headline": "I offered my queen on move 6",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
+        "orientation": "white",
+        "lastMove": {
+          "from": "f3",
+          "to": "e5"
+        },
+        "highlights": [
+          {
+            "square": "e5",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "d1",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "g4",
+            "tone": "gold",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "g4",
+            "to": "d1",
+            "tone": "red",
+            "width": 16
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveLabel": "6.Nxe5!!",
+        "moveTone": "gold",
+        "stamp": "QUEEN OFFERED",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "Move six. I offered my queen. Was it brilliant? Let’s debate."
+      ]
+    },
+    {
+      "kicker": "LIVE CHESS · 2+1",
+      "headline": "How we got here",
+      "accent": "blue",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+            "lastMove": {
+              "from": "e2",
+              "to": "e4"
+            },
+            "highlights": [
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1.e4"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "lastMove": {
+              "from": "c7",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1...c5"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2",
+            "lastMove": {
+              "from": "b1",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "2.Nc3"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pp2pppp/3p4/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3",
+            "lastMove": {
+              "from": "d7",
+              "to": "d6"
+            },
+            "highlights": [
+              {
+                "square": "d6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "2...d6"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pp2pppp/3p4/2p5/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 1 3",
+            "lastMove": {
+              "from": "g1",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "3.Nf3"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pp2pppp/2np4/2p5/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 2 4",
+            "lastMove": {
+              "from": "b8",
+              "to": "c6"
+            },
+            "highlights": [
+              {
+                "square": "c6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "3...Nc6"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pp2pppp/2np4/2p5/4P3/P1N2N2/1PPP1PPP/R1BQKB1R b KQkq - 0 4",
+            "lastMove": {
+              "from": "a2",
+              "to": "a3"
+            },
+            "highlights": [
+              {
+                "square": "a3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "4.a3"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/2np4/2p5/4P1b1/P1N2N2/1PPP1PPP/R1BQKB1R w KQkq - 1 5",
+            "lastMove": {
+              "from": "c8",
+              "to": "g4"
+            },
+            "highlights": [
+              {
+                "square": "g4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f3",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d1",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g4",
+                "to": "f3",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "4...Bg4",
+            "stamp": "PINNED"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/2np4/2p5/2B1P1b1/P1N2N2/1PPP1PPP/R1BQK2R b KQkq - 2 5",
+            "lastMove": {
+              "from": "f1",
+              "to": "c4"
+            },
+            "highlights": [
+              {
+                "square": "c4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "5.Bc4"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/3p4/2p1n3/2B1P1b1/P1N2N2/1PPP1PPP/R1BQK2R w KQkq - 3 6",
+            "lastMove": {
+              "from": "c6",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "c4",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f3",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "c4",
+                "tone": "red",
+                "width": 12
+              },
+              {
+                "from": "e5",
+                "to": "f3",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "5...Ne5",
+            "stamp": "DOUBLE ATTACK"
+          }
+        ],
+        "fen": "r2qkbnr/pp2pppp/3p4/2p1n3/2B1P1b1/P1N2N2/1PPP1PPP/R1BQK2R w KQkq - 3 6"
+      },
+      "captions": [
+        "Live blitz. I’m White, two minutes on the clock.",
+        "Pawn to e4.",
+        "Pawn to c5.",
+        "Knight to c3.",
+        "Pawn to d6.",
+        "Knight to f3.",
+        "Knight to c6.",
+        "Pawn to a3.",
+        "Bishop to g4, pinning my knight.",
+        "Bishop to c4.",
+        "Knight to e5, attacking my bishop and pinned knight."
+      ]
+    },
+    {
+      "kicker": "THE OFFER · 6. NXE5!!",
+      "headline": "Take my queen. See what happens.",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
+        "orientation": "white",
+        "lastMove": {
+          "from": "f3",
+          "to": "e5"
+        },
+        "highlights": [
+          {
+            "square": "e5",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "d1",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "g4",
+            "tone": "gold",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "g4",
+            "to": "d1",
+            "tone": "red",
+            "width": 16
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveLabel": "6.Nxe5!!",
+        "moveTone": "gold",
+        "stamp": "QUEEN EN PRISE",
+        "stampTone": "red"
+      },
+      "captions": [
+        "My knight takes on e5 — and my queen is left hanging.",
+        "The bishop on g4 can take her on d1.",
+        "So why is this brilliant? Comment your answer first."
+      ]
+    },
+    {
+      "kicker": "YOUR TURN",
+      "headline": "Would you take the queen?",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "6...Bxd1?",
+            "tone": "white",
+            "size": 78
+          },
+          {
+            "text": "Brilliant or blunder?",
+            "tone": "gold",
+            "size": 62
+          }
+        ],
+        "sub": "Comment before the reveal."
+      },
+      "captions": [
+        "Pause. Would you take the queen? Drop your answer in the comments."
+      ]
+    },
+    {
+      "kicker": "THE TEST · IF 6...BXD1",
+      "headline": "Then it is checkmate",
+      "accent": "red",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g4",
+                "to": "d1",
+                "tone": "red",
+                "width": 16
+              }
+            ],
+            "moveLabel": "6.Nxe5!!",
+            "stamp": "IF YOU TAKE..."
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P3/P1N5/1PPP1PPP/R1BbK2R w KQkq - 0 7",
+            "lastMove": {
+              "from": "g4",
+              "to": "d1"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f7",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f7",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "6...Bxd1",
+            "stamp": "QUEEN TAKEN"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7",
+            "lastMove": {
+              "from": "c4",
+              "to": "f7"
+            },
+            "highlights": [
+              {
+                "square": "f7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f7",
+                "to": "e8",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "7.Bxf7#",
+            "stamp": "CHECKMATE!"
+          }
+        ],
+        "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7"
+      },
+      "captions": [
+        "Here’s the test. What if Black takes her?",
+        "The bishop takes the queen on d1.",
+        "And now bishop takes f7 — checkmate!"
+      ]
+    },
+    {
+      "kicker": "IN THE GAME",
+      "headline": "Black declined the queen",
+      "accent": "blue",
+      "duration": 6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "6...dxe5",
+            "tone": "white",
+            "size": 68
+          },
+          {
+            "text": "The bishop is still hanging.",
+            "tone": "gold",
+            "size": 54
+          }
+        ],
+        "sub": "Declining the sacrifice did not save the bishop."
+      },
+      "captions": [
+        "Black saw the mate. So he declined the queen and took the knight instead."
+      ]
+    },
+    {
+      "kicker": "THE ACTUAL GAME",
+      "headline": "The bishop falls anyway",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g4",
+                "to": "d1",
+                "tone": "red",
+                "width": 16
+              }
+            ],
+            "moveLabel": "6.Nxe5!!"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/8/2p1p3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R w KQkq - 0 7",
+            "lastMove": {
+              "from": "d6",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g4",
+                "to": "d1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "6...dxe5",
+            "stamp": "QUEEN DECLINED"
+          },
+          {
+            "at": 0,
+            "fen": "r2qkbnr/pp2pppp/8/2p1p3/2B1P1Q1/P1N5/1PPP1PPP/R1B1K2R b KQkq - 0 7",
+            "lastMove": {
+              "from": "d1",
+              "to": "g4"
+            },
+            "highlights": [
+              {
+                "square": "g4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e5",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7.Qxg4",
+            "stamp": "BISHOP WINS"
+          }
+        ],
+        "fen": "r2qkbnr/pp2pppp/8/2p1p3/2B1P1Q1/P1N5/1PPP1PPP/R1B1K2R b KQkq - 0 7"
+      },
+      "captions": [
+        "So Black declined the queen.",
+        "He takes the knight on e5.",
+        "And my queen takes the bishop on g4 anyway."
+      ]
+    },
+    {
+      "kicker": "WHAT HAPPENED NEXT",
+      "headline": "Thirty moves later...",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "19.Nxa8!",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "32.h8=R+!",
+            "tone": "gold",
+            "size": 78
+          }
+        ],
+        "sub": "A knight fork, then underpromotion with check. Black resigned."
+      },
+      "captions": [
+        "Thirty moves later, I was winning. Then came the finish."
+      ]
+    },
+    {
+      "kicker": "MOVE 32 · FINAL POSITION",
+      "headline": "Underpromotion with check",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "fen": "2rk3R/5Q2/3q1p2/3Bp3/2P1Pb2/pp1P4/1P6/1K1R3R b - - 0 32",
+        "orientation": "white",
+        "lastMove": {
+          "from": "h7",
+          "to": "h8"
+        },
+        "highlights": [
+          {
+            "square": "h8",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "d8",
+            "tone": "red",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "h8",
+            "to": "d8",
+            "tone": "red",
+            "width": 16
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Opponent",
+            "rating": 1322
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1334
+          }
+        },
+        "moveLabel": "32.h8=R+",
+        "moveTone": "gold",
+        "stamp": "BLACK RESIGNS",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "I promoted to a rook with check — and Black resigned."
+      ]
+    },
+    {
+      "kicker": "THE LESSON",
+      "headline": "Brilliant or just lucky?",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "\"Take my queen.\"",
+            "tone": "white",
+            "size": 70
+          },
+          {
+            "text": "\"Then it’s mate.\"",
+            "tone": "gold",
+            "size": 82
+          }
+        ],
+        "sub": "6.Nxe5!! — brilliant or lucky? Debate in the comments."
+      },
+      "captions": [
+        "So was the queen offer brilliant? The queen was offered, mate was threatened, and a bishop fell.",
+        "If you saw the mate before the reveal, say so in the comments. And follow for more chess debates."
+      ]
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": [
+          "Chess Debate",
+          "Chess Tactics",
+          "Brilliant Moves"
+        ],
+        "followText": "Follow for more chess debates"
+      },
+      "captions": [
+        "Follow for more chess debates."
+      ]
+    }
+  ]
+}
