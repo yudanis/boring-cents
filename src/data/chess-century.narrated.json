@@ -370,7 +370,7 @@
       "kicker": "THE KNIGHT DANCE",
       "headline": "The queen was bait",
       "accent": "blue",
-      "duration": 11.61,
+      "duration": 11.86,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -382,7 +382,7 @@
             "name": "Donald Byrne"
           }
         },
-        "moveTone": "green",
+        "moveTone": "gold",
         "stampTone": "red",
         "frames": [
           {
@@ -416,7 +416,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 1.96,
+            "at": 1.83,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q4N2/P3nPPP/3R1K1R b - - 3 20",
+            "lastMove": {
+              "from": "g1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "20.Kf1"
+          },
+          {
+            "at": 2.74,
             "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bn4/Q4N2/P4PPP/3R1K1R w - - 0 21",
             "lastMove": {
               "from": "e2",
@@ -446,7 +463,24 @@
             "stamp": "DISCOVERED CHECK"
           },
           {
-            "at": 5.77,
+            "at": 5.71,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bn4/Q4N2/P4PPP/3R2KR b - - 1 21",
+            "lastMove": {
+              "from": "f1",
+              "to": "g1"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "21.Kg1"
+          },
+          {
+            "at": 6.63,
             "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q4N2/P3nPPP/3R2KR w - - 2 22",
             "lastMove": {
               "from": "d4",
@@ -476,7 +510,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 8.07,
+            "at": 8.2,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q4N2/P3nPPP/3R1K1R b - - 3 22",
+            "lastMove": {
+              "from": "g1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "22.Kf1"
+          },
+          {
+            "at": 9.11,
             "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q1n2N2/P4PPP/3R1K1R w - - 4 23",
             "lastMove": {
               "from": "e2",
@@ -517,7 +568,7 @@
             "stamp": "FORK + CHECK!"
           },
           {
-            "at": 10.26,
+            "at": 10.59,
             "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q1n2N2/P4PPP/3R2KR b - - 5 23",
             "lastMove": {
               "from": "f1",
@@ -526,7 +577,7 @@
             "highlights": [
               {
                 "square": "g1",
-                "tone": "green",
+                "tone": "blue",
                 "kind": "fill"
               }
             ],
@@ -542,20 +593,32 @@
           "at": 0.15
         },
         {
-          "text": "King f1, knight takes d4, discovered check!",
-          "at": 2.04
+          "text": "King f1.",
+          "at": 1.91
         },
         {
-          "text": "King g1, knight e2 again.",
-          "at": 5.85
-        },
-        {
-          "text": "King f1, knight c3, fork!",
-          "at": 8.15
+          "text": "Knight takes d4, discovered check!",
+          "at": 2.82
         },
         {
           "text": "King g1.",
-          "at": 10.34
+          "at": 5.79
+        },
+        {
+          "text": "Knight e2 again.",
+          "at": 6.71
+        },
+        {
+          "text": "King f1.",
+          "at": 8.28
+        },
+        {
+          "text": "Knight c3, fork!",
+          "at": 9.19
+        },
+        {
+          "text": "King g1.",
+          "at": 10.67
         }
       ],
       "voiceover": "audio/chess-century/scene-05.wav"
@@ -576,7 +639,7 @@
             "name": "Donald Byrne"
           }
         },
-        "moveTone": "green",
+        "moveTone": "gold",
         "stampTone": "green",
         "frames": [
           {
@@ -598,7 +661,24 @@
             "stamp": "BISHOP WINS"
           },
           {
-            "at": 1.74,
+            "at": 1.67,
+            "fen": "r3r1k1/1p3pbp/1pp3p1/8/1Qb5/2n2N2/P4PPP/3R2KR b - - 1 24",
+            "lastMove": {
+              "from": "a3",
+              "to": "b4"
+            },
+            "highlights": [
+              {
+                "square": "b4",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "24.Qb4"
+          },
+          {
+            "at": 2.6,
             "fen": "4r1k1/1p3pbp/1pp3p1/8/rQb5/2n2N2/P4PPP/3R2KR w - - 2 25",
             "lastMove": {
               "from": "a8",
@@ -628,7 +708,24 @@
             "stamp": "QUEEN ATTACKED"
           },
           {
-            "at": 4.11,
+            "at": 4.28,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/r1b5/2n2N2/P4PPP/3R2KR b - - 0 25",
+            "lastMove": {
+              "from": "b4",
+              "to": "b6"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "25.Qxb6"
+          },
+          {
+            "at": 5.63,
             "fen": "4r1k1/1p3pbp/1Qp3p1/8/r1b5/5N2/P4PPP/3n2KR w - - 0 26",
             "lastMove": {
               "from": "c3",
@@ -659,25 +756,33 @@
           "at": 0.15
         },
         {
-          "text": "Queen b4? Rook a4 attacks her.",
-          "at": 1.82
+          "text": "Queen b4?",
+          "at": 1.75
         },
         {
-          "text": "Queen takes b6, and knight takes d1!",
-          "at": 4.19
+          "text": "Rook a4 attacks her.",
+          "at": 2.68
+        },
+        {
+          "text": "Queen takes b6!",
+          "at": 4.36
+        },
+        {
+          "text": "Knight takes d1!",
+          "at": 5.71
         },
         {
           "text": "The queen sacrifice has been repaid in full.",
-          "at": 7.01
+          "at": 7.15
         }
       ],
       "voiceover": "audio/chess-century/scene-06.wav"
     },
     {
-      "kicker": "26...RA2 TO 29...BF8",
+      "kicker": "THE ATTACK BUILDS",
       "headline": "The net is closing in",
       "accent": "blue",
-      "duration": 9.52,
+      "duration": 13.98,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -694,6 +799,23 @@
         "frames": [
           {
             "at": 0,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/r1b5/5N1P/P4PP1/3n2KR b - - 0 26",
+            "lastMove": {
+              "from": "h2",
+              "to": "h3"
+            },
+            "highlights": [
+              {
+                "square": "h3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "26.h3"
+          },
+          {
+            "at": 1.23,
             "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4PP1/3n2KR w - - 0 27",
             "lastMove": {
               "from": "a4",
@@ -711,7 +833,24 @@
             "stamp": "ROOK INVADES"
           },
           {
-            "at": 1.38,
+            "at": 2.67,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4PPK/3n3R b - - 1 27",
+            "lastMove": {
+              "from": "g1",
+              "to": "h2"
+            },
+            "highlights": [
+              {
+                "square": "h2",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "27.Kh2"
+          },
+          {
+            "at": 3.83,
             "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4nPK/7R w - - 0 28",
             "lastMove": {
               "from": "d1",
@@ -741,7 +880,24 @@
             "stamp": "ROOK ATTACKED"
           },
           {
-            "at": 4.27,
+            "at": 7.04,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4nPK/4R3 b - - 1 28",
+            "lastMove": {
+              "from": "h1",
+              "to": "e1"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "28.Re1"
+          },
+          {
+            "at": 8.19,
             "fen": "6k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4nPK/4r3 w - - 0 29",
             "lastMove": {
               "from": "e8",
@@ -759,7 +915,7 @@
             "stamp": "ROOKS TRADE"
           },
           {
-            "at": 5.84,
+            "at": 9.94,
             "fen": "3Q2k1/1p3pbp/2p3p1/8/2b5/5N1P/r4nPK/4r3 b - - 1 29",
             "lastMove": {
               "from": "b6",
@@ -789,7 +945,7 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 7.41,
+            "at": 11.68,
             "fen": "3Q1bk1/1p3p1p/2p3p1/8/2b5/5N1P/r4nPK/4r3 w - - 2 30",
             "lastMove": {
               "from": "g7",
@@ -828,24 +984,36 @@
       },
       "captions": [
         {
-          "text": "Rook takes a2.",
+          "text": "Pawn to h3.",
           "at": 0.15
         },
         {
+          "text": "Rook takes a2.",
+          "at": 1.31
+        },
+        {
+          "text": "King to h2.",
+          "at": 2.75
+        },
+        {
           "text": "Knight takes f2, attacking the rook.",
-          "at": 1.46
+          "at": 3.91
+        },
+        {
+          "text": "Rook to e1.",
+          "at": 7.12
         },
         {
           "text": "Rooks trade on e1.",
-          "at": 4.35
+          "at": 8.27
         },
         {
           "text": "Queen to d8, check.",
-          "at": 5.92
+          "at": 10.02
         },
         {
           "text": "Bishop blocks on f8.",
-          "at": 7.49
+          "at": 11.76
         }
       ],
       "voiceover": "audio/chess-century/scene-07.wav"
@@ -854,7 +1022,7 @@
       "kicker": "THE NET TIGHTENS",
       "headline": "Every piece joins the attack",
       "accent": "green",
-      "duration": 10.71,
+      "duration": 17.75,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -871,6 +1039,23 @@
         "frames": [
           {
             "at": 0,
+            "fen": "3Q1bk1/1p3p1p/2p3p1/8/2b5/7P/r4nPK/4N3 b - - 0 30",
+            "lastMove": {
+              "from": "f3",
+              "to": "e1"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "30.Nxe1"
+          },
+          {
+            "at": 1.86,
             "fen": "3Q1bk1/1p3p1p/2p3p1/3b4/8/7P/r4nPK/4N3 w - - 1 31",
             "lastMove": {
               "from": "c4",
@@ -878,21 +1063,33 @@
             },
             "highlights": [
               {
-                "square": "e1",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
                 "square": "d5",
-                "tone": "blue",
+                "tone": "green",
                 "kind": "fill"
               }
             ],
             "arrows": [],
-            "moveLabel": "30.Nxe1 Bd5"
+            "moveLabel": "30...Bd5"
           },
           {
-            "at": 3.36,
+            "at": 3.33,
+            "fen": "3Q1bk1/1p3p1p/2p3p1/3b4/8/5N1P/r4nPK/8 b - - 2 31",
+            "lastMove": {
+              "from": "e1",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "31.Nf3"
+          },
+          {
+            "at": 4.8,
             "fen": "3Q1bk1/1p3p1p/2p3p1/3b4/4n3/5N1P/r5PK/8 w - - 3 32",
             "lastMove": {
               "from": "f2",
@@ -903,18 +1100,30 @@
                 "square": "e4",
                 "tone": "green",
                 "kind": "fill"
-              },
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "31...Ne4"
+          },
+          {
+            "at": 6.27,
+            "fen": "1Q3bk1/1p3p1p/2p3p1/3b4/4n3/5N1P/r5PK/8 b - - 4 32",
+            "lastMove": {
+              "from": "d8",
+              "to": "b8"
+            },
+            "highlights": [
               {
-                "square": "f3",
-                "tone": "blue",
+                "square": "b8",
+                "tone": "green",
                 "kind": "fill"
               }
             ],
             "arrows": [],
-            "moveLabel": "31.Nf3 Ne4"
+            "moveLabel": "32.Qb8"
           },
           {
-            "at": 5.55,
+            "at": 7.63,
             "fen": "1Q3bk1/5p1p/2p3p1/1p1b4/4n3/5N1P/r5PK/8 w - - 0 33",
             "lastMove": {
               "from": "b7",
@@ -922,32 +1131,73 @@
             },
             "highlights": [
               {
-                "square": "b8",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
                 "square": "b5",
-                "tone": "blue",
+                "tone": "green",
                 "kind": "fill"
               }
             ],
             "arrows": [],
-            "moveLabel": "32.Qb8 b5"
+            "moveLabel": "32...b5"
           },
           {
-            "at": 7.41,
-            "fen": "1Q3b2/5pk1/2p3p1/1p1bN2p/4n2P/8/r5PK/8 w - - 2 35",
+            "at": 8.89,
+            "fen": "1Q3bk1/5p1p/2p3p1/1p1b4/4n2P/5N2/r5PK/8 b - - 0 33",
             "lastMove": {
-              "from": "g8",
-              "to": "g7"
+              "from": "h3",
+              "to": "h4"
+            },
+            "highlights": [
+              {
+                "square": "h4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "33.h4"
+          },
+          {
+            "at": 10.15,
+            "fen": "1Q3bk1/5p2/2p3p1/1p1b3p/4n2P/5N2/r5PK/8 w - - 0 34",
+            "lastMove": {
+              "from": "h7",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "33...h5"
+          },
+          {
+            "at": 11.41,
+            "fen": "1Q3bk1/5p2/2p3p1/1p1bN2p/4n2P/8/r5PK/8 b - - 1 34",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
             },
             "highlights": [
               {
                 "square": "e5",
                 "tone": "green",
                 "kind": "fill"
-              },
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "34.Ne5"
+          },
+          {
+            "at": 12.88,
+            "fen": "1Q3b2/5pk1/2p3p1/1p1bN2p/4n2P/8/r5PK/8 w - - 2 35",
+            "lastMove": {
+              "from": "g8",
+              "to": "g7"
+            },
+            "highlights": [
               {
                 "square": "g7",
                 "tone": "blue",
@@ -959,7 +1209,24 @@
             "stamp": "THE NET TIGHTENS"
           },
           {
-            "at": 8.5,
+            "at": 14.13,
+            "fen": "1Q3b2/5pk1/2p3p1/1p1bN2p/4n2P/8/r5P1/6K1 b - - 3 35",
+            "lastMove": {
+              "from": "h2",
+              "to": "g1"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "35.Kg1"
+          },
+          {
+            "at": 15.39,
             "fen": "1Q6/5pk1/2p3p1/1pbbN2p/4n2P/8/r5P1/6K1 w - - 4 36",
             "lastMove": {
               "from": "f8",
@@ -993,24 +1260,52 @@
       },
       "captions": [
         {
-          "text": "Knight takes e1, and bishop to d5.",
+          "text": "Knight takes e1.",
           "at": 0.15
         },
         {
-          "text": "Knight f3, knight e4.",
-          "at": 3.44
+          "text": "Bishop to d5.",
+          "at": 1.94
         },
         {
-          "text": "Queen b8, pawn b5.",
-          "at": 5.63
+          "text": "Knight to f3.",
+          "at": 3.41
         },
         {
-          "text": "King g7.",
-          "at": 7.49
+          "text": "Knight to e4.",
+          "at": 4.88
         },
         {
-          "text": "Bishop c5, check!",
-          "at": 8.58
+          "text": "Queen to b8.",
+          "at": 6.35
+        },
+        {
+          "text": "Pawn to b5.",
+          "at": 7.71
+        },
+        {
+          "text": "Pawn to h4.",
+          "at": 8.97
+        },
+        {
+          "text": "Pawn to h5.",
+          "at": 10.23
+        },
+        {
+          "text": "Knight to e5.",
+          "at": 11.49
+        },
+        {
+          "text": "King to g7.",
+          "at": 12.96
+        },
+        {
+          "text": "King to g1.",
+          "at": 14.21
+        },
+        {
+          "text": "Bishop to c5, check!",
+          "at": 15.47
         }
       ],
       "voiceover": "audio/chess-century/scene-08.wav"
@@ -1019,7 +1314,7 @@
       "kicker": "THE KING IS DRAGGED OUT",
       "headline": "Five checks. One king.",
       "accent": "red",
-      "duration": 12.7,
+      "duration": 14.62,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -1031,11 +1326,28 @@
             "name": "Donald Byrne"
           }
         },
-        "moveTone": "green",
+        "moveTone": "gold",
         "stampTone": "red",
         "frames": [
           {
             "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1pbbN2p/4n2P/8/r5P1/5K2 b - - 5 36",
+            "lastMove": {
+              "from": "g1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "36.Kf1"
+          },
+          {
+            "at": 1.24,
             "fen": "1Q6/5pk1/2p3p1/1pbbN2p/7P/6n1/r5P1/5K2 w - - 6 37",
             "lastMove": {
               "from": "e4",
@@ -1065,7 +1377,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 1.98,
+            "at": 2.91,
+            "fen": "1Q6/5pk1/2p3p1/1pbbN2p/7P/6n1/r5P1/4K3 b - - 7 37",
+            "lastMove": {
+              "from": "f1",
+              "to": "e1"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "37.Ke1"
+          },
+          {
+            "at": 4.08,
             "fen": "1Q6/5pk1/2p3p1/1p1bN2p/1b5P/6n1/r5P1/4K3 w - - 8 38",
             "lastMove": {
               "from": "c5",
@@ -1095,7 +1424,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 4.57,
+            "at": 5.74,
+            "fen": "1Q6/5pk1/2p3p1/1p1bN2p/1b5P/6n1/r5P1/3K4 b - - 9 38",
+            "lastMove": {
+              "from": "e1",
+              "to": "d1"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "38.Kd1"
+          },
+          {
+            "at": 6.92,
             "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b4n1/r5P1/3K4 w - - 10 39",
             "lastMove": {
               "from": "d5",
@@ -1125,7 +1471,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 7.16,
+            "at": 8.58,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b4n1/r5P1/2K5 b - - 11 39",
+            "lastMove": {
+              "from": "d1",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "39.Kc1"
+          },
+          {
+            "at": 9.75,
             "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b6/r3n1P1/2K5 w - - 12 40",
             "lastMove": {
               "from": "g3",
@@ -1155,7 +1518,24 @@
             "stamp": "CHECK!"
           },
           {
-            "at": 9.75,
+            "at": 11.42,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b6/r3n1P1/1K6 b - - 13 40",
+            "lastMove": {
+              "from": "c1",
+              "to": "b1"
+            },
+            "highlights": [
+              {
+                "square": "b1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "40.Kb1"
+          },
+          {
+            "at": 12.59,
             "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/r5P1/1K6 w - - 14 41",
             "lastMove": {
               "from": "e2",
@@ -1189,24 +1569,44 @@
       },
       "captions": [
         {
-          "text": "Knight g3, check.",
+          "text": "King to f1.",
           "at": 0.15
         },
         {
-          "text": "King e1, bishop b4, check.",
-          "at": 2.06
+          "text": "Knight g3, check.",
+          "at": 1.32
         },
         {
-          "text": "King d1, bishop b3, check.",
-          "at": 4.65
+          "text": "King to e1.",
+          "at": 2.99
         },
         {
-          "text": "King c1, knight e2, check.",
-          "at": 7.24
+          "text": "Bishop b4, check.",
+          "at": 4.16
         },
         {
-          "text": "King b1, knight c3, check!",
+          "text": "King to d1.",
+          "at": 5.82
+        },
+        {
+          "text": "Bishop b3, check.",
+          "at": 7
+        },
+        {
+          "text": "King to c1.",
+          "at": 8.66
+        },
+        {
+          "text": "Knight e2, check.",
           "at": 9.83
+        },
+        {
+          "text": "King to b1.",
+          "at": 11.5
+        },
+        {
+          "text": "Knight c3, check!",
+          "at": 12.67
         }
       ],
       "voiceover": "audio/chess-century/scene-09.wav"
