@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "I Offered My Queen On Move 6",
+    "title": "I Offered My Queen On Move 6 — Do You Know Why?",
     "host": {
       "handle": "@boringcents",
       "displayName": "Boring Cents"
     },
     "topics": [
-      "Chess Debate",
-      "Chess Tactics",
-      "Brilliant Moves"
+      "Chess Puzzles",
+      "Brilliant Moves",
+      "Chess Tactics"
     ]
   },
   "settings": {
@@ -36,7 +36,7 @@
       "kicker": "MOVE 6 · 2+1 BLITZ",
       "headline": "I offered my queen on move 6",
       "accent": "gold",
-      "duration": 4.31,
+      "duration": 5.59,
       "visual": {
         "type": "chess",
         "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
@@ -87,7 +87,7 @@
       },
       "captions": [
         {
-          "text": "Move six. I offered my queen. Was it brilliant? Let’s debate.",
+          "text": "Move six. I left my queen hanging. Do you know why? Leave your answer in the comments.",
           "at": 0.15
         }
       ],
@@ -385,7 +385,7 @@
       "kicker": "THE OFFER · 6. NXE5!!",
       "headline": "Take my queen. See what happens.",
       "accent": "gold",
-      "duration": 11.14,
+      "duration": 11.46,
       "visual": {
         "type": "chess",
         "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
@@ -441,20 +441,20 @@
         },
         {
           "text": "The bishop on g4 can take her on d1.",
-          "at": 4.05
+          "at": 3.8
         },
         {
-          "text": "So why is this brilliant? Comment your answer first.",
-          "at": 6.79
+          "text": "Do you know why I played it anyway? Leave your guess in the comments.",
+          "at": 6.36
         }
       ],
       "voiceover": "audio/chess-user-queen/scene-03.wav"
     },
     {
       "kicker": "YOUR TURN",
-      "headline": "Would you take the queen?",
+      "headline": "Why is this brilliant?",
       "accent": "gold",
-      "duration": 4.08,
+      "duration": 5.14,
       "visual": {
         "type": "quote",
         "lines": [
@@ -464,166 +464,26 @@
             "size": 78
           },
           {
-            "text": "Brilliant or blunder?",
+            "text": "Would you take it?",
             "tone": "gold",
             "size": 62
           }
         ],
-        "sub": "Comment before the reveal."
+        "sub": "Do you know why? Leave your answer in the comments."
       },
       "captions": [
         {
-          "text": "Pause. Would you take the queen? Drop your answer in the comments.",
+          "text": "Pause. Would you take the queen? And do you know why I offered her? Comment below.",
           "at": 0.15
         }
       ],
       "voiceover": "audio/chess-user-queen/scene-04.wav"
     },
     {
-      "kicker": "THE TEST · IF 6...BXD1",
-      "headline": "Then it is checkmate",
-      "accent": "red",
-      "duration": 8.02,
-      "visual": {
-        "type": "chess",
-        "orientation": "white",
-        "players": {
-          "top": {
-            "name": "Opponent",
-            "rating": 1322
-          },
-          "bottom": {
-            "name": "You",
-            "rating": 1334
-          }
-        },
-        "moveTone": "gold",
-        "stampTone": "red",
-        "frames": [
-          {
-            "at": 0,
-            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
-            "lastMove": {
-              "from": "f3",
-              "to": "e5"
-            },
-            "highlights": [
-              {
-                "square": "e5",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "d1",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "g4",
-                "tone": "gold",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "g4",
-                "to": "d1",
-                "tone": "red",
-                "width": 16
-              }
-            ],
-            "moveLabel": "6.Nxe5!!",
-            "stamp": "IF YOU TAKE..."
-          },
-          {
-            "at": 2.81,
-            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P3/P1N5/1PPP1PPP/R1BbK2R w KQkq - 0 7",
-            "lastMove": {
-              "from": "g4",
-              "to": "d1"
-            },
-            "highlights": [
-              {
-                "square": "d1",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "e8",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "f7",
-                "tone": "gold",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "c4",
-                "to": "f7",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "6...Bxd1",
-            "stamp": "QUEEN TAKEN"
-          },
-          {
-            "at": 5.16,
-            "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7",
-            "lastMove": {
-              "from": "c4",
-              "to": "f7"
-            },
-            "highlights": [
-              {
-                "square": "f7",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "e8",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "f7",
-                "to": "e8",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "7.Bxf7#",
-            "stamp": "CHECKMATE!"
-          }
-        ],
-        "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7"
-      },
-      "captions": [
-        {
-          "text": "Here’s the test. What if Black takes her?",
-          "at": 0.15
-        },
-        {
-          "text": "The bishop takes the queen on d1.",
-          "at": 2.89
-        },
-        {
-          "text": "And now bishop takes f7 — checkmate!",
-          "at": 5.24
-        }
-      ],
-      "voiceover": "audio/chess-user-queen/scene-05.wav"
-    },
-    {
       "kicker": "IN THE GAME",
-      "headline": "Black declined the queen",
+      "headline": "He did not take the queen",
       "accent": "blue",
-      "duration": 4.33,
+      "duration": 5.04,
       "visual": {
         "type": "quote",
         "lines": [
@@ -633,20 +493,20 @@
             "size": 68
           },
           {
-            "text": "The bishop is still hanging.",
+            "text": "Why not take the queen?",
             "tone": "gold",
             "size": 54
           }
         ],
-        "sub": "Declining the sacrifice did not save the bishop."
+        "sub": "Leave your theory in the comments."
       },
       "captions": [
         {
-          "text": "Black saw the mate. So he declined the queen and took the knight instead.",
+          "text": "Black did not take the queen. He took the knight instead. Do you know what he saw?",
           "at": 0.15
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-06.wav"
+      "voiceover": "audio/chess-user-queen/scene-05.wav"
     },
     {
       "kicker": "THE ACTUAL GAME",
@@ -773,7 +633,7 @@
           "at": 4.12
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-07.wav"
+      "voiceover": "audio/chess-user-queen/scene-06.wav"
     },
     {
       "kicker": "WHAT HAPPENED NEXT",
@@ -802,7 +662,7 @@
           "at": 0.15
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-08.wav"
+      "voiceover": "audio/chess-user-queen/scene-07.wav"
     },
     {
       "kicker": "MOVE 32 · FINAL POSITION",
@@ -858,40 +718,40 @@
           "at": 0.15
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-09.wav"
+      "voiceover": "audio/chess-user-queen/scene-08.wav"
     },
     {
-      "kicker": "THE LESSON",
-      "headline": "Brilliant or just lucky?",
+      "kicker": "YOUR TURN",
+      "headline": "So do you know why?",
       "accent": "gold",
-      "duration": 12.38,
+      "duration": 10.2,
       "visual": {
         "type": "quote",
         "lines": [
           {
-            "text": "\"Take my queen.\"",
+            "text": "\"I offered my queen.\"",
             "tone": "white",
-            "size": 70
+            "size": 64
           },
           {
-            "text": "\"Then it’s mate.\"",
+            "text": "\"Do you know why?\"",
             "tone": "gold",
-            "size": 82
+            "size": 78
           }
         ],
-        "sub": "6.Nxe5!! — brilliant or lucky? Debate in the comments."
+        "sub": "Leave your answer in the comments. Follow for more chess puzzles."
       },
       "captions": [
         {
-          "text": "So was the queen offer brilliant? The queen was offered, mate was threatened, and a bishop fell.",
+          "text": "The knight takes on e5 was the move of the game. Do you know why it is brilliant? Leave your answer in the comments.",
           "at": 0.15
         },
         {
-          "text": "If you saw the mate before the reveal, say so in the comments. And follow for more chess debates.",
-          "at": 6.12
+          "text": "And follow — I will be reading the best ones.",
+          "at": 7.11
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-10.wav"
+      "voiceover": "audio/chess-user-queen/scene-09.wav"
     },
     {
       "headline": "",
@@ -901,19 +761,19 @@
         "type": "outro",
         "handle": "@boringcents",
         "topics": [
-          "Chess Debate",
-          "Chess Tactics",
-          "Brilliant Moves"
+          "Chess Puzzles",
+          "Brilliant Moves",
+          "Chess Tactics"
         ],
-        "followText": "Follow for more chess debates"
+        "followText": "Follow for more chess puzzles"
       },
       "captions": [
         {
-          "text": "Follow for more chess debates.",
+          "text": "Follow for more chess puzzles.",
           "at": 0.15
         }
       ],
-      "voiceover": "audio/chess-user-queen/scene-11.wav"
+      "voiceover": "audio/chess-user-queen/scene-10.wav"
     }
   ]
 }

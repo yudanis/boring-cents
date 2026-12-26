@@ -1,14 +1,14 @@
 {
   "meta": {
-    "title": "I Offered My Queen On Move 6",
+    "title": "I Offered My Queen On Move 6 — Do You Know Why?",
     "host": {
       "handle": "@boringcents",
       "displayName": "Boring Cents"
     },
     "topics": [
-      "Chess Debate",
-      "Chess Tactics",
-      "Brilliant Moves"
+      "Chess Puzzles",
+      "Brilliant Moves",
+      "Chess Tactics"
     ]
   },
   "settings": {
@@ -86,7 +86,7 @@
         "stampTone": "gold"
       },
       "captions": [
-        "Move six. I offered my queen. Was it brilliant? Let’s debate."
+        "Move six. I left my queen hanging. Do you know why? Leave your answer in the comments."
       ]
     },
     {
@@ -399,12 +399,12 @@
       "captions": [
         "My knight takes on e5 — and my queen is left hanging.",
         "The bishop on g4 can take her on d1.",
-        "So why is this brilliant? Comment your answer first."
+        "Do you know why I played it anyway? Leave your guess in the comments."
       ]
     },
     {
       "kicker": "YOUR TURN",
-      "headline": "Would you take the queen?",
+      "headline": "Why is this brilliant?",
       "accent": "gold",
       "duration": 6,
       "visual": {
@@ -416,150 +416,20 @@
             "size": 78
           },
           {
-            "text": "Brilliant or blunder?",
+            "text": "Would you take it?",
             "tone": "gold",
             "size": 62
           }
         ],
-        "sub": "Comment before the reveal."
+        "sub": "Do you know why? Leave your answer in the comments."
       },
       "captions": [
-        "Pause. Would you take the queen? Drop your answer in the comments."
-      ]
-    },
-    {
-      "kicker": "THE TEST · IF 6...BXD1",
-      "headline": "Then it is checkmate",
-      "accent": "red",
-      "duration": 6,
-      "visual": {
-        "type": "chess",
-        "orientation": "white",
-        "players": {
-          "top": {
-            "name": "Opponent",
-            "rating": 1322
-          },
-          "bottom": {
-            "name": "You",
-            "rating": 1334
-          }
-        },
-        "moveTone": "gold",
-        "stampTone": "red",
-        "frames": [
-          {
-            "at": 0,
-            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P1b1/P1N5/1PPP1PPP/R1BQK2R b KQkq - 0 6",
-            "lastMove": {
-              "from": "f3",
-              "to": "e5"
-            },
-            "highlights": [
-              {
-                "square": "e5",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "d1",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "g4",
-                "tone": "gold",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "g4",
-                "to": "d1",
-                "tone": "red",
-                "width": 16
-              }
-            ],
-            "moveLabel": "6.Nxe5!!",
-            "stamp": "IF YOU TAKE..."
-          },
-          {
-            "at": 0,
-            "fen": "r2qkbnr/pp2pppp/3p4/2p1N3/2B1P3/P1N5/1PPP1PPP/R1BbK2R w KQkq - 0 7",
-            "lastMove": {
-              "from": "g4",
-              "to": "d1"
-            },
-            "highlights": [
-              {
-                "square": "d1",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "e8",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "f7",
-                "tone": "gold",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "c4",
-                "to": "f7",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "6...Bxd1",
-            "stamp": "QUEEN TAKEN"
-          },
-          {
-            "at": 0,
-            "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7",
-            "lastMove": {
-              "from": "c4",
-              "to": "f7"
-            },
-            "highlights": [
-              {
-                "square": "f7",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "e8",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "f7",
-                "to": "e8",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "7.Bxf7#",
-            "stamp": "CHECKMATE!"
-          }
-        ],
-        "fen": "r2qkbnr/pp2pBpp/3p4/2p1N3/4P3/P1N5/1PPP1PPP/R1BbK2R b KQkq - 0 7"
-      },
-      "captions": [
-        "Here’s the test. What if Black takes her?",
-        "The bishop takes the queen on d1.",
-        "And now bishop takes f7 — checkmate!"
+        "Pause. Would you take the queen? And do you know why I offered her? Comment below."
       ]
     },
     {
       "kicker": "IN THE GAME",
-      "headline": "Black declined the queen",
+      "headline": "He did not take the queen",
       "accent": "blue",
       "duration": 6,
       "visual": {
@@ -571,15 +441,15 @@
             "size": 68
           },
           {
-            "text": "The bishop is still hanging.",
+            "text": "Why not take the queen?",
             "tone": "gold",
             "size": 54
           }
         ],
-        "sub": "Declining the sacrifice did not save the bishop."
+        "sub": "Leave your theory in the comments."
       },
       "captions": [
-        "Black saw the mate. So he declined the queen and took the knight instead."
+        "Black did not take the queen. He took the knight instead. Do you know what he saw?"
       ]
     },
     {
@@ -777,29 +647,29 @@
       ]
     },
     {
-      "kicker": "THE LESSON",
-      "headline": "Brilliant or just lucky?",
+      "kicker": "YOUR TURN",
+      "headline": "So do you know why?",
       "accent": "gold",
       "duration": 6,
       "visual": {
         "type": "quote",
         "lines": [
           {
-            "text": "\"Take my queen.\"",
+            "text": "\"I offered my queen.\"",
             "tone": "white",
-            "size": 70
+            "size": 64
           },
           {
-            "text": "\"Then it’s mate.\"",
+            "text": "\"Do you know why?\"",
             "tone": "gold",
-            "size": 82
+            "size": 78
           }
         ],
-        "sub": "6.Nxe5!! — brilliant or lucky? Debate in the comments."
+        "sub": "Leave your answer in the comments. Follow for more chess puzzles."
       },
       "captions": [
-        "So was the queen offer brilliant? The queen was offered, mate was threatened, and a bishop fell.",
-        "If you saw the mate before the reveal, say so in the comments. And follow for more chess debates."
+        "The knight takes on e5 was the move of the game. Do you know why it is brilliant? Leave your answer in the comments.",
+        "And follow — I will be reading the best ones."
       ]
     },
     {
@@ -810,14 +680,14 @@
         "type": "outro",
         "handle": "@boringcents",
         "topics": [
-          "Chess Debate",
-          "Chess Tactics",
-          "Brilliant Moves"
+          "Chess Puzzles",
+          "Brilliant Moves",
+          "Chess Tactics"
         ],
-        "followText": "Follow for more chess debates"
+        "followText": "Follow for more chess puzzles"
       },
       "captions": [
-        "Follow for more chess debates."
+        "Follow for more chess puzzles."
       ]
     }
   ]
