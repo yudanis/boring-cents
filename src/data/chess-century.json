@@ -1,0 +1,1242 @@
+{
+  "meta": {
+    "title": "The Game of the Century",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": [
+      "Chess Stories",
+      "Chess History",
+      "Chess Tactics"
+    ]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "phrase",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 0.96,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "NEW YORK · 1956",
+      "headline": "A 13-year-old offered his queen",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "fen": "r4rk1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3RK2R b K - 1 16",
+        "orientation": "white",
+        "lastMove": {
+          "from": "e7",
+          "to": "c5"
+        },
+        "highlights": [
+          {
+            "square": "b6",
+            "tone": "red",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "c5",
+            "to": "b6",
+            "tone": "red",
+            "width": 15
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "gold",
+        "stamp": "THE GAME OF THE CENTURY",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "New York, 1956. A thirteen-year-old is about to offer his queen to a grandmaster."
+      ]
+    },
+    {
+      "kicker": "ROSENWALD TROPHY · ROUND 8",
+      "headline": "A 13-year-old vs a grandmaster",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r4rk1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3RK2R b K - 1 16",
+            "lastMove": {
+              "from": "e7",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c5",
+                "to": "b6",
+                "tone": "red",
+                "width": 15
+              }
+            ]
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3RK2R w K - 2 17",
+            "lastMove": {
+              "from": "f8",
+              "to": "e8"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e8",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e8",
+                "to": "e1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "16...Rfe8+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17",
+            "lastMove": {
+              "from": "e1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "17.Kf1",
+            "stamp": "FORCED"
+          }
+        ],
+        "fen": "r3r1k1/pp3pbp/1qp3p1/2B5/2BP2b1/Q1n2N2/P4PPP/3R1K1R b - - 3 17"
+      },
+      "captions": [
+        "It's the Rosenwald Trophy, round eight.",
+        "Bobby Fischer, just thirteen, against Grandmaster Donald Byrne.",
+        "Byrne has played a brilliant opening.",
+        "Then Fischer plays rook to e8, check.",
+        "King to f1."
+      ]
+    },
+    {
+      "kicker": "MOVE 17... BE6!!",
+      "headline": "He offers his queen",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "fen": "r3r1k1/pp3pbp/1qp1b1p1/2B5/2BP4/Q1n2N2/P4PPP/3R1K1R w - - 4 18",
+        "orientation": "white",
+        "lastMove": {
+          "from": "g4",
+          "to": "e6"
+        },
+        "highlights": [
+          {
+            "square": "b6",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "e6",
+            "tone": "green",
+            "kind": "fill"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "c5",
+            "to": "b6",
+            "tone": "red",
+            "width": 15
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveLabel": "17...Be6!!",
+        "moveTone": "gold",
+        "stamp": "QUEEN OFFERED",
+        "stampTone": "gold"
+      },
+      "captions": [
+        "Now, bishop to e6. Double exclamation mark!",
+        "His queen on b6 is attacked, and he simply leaves it there."
+      ]
+    },
+    {
+      "kicker": "18. BXB6",
+      "headline": "The queen is gone... or is she?",
+      "accent": "red",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "green",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp1b1p1/8/2BP4/Q1n2N2/P4PPP/3R1K1R b - - 0 18",
+            "lastMove": {
+              "from": "c5",
+              "to": "b6"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e6",
+                "to": "c4",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "18.Bxb6",
+            "stamp": "QUEEN TAKEN"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q1n2N2/P4PPP/3R1K1R w - - 0 19",
+            "lastMove": {
+              "from": "e6",
+              "to": "c4"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "c4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "18...Bxc4+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q1n2N2/P4PPP/3R2KR b - - 1 19",
+            "lastMove": {
+              "from": "f1",
+              "to": "g1"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "19.Kg1",
+            "stamp": "FORCED"
+          }
+        ],
+        "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q1n2N2/P4PPP/3R2KR b - - 1 19"
+      },
+      "captions": [
+        "Byrne takes the queen on b6.",
+        "And suddenly, bishop takes c4, check!",
+        "King to g1."
+      ]
+    },
+    {
+      "kicker": "THE KNIGHT DANCE",
+      "headline": "The queen was bait",
+      "accent": "blue",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "green",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bP4/Q4N2/P3nPPP/3R2KR w - - 2 20",
+            "lastMove": {
+              "from": "c3",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e2",
+                "to": "g1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "19...Ne2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2bn4/Q4N2/P4PPP/3R1K1R w - - 0 21",
+            "lastMove": {
+              "from": "e2",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "20...Nxd4+",
+            "stamp": "DISCOVERED CHECK"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q4N2/P3nPPP/3R2KR w - - 2 22",
+            "lastMove": {
+              "from": "d4",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e2",
+                "to": "g1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "21...Ne2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q1n2N2/P4PPP/3R1K1R w - - 4 23",
+            "lastMove": {
+              "from": "e2",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f1",
+                "tone": "red",
+                "width": 13
+              },
+              {
+                "from": "c3",
+                "to": "d1",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "22...Nc3+",
+            "stamp": "FORK + CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q1n2N2/P4PPP/3R2KR b - - 5 23",
+            "lastMove": {
+              "from": "f1",
+              "to": "g1"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "23.Kg1"
+          }
+        ],
+        "fen": "r3r1k1/pp3pbp/1Bp3p1/8/2b5/Q1n2N2/P4PPP/3R2KR b - - 5 23"
+      },
+      "captions": [
+        "Knight to e2, check.",
+        "King f1, knight takes d4, discovered check!",
+        "King g1, knight e2 again.",
+        "King f1, knight c3, fork!",
+        "King g1."
+      ]
+    },
+    {
+      "kicker": "THE TRAP CLOSES",
+      "headline": "The queen sacrifice pays off",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "green",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r3r1k1/1p3pbp/1pp3p1/8/2b5/Q1n2N2/P4PPP/3R2KR w - - 0 24",
+            "lastMove": {
+              "from": "a7",
+              "to": "b6"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "23...axb6",
+            "stamp": "BISHOP WINS"
+          },
+          {
+            "at": 0,
+            "fen": "4r1k1/1p3pbp/1pp3p1/8/rQb5/2n2N2/P4PPP/3R2KR w - - 2 25",
+            "lastMove": {
+              "from": "a8",
+              "to": "a4"
+            },
+            "highlights": [
+              {
+                "square": "b4",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "a4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "a4",
+                "to": "b4",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "24...Ra4",
+            "stamp": "QUEEN ATTACKED"
+          },
+          {
+            "at": 0,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/r1b5/5N2/P4PPP/3n2KR w - - 0 26",
+            "lastMove": {
+              "from": "c3",
+              "to": "d1"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "25...Nxd1",
+            "stamp": "ROOK WINS"
+          }
+        ],
+        "fen": "4r1k1/1p3pbp/1Qp3p1/8/r1b5/5N2/P4PPP/3n2KR w - - 0 26"
+      },
+      "captions": [
+        "Pawn takes bishop.",
+        "Queen b4? Rook a4 attacks her.",
+        "Queen takes b6, and knight takes d1!",
+        "The queen sacrifice has been repaid in full."
+      ]
+    },
+    {
+      "kicker": "26...RA2 TO 29...BF8",
+      "headline": "The net is closing in",
+      "accent": "blue",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4PP1/3n2KR w - - 0 27",
+            "lastMove": {
+              "from": "a4",
+              "to": "a2"
+            },
+            "highlights": [
+              {
+                "square": "a2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "26...Rxa2",
+            "stamp": "ROOK INVADES"
+          },
+          {
+            "at": 0,
+            "fen": "4r1k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4nPK/7R w - - 0 28",
+            "lastMove": {
+              "from": "d1",
+              "to": "f2"
+            },
+            "highlights": [
+              {
+                "square": "h1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f2",
+                "to": "h1",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "27...Nxf2",
+            "stamp": "ROOK ATTACKED"
+          },
+          {
+            "at": 0,
+            "fen": "6k1/1p3pbp/1Qp3p1/8/2b5/5N1P/r4nPK/4r3 w - - 0 29",
+            "lastMove": {
+              "from": "e8",
+              "to": "e1"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "28...Rxe1",
+            "stamp": "ROOKS TRADE"
+          },
+          {
+            "at": 0,
+            "fen": "3Q2k1/1p3pbp/2p3p1/8/2b5/5N1P/r4nPK/4r3 b - - 1 29",
+            "lastMove": {
+              "from": "b6",
+              "to": "d8"
+            },
+            "highlights": [
+              {
+                "square": "g8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d8",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d8",
+                "to": "g8",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "29.Qd8+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "3Q1bk1/1p3p1p/2p3p1/8/2b5/5N1P/r4nPK/4r3 w - - 2 30",
+            "lastMove": {
+              "from": "g7",
+              "to": "f8"
+            },
+            "highlights": [
+              {
+                "square": "f8",
+                "tone": "blue",
+                "kind": "fill"
+              },
+              {
+                "square": "g8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d8",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d8",
+                "to": "g8",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "29...Bf8",
+            "stamp": "BLOCKED"
+          }
+        ],
+        "fen": "3Q1bk1/1p3p1p/2p3p1/8/2b5/5N1P/r4nPK/4r3 w - - 2 30"
+      },
+      "captions": [
+        "Rook takes a2.",
+        "Knight takes f2, attacking the rook.",
+        "Rooks trade on e1.",
+        "Queen to d8, check.",
+        "Bishop blocks on f8."
+      ]
+    },
+    {
+      "kicker": "THE NET TIGHTENS",
+      "headline": "Every piece joins the attack",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "3Q1bk1/1p3p1p/2p3p1/3b4/8/7P/r4nPK/4N3 w - - 1 31",
+            "lastMove": {
+              "from": "c4",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d5",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "30.Nxe1 Bd5"
+          },
+          {
+            "at": 0,
+            "fen": "3Q1bk1/1p3p1p/2p3p1/3b4/4n3/5N1P/r5PK/8 w - - 3 32",
+            "lastMove": {
+              "from": "f2",
+              "to": "e4"
+            },
+            "highlights": [
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f3",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "31.Nf3 Ne4"
+          },
+          {
+            "at": 0,
+            "fen": "1Q3bk1/5p1p/2p3p1/1p1b4/4n3/5N1P/r5PK/8 w - - 0 33",
+            "lastMove": {
+              "from": "b7",
+              "to": "b5"
+            },
+            "highlights": [
+              {
+                "square": "b8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "b5",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "32.Qb8 b5"
+          },
+          {
+            "at": 0,
+            "fen": "1Q3b2/5pk1/2p3p1/1p1bN2p/4n2P/8/r5PK/8 w - - 2 35",
+            "lastMove": {
+              "from": "g8",
+              "to": "g7"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g7",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "34...Kg7",
+            "stamp": "THE NET TIGHTENS"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1pbbN2p/4n2P/8/r5P1/6K1 w - - 4 36",
+            "lastMove": {
+              "from": "f8",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c5",
+                "to": "g1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "35...Bc5+",
+            "stamp": "CHECK!"
+          }
+        ],
+        "fen": "1Q6/5pk1/2p3p1/1pbbN2p/4n2P/8/r5P1/6K1 w - - 4 36"
+      },
+      "captions": [
+        "Knight takes e1, and bishop to d5.",
+        "Knight f3, knight e4.",
+        "Queen b8, pawn b5.",
+        "King g7.",
+        "Bishop c5, check!"
+      ]
+    },
+    {
+      "kicker": "THE KING IS DRAGGED OUT",
+      "headline": "Five checks. One king.",
+      "accent": "red",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "green",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1pbbN2p/7P/6n1/r5P1/5K2 w - - 6 37",
+            "lastMove": {
+              "from": "e4",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g3",
+                "to": "f1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "36...Ng3+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p1bN2p/1b5P/6n1/r5P1/4K3 w - - 8 38",
+            "lastMove": {
+              "from": "c5",
+              "to": "b4"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "b4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "b4",
+                "to": "e1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "37...Bb4+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b4n1/r5P1/3K4 w - - 10 39",
+            "lastMove": {
+              "from": "d5",
+              "to": "b3"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "b3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "b3",
+                "to": "d1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "38...Bb3+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1b6/r3n1P1/2K5 w - - 12 40",
+            "lastMove": {
+              "from": "g3",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e2",
+                "to": "c1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "39...Ne2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/r5P1/1K6 w - - 14 41",
+            "lastMove": {
+              "from": "e2",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "b1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c3",
+                "to": "b1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "40...Nc3+",
+            "stamp": "CHECK!"
+          }
+        ],
+        "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/r5P1/1K6 w - - 14 41"
+      },
+      "captions": [
+        "Knight g3, check.",
+        "King e1, bishop b4, check.",
+        "King d1, bishop b3, check.",
+        "King c1, knight e2, check.",
+        "King b1, knight c3, check!"
+      ]
+    },
+    {
+      "kicker": "CHECKMATE IN 41",
+      "headline": "The Game of the Century",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Bobby Fischer"
+          },
+          "bottom": {
+            "name": "Donald Byrne"
+          }
+        },
+        "moveTone": "green",
+        "stampTone": "gold",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/r5P1/2K5 b - - 15 41",
+            "lastMove": {
+              "from": "b1",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "41.Kc1"
+          },
+          {
+            "at": 0,
+            "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/2r3P1/2K5 w - - 16 42",
+            "lastMove": {
+              "from": "a2",
+              "to": "c2"
+            },
+            "highlights": [
+              {
+                "square": "c2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "c1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "b1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c2",
+                "to": "c1",
+                "tone": "red",
+                "width": 15
+              },
+              {
+                "from": "c3",
+                "to": "b1",
+                "tone": "red",
+                "width": 11
+              },
+              {
+                "from": "c3",
+                "to": "d1",
+                "tone": "red",
+                "width": 11
+              }
+            ],
+            "moveLabel": "41...Rc2#",
+            "stamp": "CHECKMATE"
+          }
+        ],
+        "fen": "1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/2r3P1/2K5 w - - 16 42"
+      },
+      "captions": [
+        "King c1.",
+        "Rook to c2. Checkmate!",
+        "Fischer, just thirteen, has defeated a grandmaster in one of the greatest games ever played."
+      ]
+    },
+    {
+      "kicker": "THE LESSON",
+      "headline": "The queen was never the target",
+      "accent": "gold",
+      "duration": 6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "\"He gave up his queen\"",
+            "tone": "white",
+            "size": 60
+          },
+          {
+            "text": "\"to hunt the king.\"",
+            "tone": "gold",
+            "size": 96
+          }
+        ],
+        "sub": "Byrne vs Fischer · New York, 1956"
+      },
+      "captions": [
+        "The lesson? Sometimes the queen is just bait.",
+        "The king is the only piece that matters."
+      ]
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 6,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": [
+          "Chess Stories",
+          "Chess History",
+          "Chess Tactics"
+        ],
+        "followText": "Follow for more immortal chess games"
+      },
+      "captions": [
+        "Follow for more immortal chess games."
+      ]
+    }
+  ]
+}
