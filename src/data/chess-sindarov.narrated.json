@@ -1,0 +1,1280 @@
+{
+  "meta": {
+    "title": "Sindarov Sacrifices His Queen",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": [
+      "Chess Stories",
+      "World Championship 2026",
+      "Chess Tactics"
+    ]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "phrase",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 0.96,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "WORLD CHESS CHAMPIONSHIP · GAME 12",
+      "headline": "A birthday queen sacrifice for the ages",
+      "accent": "gold",
+      "duration": 8.09,
+      "visual": {
+        "type": "chess",
+        "fen": "1k2r1r1/1pp1qp2/p1bp1bp1/7p/2PB2PP/1P1B1P1R/P1P2Q2/1K4R1 w - - 7 25",
+        "orientation": "white",
+        "lastMove": {
+          "from": "d8",
+          "to": "e7"
+        },
+        "highlights": [
+          {
+            "square": "e7",
+            "tone": "green",
+            "kind": "fill"
+          }
+        ],
+        "arrows": [],
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveLabel": "24...Qe7",
+        "moveTone": "blue",
+        "stamp": "THE BIRTHDAY GAME",
+        "stampTone": "gold"
+      },
+      "captions": [
+        {
+          "text": "World Championship, game twelve. On his twenty-first birthday, Sindarov offers his queen — and Gukesh resigns.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-01.wav"
+    },
+    {
+      "kicker": "THE FATAL WALK",
+      "headline": "Gukesh walks into the storm",
+      "accent": "red",
+      "duration": 11.08,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1k2r1r1/1pp1qp2/p1bp1bp1/7p/2PB2PP/1P1B1P1R/P1P2Q2/1K4R1 w - - 7 25",
+            "lastMove": {
+              "from": "d8",
+              "to": "e7"
+            },
+            "highlights": [
+              {
+                "square": "e7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "24...Qe7"
+          },
+          {
+            "at": 1.65,
+            "fen": "1k2r1r1/1pp1qp2/p1bp1bp1/7p/2PB2PP/1P1B1P1R/P1P2Q2/2K3R1 b - - 8 25",
+            "lastMove": {
+              "from": "b1",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "25.Kc1"
+          },
+          {
+            "at": 2.7,
+            "fen": "1k2r1r1/1pp2p2/p1bpqbp1/7p/2PB2PP/1P1B1P1R/P1P2Q2/2K3R1 w - - 9 26",
+            "lastMove": {
+              "from": "e7",
+              "to": "e6"
+            },
+            "highlights": [
+              {
+                "square": "e6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "25...Qe6"
+          },
+          {
+            "at": 3.83,
+            "fen": "1k2r1r1/1pp2p2/p1bpqbp1/7p/2PB2PP/1P1B1P1R/P1PK1Q2/6R1 b - - 10 26",
+            "lastMove": {
+              "from": "c1",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "26.Kd2"
+          },
+          {
+            "at": 7.36,
+            "fen": "1k2r1r1/1pp2p2/p1bpq1p1/4b2p/2PB2PP/1P1B1P1R/P1PK1Q2/6R1 w - - 11 27",
+            "lastMove": {
+              "from": "f6",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "d4",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "26...Be5!",
+            "stamp": "THE ATTACK BEGINS"
+          }
+        ],
+        "fen": "1k2r1r1/1pp2p2/p1bpq1p1/4b2p/2PB2PP/1P1B1P1R/P1PK1Q2/6R1 w - - 11 27"
+      },
+      "captions": [
+        {
+          "text": "Gukesh pushes on.",
+          "at": 0.15
+        },
+        {
+          "text": "King to c1.",
+          "at": 1.73
+        },
+        {
+          "text": "Queen to e6.",
+          "at": 2.78
+        },
+        {
+          "text": "King to d2? Right into the middle of the board.",
+          "at": 3.91
+        },
+        {
+          "text": "Bishop to e5! Black seizes the initiative.",
+          "at": 7.44
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-02.wav"
+    },
+    {
+      "kicker": "THE ATTACK BUILDS",
+      "headline": "Both rooks pile onto the e-file",
+      "accent": "gold",
+      "duration": 9.8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1k2r1r1/1pp2p2/p1bpq1p1/4b2p/2PB2PP/1PPB1P1R/P2K1Q2/6R1 b - - 0 27",
+            "lastMove": {
+              "from": "c2",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "27.c3"
+          },
+          {
+            "at": 1.29,
+            "fen": "1k2r1r1/1pp2p2/p1bpq1p1/7p/2PB1bPP/1PPB1P1R/P2K1Q2/6R1 w - - 1 28",
+            "lastMove": {
+              "from": "e5",
+              "to": "f4"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f4",
+                "to": "d2",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "27...Bf4+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 3.23,
+            "fen": "1k2r1r1/1pp2p2/p1bpq1p1/7p/2PB1bPP/1PPB1P1R/P1K2Q2/6R1 b - - 2 28",
+            "lastMove": {
+              "from": "d2",
+              "to": "c2"
+            },
+            "highlights": [
+              {
+                "square": "c2",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "28.Kc2"
+          },
+          {
+            "at": 4.44,
+            "fen": "1k4r1/1pp1rp2/p1bpq1p1/7p/2PB1bPP/1PPB1P1R/P1K2Q2/6R1 w - - 3 29",
+            "lastMove": {
+              "from": "e8",
+              "to": "e7"
+            },
+            "highlights": [
+              {
+                "square": "e7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "28...Re7"
+          },
+          {
+            "at": 5.66,
+            "fen": "1k4r1/1pp1rp2/p1bpq1p1/7p/2PB1bPP/1PPB1P2/P1K2Q2/6RR b - - 4 29",
+            "lastMove": {
+              "from": "h3",
+              "to": "h1"
+            },
+            "highlights": [
+              {
+                "square": "h1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "29.Rhh1"
+          },
+          {
+            "at": 6.88,
+            "fen": "1k2r3/1pp1rp2/p1bpq1p1/7p/2PB1bPP/1PPB1P2/P1K2Q2/6RR w - - 5 30",
+            "lastMove": {
+              "from": "g8",
+              "to": "e8"
+            },
+            "highlights": [
+              {
+                "square": "e8",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "29...Rge8",
+            "stamp": "THE NET TIGHTENS"
+          }
+        ],
+        "fen": "1k2r3/1pp1rp2/p1bpq1p1/7p/2PB1bPP/1PPB1P2/P1K2Q2/6RR w - - 5 30"
+      },
+      "captions": [
+        {
+          "text": "Pawn to c3.",
+          "at": 0.15
+        },
+        {
+          "text": "Bishop to f4, check!",
+          "at": 1.37
+        },
+        {
+          "text": "King to c2.",
+          "at": 3.31
+        },
+        {
+          "text": "Rook to e7.",
+          "at": 4.52
+        },
+        {
+          "text": "Rook to h1.",
+          "at": 5.74
+        },
+        {
+          "text": "The other rook joins on e8!",
+          "at": 6.96
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-03.wav"
+    },
+    {
+      "kicker": "THE TRAP TIGHTENS",
+      "headline": "The bishop retreats... into the trap",
+      "accent": "blue",
+      "duration": 19.61,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1k2r3/1pp1rp2/p1bpq1p1/7P/2PB1b1P/1PPB1P2/P1K2Q2/6RR b - - 0 30",
+            "lastMove": {
+              "from": "g4",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "30.gxh5"
+          },
+          {
+            "at": 1.82,
+            "fen": "1k2r3/1pp1rp2/p1bpq3/7p/2PB1b1P/1PPB1P2/P1K2Q2/6RR w - - 0 31",
+            "lastMove": {
+              "from": "g6",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "30...gxh5"
+          },
+          {
+            "at": 4.08,
+            "fen": "1k2r3/1pp1rpR1/p1bpq3/7p/2PB1b1P/1PPB1P2/P1K2Q2/7R b - - 1 31",
+            "lastMove": {
+              "from": "g1",
+              "to": "g7"
+            },
+            "highlights": [
+              {
+                "square": "g7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "31.Rg7"
+          },
+          {
+            "at": 7.38,
+            "fen": "1k2r3/1ppbrpR1/p2pq3/7p/2PB1b1P/1PPB1P2/P1K2Q2/7R w - - 2 32",
+            "lastMove": {
+              "from": "c6",
+              "to": "d7"
+            },
+            "highlights": [
+              {
+                "square": "d7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "31...Bd7"
+          },
+          {
+            "at": 10.79,
+            "fen": "1k2r3/1ppbrpR1/p2pq3/7p/2PB1b1P/1PPB1P2/P1K3Q1/7R b - - 3 32",
+            "lastMove": {
+              "from": "f2",
+              "to": "g2"
+            },
+            "highlights": [
+              {
+                "square": "g2",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "32.Qg2"
+          },
+          {
+            "at": 12.12,
+            "fen": "1k2r3/1p1brpR1/p2pq3/2p4p/2PB1b1P/1PPB1P2/P1K3Q1/7R w - - 0 33",
+            "lastMove": {
+              "from": "c7",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c5",
+                "to": "d4",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "32...c5!",
+            "stamp": "BISHOP ATTACKED"
+          },
+          {
+            "at": 15.74,
+            "fen": "1k2r3/1p1brpR1/p2pq3/2p4p/2P2b1P/1PPB1P2/P1K2BQ1/7R b - - 1 33",
+            "lastMove": {
+              "from": "d4",
+              "to": "f2"
+            },
+            "highlights": [
+              {
+                "square": "f2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "33.Bf2"
+          }
+        ],
+        "fen": "1k2r3/1p1brpR1/p2pq3/2p4p/2P2b1P/1PPB1P2/P1K2BQ1/7R b - - 1 33"
+      },
+      "captions": [
+        {
+          "text": "Pawn takes on h5.",
+          "at": 0.15
+        },
+        {
+          "text": "Pawn recaptures on h5.",
+          "at": 1.9
+        },
+        {
+          "text": "Rook to g7, eyeing the seventh rank.",
+          "at": 4.16
+        },
+        {
+          "text": "Bishop to d7! Threatening pawn to c5.",
+          "at": 7.46
+        },
+        {
+          "text": "Queen to g2.",
+          "at": 10.87
+        },
+        {
+          "text": "Pawn to c5! The bishop on d4 is attacked.",
+          "at": 12.2
+        },
+        {
+          "text": "Bishop to f2. But look at the e2 square.",
+          "at": 15.82
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-04.wav"
+    },
+    {
+      "kicker": "MOVE 33... QE2+!!",
+      "headline": "He offers his queen",
+      "accent": "gold",
+      "duration": 7.3,
+      "visual": {
+        "type": "chess",
+        "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPB1P2/P1K1qBQ1/7R w - - 2 34",
+        "orientation": "white",
+        "lastMove": {
+          "from": "e6",
+          "to": "e2"
+        },
+        "highlights": [
+          {
+            "square": "e2",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "c2",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "d3",
+            "tone": "gold",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "e2",
+            "to": "c2",
+            "tone": "red",
+            "width": 15
+          },
+          {
+            "from": "d3",
+            "to": "e2",
+            "tone": "gold",
+            "width": 11
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveLabel": "33...Qe2+!!",
+        "moveTone": "gold",
+        "stamp": "QUEEN SACRIFICED",
+        "stampTone": "gold"
+      },
+      "captions": [
+        {
+          "text": "Queen to e2, check!",
+          "at": 0.15
+        },
+        {
+          "text": "A queen sacrifice, on his twenty-first birthday!",
+          "at": 1.57
+        },
+        {
+          "text": "Gukesh resigns on the spot.",
+          "at": 4.97
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-05.wav"
+    },
+    {
+      "kicker": "IF 34. BXE2",
+      "headline": "This is why he resigned",
+      "accent": "green",
+      "duration": 16.22,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "gold",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PP2P2/P1K1BBQ1/7R b - - 0 34",
+            "lastMove": {
+              "from": "d3",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "34.Bxe2",
+            "stamp": "QUEEN TAKEN"
+          },
+          {
+            "at": 1.56,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P1K1rBQ1/7R w - - 0 35",
+            "lastMove": {
+              "from": "e7",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "c2",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e2",
+                "to": "c2",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "34...Rxe2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 3.31,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P3rBQ1/3K3R b - - 1 35",
+            "lastMove": {
+              "from": "c2",
+              "to": "d1"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "35.Kd1"
+          },
+          {
+            "at": 4.36,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P2r1BQ1/3K3R w - - 2 36",
+            "lastMove": {
+              "from": "e2",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d2",
+                "to": "d1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "35...Rd2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 5.85,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P2r1BQ1/2K4R b - - 3 36",
+            "lastMove": {
+              "from": "d1",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "36.Kc1"
+          },
+          {
+            "at": 6.89,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P4rQ1/2K4R w - - 0 37",
+            "lastMove": {
+              "from": "d2",
+              "to": "f2"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g2",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f4",
+                "to": "c1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "36...Rxf2+",
+            "stamp": "DISCOVERED CHECK"
+          },
+          {
+            "at": 9.53,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P4rQ1/3K3R b - - 1 37",
+            "lastMove": {
+              "from": "c1",
+              "to": "d1"
+            },
+            "highlights": [
+              {
+                "square": "d1",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "37.Kd1"
+          },
+          {
+            "at": 10.58,
+            "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P5r1/3K3R w - - 0 38",
+            "lastMove": {
+              "from": "f2",
+              "to": "g2"
+            },
+            "highlights": [
+              {
+                "square": "g2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "37...Rxg2",
+            "stamp": "THE QUEEN FALLS"
+          }
+        ],
+        "fen": "1k2r3/1p1b1pR1/p2p4/2p4p/2P2b1P/1PP2P2/P5r1/3K3R w - - 0 38"
+      },
+      "captions": [
+        {
+          "text": "Bishop takes e2.",
+          "at": 0.15
+        },
+        {
+          "text": "Rook takes e2, check!",
+          "at": 1.64
+        },
+        {
+          "text": "King to d1.",
+          "at": 3.39
+        },
+        {
+          "text": "Rook to d2, check!",
+          "at": 4.44
+        },
+        {
+          "text": "King to c1.",
+          "at": 5.93
+        },
+        {
+          "text": "Rook takes f2, discovered check!",
+          "at": 6.97
+        },
+        {
+          "text": "King to d1.",
+          "at": 9.61
+        },
+        {
+          "text": "Rook takes g2! The queen falls.",
+          "at": 10.66
+        },
+        {
+          "text": "The attack is completely winning.",
+          "at": 13.12
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-06.wav"
+    },
+    {
+      "kicker": "IF 34. KB1",
+      "headline": "The other choice is checkmate",
+      "accent": "red",
+      "duration": 2.6,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "34.Kb1",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "...forced mate",
+            "tone": "red",
+            "size": 78
+          }
+        ],
+        "sub": "Declining the queen sacrifice does not save White."
+      },
+      "captions": [
+        {
+          "text": "And if Gukesh declines the queen?",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-07.wav"
+    },
+    {
+      "kicker": "FORCED MATE",
+      "headline": "Queen, rook... checkmate",
+      "accent": "red",
+      "duration": 14.3,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Javokhir Sindarov",
+            "rating": 2782
+          },
+          "bottom": {
+            "name": "Gukesh D",
+            "rating": 2710
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPB1P2/P1K1qBQ1/7R w - - 2 34",
+            "lastMove": {
+              "from": "e6",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "c2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e2",
+                "to": "c2",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "33...Qe2+",
+            "stamp": "QUEEN SACRIFICED"
+          },
+          {
+            "at": 1.79,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPB1P2/P3qBQ1/1K5R b - - 3 34",
+            "lastMove": {
+              "from": "c2",
+              "to": "b1"
+            },
+            "highlights": [
+              {
+                "square": "b1",
+                "tone": "blue",
+                "kind": "fill"
+              },
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "34.Kb1"
+          },
+          {
+            "at": 2.88,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPq1P2/P4BQ1/1K5R w - - 0 35",
+            "lastMove": {
+              "from": "e2",
+              "to": "d3"
+            },
+            "highlights": [
+              {
+                "square": "d3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "b1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d3",
+                "to": "b1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "34...Qxd3+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 4.78,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PPq1P2/PK3BQ1/7R b - - 1 35",
+            "lastMove": {
+              "from": "b1",
+              "to": "b2"
+            },
+            "highlights": [
+              {
+                "square": "b2",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "35.Kb2"
+          },
+          {
+            "at": 5.87,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/1PP2P2/PK1q1BQ1/7R w - - 2 36",
+            "lastMove": {
+              "from": "d3",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "b2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d2",
+                "to": "b2",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "35...Qd2+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 7.5,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/KPP2P2/P2q1BQ1/7R b - - 3 36",
+            "lastMove": {
+              "from": "b2",
+              "to": "a3"
+            },
+            "highlights": [
+              {
+                "square": "a3",
+                "tone": "blue",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "36.Ka3"
+          },
+          {
+            "at": 8.58,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/KPP2P2/P4BQ1/2q4R w - - 4 37",
+            "lastMove": {
+              "from": "d2",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "a3",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c1",
+                "to": "a3",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "36...Qc1+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 10.21,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P2b1P/KPP2P2/P4BQ1/2R5 b - - 0 37",
+            "lastMove": {
+              "from": "h1",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "37.Rxc1",
+            "stamp": "QUEEN TAKEN"
+          },
+          {
+            "at": 11.57,
+            "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P4P/KPP2P2/P4BQ1/2b5 w - - 0 38",
+            "lastMove": {
+              "from": "f4",
+              "to": "c1"
+            },
+            "highlights": [
+              {
+                "square": "c1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "a3",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c1",
+                "to": "a3",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "37...Bxc1#",
+            "stamp": "CHECKMATE!"
+          }
+        ],
+        "fen": "1k2r3/1p1brpR1/p2p4/2p4p/2P4P/KPP2P2/P4BQ1/2b5 w - - 0 38"
+      },
+      "captions": [
+        {
+          "text": "There is no escape.",
+          "at": 0.15
+        },
+        {
+          "text": "King to b1.",
+          "at": 1.87
+        },
+        {
+          "text": "Queen takes d3, check.",
+          "at": 2.96
+        },
+        {
+          "text": "King to b2.",
+          "at": 4.86
+        },
+        {
+          "text": "Queen to d2, check.",
+          "at": 5.95
+        },
+        {
+          "text": "King to a3.",
+          "at": 7.58
+        },
+        {
+          "text": "Queen to c1, check.",
+          "at": 8.66
+        },
+        {
+          "text": "Rook takes c1.",
+          "at": 10.29
+        },
+        {
+          "text": "Bishop takes c1 — checkmate!",
+          "at": 11.65
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-08.wav"
+    },
+    {
+      "kicker": "THE BIRTHDAY MASTERPIECE",
+      "headline": "One draw from the world title",
+      "accent": "gold",
+      "duration": 10.44,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "\"A queen sacrifice\"",
+            "tone": "white",
+            "size": 58
+          },
+          {
+            "text": "\"on his 21st birthday.\"",
+            "tone": "gold",
+            "size": 78
+          }
+        ],
+        "sub": "Sindarov leads Gukesh 7–5 with two games to play."
+      },
+      "captions": [
+        {
+          "text": "A queen sacrifice, on his twenty-first birthday, against the world champion.",
+          "at": 0.15
+        },
+        {
+          "text": "Sindarov leads seven to five. One more draw, and he is the world champion.",
+          "at": 5.31
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-09.wav"
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 3.99,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": [
+          "Chess Stories",
+          "World Championship 2026",
+          "Chess Tactics"
+        ],
+        "followText": "Follow for more chess history"
+      },
+      "captions": [
+        {
+          "text": "Follow for more chess history.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-sindarov/scene-10.wav"
+    }
+  ]
+}
