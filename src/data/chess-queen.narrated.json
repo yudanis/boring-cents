@@ -15,14 +15,14 @@
     "fps": 30,
     "width": 1080,
     "height": 1920,
-    "captionMode": "word",
+    "captionMode": "phrase",
     "showLiveOverlay": true,
     "watermark": "Boring Cents",
     "showProgress": true,
     "splashSeconds": 1.4,
     "voiceoverEngine": "kokoro",
     "kokoroVoice": "af_bella",
-    "kokoroSpeed": 1.05,
+    "kokoroSpeed": 0.96,
     "kokoroLang": "en-us",
     "narrator": "Samantha",
     "narratorRate": 180,
@@ -36,7 +36,7 @@
       "kicker": "A 2-MINUTE BLITZ STORY",
       "headline": "I almost lost my queen but so what?",
       "accent": "gold",
-      "duration": 5.21,
+      "duration": 5.49,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
@@ -77,60 +77,16 @@
       },
       "captions": [
         {
-          "text": "I",
+          "text": "I almost lost my queen.",
           "at": 0.15
         },
         {
-          "text": "almost",
-          "at": 0.28
+          "text": "But so what?",
+          "at": 1.74
         },
         {
-          "text": "lost",
-          "at": 0.69
-        },
-        {
-          "text": "my",
-          "at": 0.96
-        },
-        {
-          "text": "queen.",
-          "at": 1.09
-        },
-        {
-          "text": "But",
-          "at": 1.69
-        },
-        {
-          "text": "so",
-          "at": 1.9
-        },
-        {
-          "text": "what?",
-          "at": 2.03
-        },
-        {
-          "text": "Watch",
-          "at": 2.56
-        },
-        {
-          "text": "how",
-          "at": 2.9
-        },
-        {
-          "text": "this",
-          "at": 3.11
-        },
-        {
-          "text": "two-minute",
-          "at": 3.38
-        },
-        {
-          "text": "blitz",
-          "at": 3.99
-        },
-        {
-          "text": "ended.",
-          "at": 4.33
+          "text": "Watch how this two-minute blitz ended.",
+          "at": 2.67
         }
       ],
       "voiceover": "audio/chess-queen/scene-01.wav"
@@ -139,7 +95,7 @@
       "kicker": "MOVE 26... BE3",
       "headline": "My queen is under attack",
       "accent": "red",
-      "duration": 6.25,
+      "duration": 6.72,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
@@ -180,72 +136,12 @@
       },
       "captions": [
         {
-          "text": "My",
+          "text": "My opponent's bishop takes the pawn and attacks my queen on d2.",
           "at": 0.15
         },
         {
-          "text": "opponent's",
-          "at": 0.29
-        },
-        {
-          "text": "bishop",
-          "at": 0.92
-        },
-        {
-          "text": "takes",
-          "at": 1.34
-        },
-        {
-          "text": "the",
-          "at": 1.69
-        },
-        {
-          "text": "pawn",
-          "at": 1.9
-        },
-        {
-          "text": "and",
-          "at": 2.18
-        },
-        {
-          "text": "attacks",
-          "at": 2.39
-        },
-        {
-          "text": "my",
-          "at": 2.89
-        },
-        {
-          "text": "queen",
-          "at": 3.03
-        },
-        {
-          "text": "on",
-          "at": 3.38
-        },
-        {
-          "text": "d2.",
-          "at": 3.52
-        },
-        {
-          "text": "Every",
-          "at": 3.92
-        },
-        {
-          "text": "instinct",
-          "at": 4.27
-        },
-        {
-          "text": "says:",
-          "at": 4.84
-        },
-        {
-          "text": "save",
-          "at": 5.22
-        },
-        {
-          "text": "her.",
-          "at": 5.5
+          "text": "Every instinct says: save her.",
+          "at": 4.3
         }
       ],
       "voiceover": "audio/chess-queen/scene-02.wav"
@@ -254,7 +150,7 @@
       "kicker": "THE ONLY MOVE THAT MATTERS",
       "headline": "So what? I play hxg6+!",
       "accent": "gold",
-      "duration": 6.04,
+      "duration": 6.34,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2r1k/p5Pp/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 27",
@@ -300,80 +196,16 @@
       },
       "captions": [
         {
-          "text": "So",
+          "text": "So what? I play h takes g6, check!",
           "at": 0.15
         },
         {
-          "text": "what?",
-          "at": 0.28
+          "text": "I never touch the queen.",
+          "at": 2.36
         },
         {
-          "text": "I",
-          "at": 0.81
-        },
-        {
-          "text": "play",
-          "at": 0.94
-        },
-        {
-          "text": "h",
-          "at": 1.21
-        },
-        {
-          "text": "takes",
-          "at": 1.34
-        },
-        {
-          "text": "g6,",
-          "at": 1.67
-        },
-        {
-          "text": "check!",
-          "at": 1.9
-        },
-        {
-          "text": "I",
-          "at": 2.5
-        },
-        {
-          "text": "never",
-          "at": 2.63
-        },
-        {
-          "text": "touch",
-          "at": 2.96
-        },
-        {
-          "text": "the",
-          "at": 3.3
-        },
-        {
-          "text": "queen.",
-          "at": 3.5
-        },
-        {
-          "text": "I",
-          "at": 4.1
-        },
-        {
-          "text": "go",
-          "at": 4.22
-        },
-        {
-          "text": "hunting",
-          "at": 4.36
-        },
-        {
-          "text": "for",
-          "at": 4.83
-        },
-        {
-          "text": "the",
-          "at": 5.03
-        },
-        {
-          "text": "king.",
-          "at": 5.23
+          "text": "I go hunting for the king.",
+          "at": 4.17
         }
       ],
       "voiceover": "audio/chess-queen/scene-03.wav"
@@ -382,7 +214,7 @@
       "kicker": "CHECK NUMBER TWO",
       "headline": "gxf7+! The rook joins in",
       "accent": "green",
-      "duration": 7.02,
+      "duration": 7.43,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2Pk1/p6p/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 28",
@@ -428,68 +260,12 @@
       },
       "captions": [
         {
-          "text": "King",
+          "text": "King steps to g7? g takes f7, discovered check!",
           "at": 0.15
         },
         {
-          "text": "steps",
-          "at": 0.5
-        },
-        {
-          "text": "to",
-          "at": 0.94
-        },
-        {
-          "text": "g7?",
-          "at": 1.12
-        },
-        {
-          "text": "g",
-          "at": 1.63
-        },
-        {
-          "text": "takes",
-          "at": 1.8
-        },
-        {
-          "text": "f7,",
-          "at": 2.24
-        },
-        {
-          "text": "discovered",
-          "at": 2.54
-        },
-        {
-          "text": "check!",
-          "at": 3.43
-        },
-        {
-          "text": "The",
-          "at": 4.2
-        },
-        {
-          "text": "rook",
-          "at": 4.47
-        },
-        {
-          "text": "on",
-          "at": 4.82
-        },
-        {
-          "text": "g2",
-          "at": 5
-        },
-        {
-          "text": "joins",
-          "at": 5.17
-        },
-        {
-          "text": "the",
-          "at": 5.61
-        },
-        {
-          "text": "attack.",
-          "at": 5.88
+          "text": "The rook on g2 joins the attack.",
+          "at": 4.21
         }
       ],
       "voiceover": "audio/chess-queen/scene-04.wav"
@@ -498,23 +274,11 @@
       "kicker": "NO TIME TO BREATHE",
       "headline": "Bishop. Rook. Rook. Check.",
       "accent": "red",
-      "duration": 8.47,
+      "duration": 8.96,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2R2/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 w - - 8 33",
         "orientation": "white",
-        "lastMove": {
-          "from": "e6",
-          "to": "d5"
-        },
-        "highlights": [
-          {
-            "square": "d5",
-            "tone": "red",
-            "kind": "ring"
-          }
-        ],
-        "arrows": [],
         "players": {
           "top": {
             "name": "Opponent",
@@ -528,80 +292,168 @@
         "moveLabel": "32...Kd5",
         "moveTone": "blue",
         "stamp": "KING ON THE RUN",
-        "stampTone": "red"
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r7/qpp2k2/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K4R b - - 1 29",
+            "lastMove": {
+              "from": "e2",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h5",
+                "to": "f7",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "29.Bh5+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 1.55,
+            "fen": "r4k2/qpp5/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K2R2 b - - 3 30",
+            "lastMove": {
+              "from": "h1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f1",
+                "to": "f8",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "30.Rf1+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 3.05,
+            "fen": "r7/qpp1kR2/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K5 b - - 5 31",
+            "lastMove": {
+              "from": "f1",
+              "to": "f7"
+            },
+            "highlights": [
+              {
+                "square": "e7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f7",
+                "to": "e7",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "31.Rf7+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 4.53,
+            "fen": "r7/qpp2R2/p3k1Rp/4p2B/4N3/P1PPb3/1P1Q4/2K5 b - - 7 32",
+            "lastMove": {
+              "from": "g2",
+              "to": "g6"
+            },
+            "highlights": [
+              {
+                "square": "e6",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g6",
+                "to": "e6",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "32.Rg6+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 6.02,
+            "fen": "r7/qpp2R2/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 w - - 8 33",
+            "lastMove": {
+              "from": "e6",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "32...Kd5",
+            "stamp": "KING ON THE RUN"
+          }
+        ]
       },
       "captions": [
         {
-          "text": "Bishop",
+          "text": "Bishop h5, check.",
           "at": 0.15
         },
         {
-          "text": "h5,",
-          "at": 0.68
+          "text": "Rook f1, check.",
+          "at": 1.84
         },
         {
-          "text": "check.",
-          "at": 0.99
+          "text": "Rook f7, check.",
+          "at": 3.32
         },
         {
-          "text": "Rook",
-          "at": 1.77
+          "text": "Rook g6, check.",
+          "at": 4.81
         },
         {
-          "text": "f1,",
-          "at": 2.12
-        },
-        {
-          "text": "check.",
-          "at": 2.42
-        },
-        {
-          "text": "Rook",
-          "at": 3.21
-        },
-        {
-          "text": "f7,",
-          "at": 3.56
-        },
-        {
-          "text": "check.",
-          "at": 3.86
-        },
-        {
-          "text": "Rook",
-          "at": 4.64
-        },
-        {
-          "text": "g6,",
-          "at": 5
-        },
-        {
-          "text": "check.",
-          "at": 5.3
-        },
-        {
-          "text": "The",
-          "at": 6.08
-        },
-        {
-          "text": "king",
-          "at": 6.35
-        },
-        {
-          "text": "is",
-          "at": 6.7
-        },
-        {
-          "text": "dragged",
-          "at": 6.88
-        },
-        {
-          "text": "to",
-          "at": 7.5
-        },
-        {
-          "text": "d5.",
-          "at": 7.68
+          "text": "The king is dragged to d5.",
+          "at": 6.29
         }
       ],
       "voiceover": "audio/chess-queen/scene-05.wav"
@@ -610,7 +462,7 @@
       "kicker": "CHECKMATE IN 33",
       "headline": "Rd7 is checkmate.",
       "accent": "green",
-      "duration": 6.4,
+      "duration": 6.79,
       "visual": {
         "type": "chess",
         "fen": "r7/qppR4/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 b - - 9 33",
@@ -667,72 +519,12 @@
       },
       "captions": [
         {
-          "text": "King",
+          "text": "King to d5? Rook to d7. Checkmate.",
           "at": 0.15
         },
         {
-          "text": "to",
-          "at": 0.47
-        },
-        {
-          "text": "d5?",
-          "at": 0.62
-        },
-        {
-          "text": "Rook",
-          "at": 1.08
-        },
-        {
-          "text": "to",
-          "at": 1.4
-        },
-        {
-          "text": "d7.",
-          "at": 1.56
-        },
-        {
-          "text": "Checkmate.",
-          "at": 2.02
-        },
-        {
-          "text": "I",
-          "at": 3.03
-        },
-        {
-          "text": "never",
-          "at": 3.18
-        },
-        {
-          "text": "saved",
-          "at": 3.58
-        },
-        {
-          "text": "my",
-          "at": 3.98
-        },
-        {
-          "text": "queen,",
-          "at": 4.13
-        },
-        {
-          "text": "and",
-          "at": 4.64
-        },
-        {
-          "text": "I",
-          "at": 4.88
-        },
-        {
-          "text": "never",
-          "at": 5.03
-        },
-        {
-          "text": "had",
-          "at": 5.43
-        },
-        {
-          "text": "to.",
-          "at": 5.66
+          "text": "I never saved my queen, and I never had to.",
+          "at": 2.98
         }
       ],
       "voiceover": "audio/chess-queen/scene-06.wav"
@@ -741,7 +533,7 @@
       "kicker": "THE LESSON",
       "headline": "Sometimes the attack is the best defense",
       "accent": "gold",
-      "duration": 5.12,
+      "duration": 5.49,
       "visual": {
         "type": "quote",
         "lines": [
@@ -760,72 +552,12 @@
       },
       "captions": [
         {
-          "text": "Sometimes",
+          "text": "Sometimes the best way to save your queen",
           "at": 0.15
         },
         {
-          "text": "the",
-          "at": 0.73
-        },
-        {
-          "text": "best",
-          "at": 0.92
-        },
-        {
-          "text": "way",
-          "at": 1.18
-        },
-        {
-          "text": "to",
-          "at": 1.37
-        },
-        {
-          "text": "save",
-          "at": 1.5
-        },
-        {
-          "text": "your",
-          "at": 1.76
-        },
-        {
-          "text": "queen",
-          "at": 2.02
-        },
-        {
-          "text": "is",
-          "at": 2.34
-        },
-        {
-          "text": "to",
-          "at": 2.47
-        },
-        {
-          "text": "ignore",
-          "at": 2.6
-        },
-        {
-          "text": "the",
-          "at": 2.99
-        },
-        {
-          "text": "threat",
-          "at": 3.18
-        },
-        {
-          "text": "and",
-          "at": 3.57
-        },
-        {
-          "text": "attack",
-          "at": 3.76
-        },
-        {
-          "text": "the",
-          "at": 4.15
-        },
-        {
-          "text": "king.",
-          "at": 4.34
+          "text": "is to ignore the threat and attack the king.",
+          "at": 2.51
         }
       ],
       "voiceover": "audio/chess-queen/scene-07.wav"
@@ -833,7 +565,7 @@
     {
       "headline": "",
       "accent": "green",
-      "duration": 4.48,
+      "duration": 4.58,
       "visual": {
         "type": "outro",
         "handle": "@boringcents",
@@ -846,36 +578,8 @@
       },
       "captions": [
         {
-          "text": "Follow",
+          "text": "Follow for more chess stories like this one.",
           "at": 0.15
-        },
-        {
-          "text": "for",
-          "at": 0.48
-        },
-        {
-          "text": "more",
-          "at": 0.64
-        },
-        {
-          "text": "chess",
-          "at": 0.86
-        },
-        {
-          "text": "stories",
-          "at": 1.13
-        },
-        {
-          "text": "like",
-          "at": 1.52
-        },
-        {
-          "text": "this",
-          "at": 1.74
-        },
-        {
-          "text": "one.",
-          "at": 1.95
         }
       ],
       "voiceover": "audio/chess-queen/scene-08.wav"

@@ -1,6 +1,6 @@
 import React from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
-import {easeOut, springIn} from '../lib/anim';
+import {clamp, easeOut, springIn} from '../lib/anim';
 import {rgba, toneColor} from '../lib/theme';
 import type {ChessVisual, Tone} from '../schema';
 
@@ -28,6 +28,26 @@ type Piece = {
 type BoardPosition = {
   pieces: Piece[];
   turn: 'w' | 'b';
+};
+
+type GridPos = {col: number; row: number};
+
+type Actor = {
+  key: string;
+  color: 'w' | 'b';
+  type: string;
+  from: GridPos;
+  to: GridPos;
+  mode: 'stationary' | 'move' | 'capture' | 'spawn';
+};
+
+type ChessState = {
+  fen: string;
+  lastMove?: {from: string; to: string};
+  highlights: ChessVisual['highlights'];
+  arrows: ChessVisual['arrows'];
+  moveLabel?: string;
+  stamp?: string;
 };
 
 const parseFen = (fen: string): BoardPosition => {
@@ -64,7 +84,7 @@ const parseFen = (fen: string): BoardPosition => {
 const squareToGrid = (
   square: string,
   orientation: 'white' | 'black',
-): {col: number; row: number} => {
+): GridPos => {
   const file = square.charCodeAt(0) - 97;
   const rank = Number(square[1]);
   if (orientation === 'black') {
@@ -79,6 +99,178 @@ const squareCenter = (square: string, orientation: 'white' | 'black') => {
     x: col * SQUARE_SIZE + SQUARE_SIZE / 2,
     y: row * SQUARE_SIZE + SQUARE_SIZE / 2,
   };
+};
+
+/**
+ * Build piece actors that migrate from `fromFen` to `toFen`. Identical pieces
+ * on the same square stay put; moved pieces are matched by nearest square of
+ * the same colour + type; captured pieces fade out and new pieces fade in.
+ */
+const buildActors = (
+  fromFen: string,
+  toFen: string,
+  orientation: 'white' | 'black',
+  progress: number,
+): {actor: Actor; col: number; row: number; opacity: number; zIndex: number}[] => {
+  const prev = parseFen(fromFen).pieces.map((p, idx) => ({...p, idx, used: false}));
+  const next = parseFen(toFen).pieces.map((p, idx) => ({...p, idx, matched: false}));
+  const actors: Actor[] = [];
+
+  // 1) Stationary pieces: same colour, type and square.
+  for (const target of next) {
+    const same = prev.find(
+      (p) =>
+        !p.used &&
+        p.square === target.square &&
+        p.color === target.color &&
+        p.type === target.type,
+    );
+    if (same) {
+      same.used = true;
+      target.matched = true;
+      const g = squareToGrid(target.square, orientation);
+      actors.push({
+        key: `stay-${target.idx}-${target.square}`,
+        color: target.color,
+        type: target.type,
+        from: g,
+        to: g,
+        mode: 'stationary',
+      });
+    }
+  }
+
+  // 2) Moving pieces: nearest unused source piece of the same colour/type.
+  for (const target of next) {
+    if (target.matched) continue;
+    const toGrid = squareToGrid(target.square, orientation);
+    let best: (typeof prev)[number] | null = null;
+    let bestDist = Infinity;
+    for (const candidate of prev) {
+      if (candidate.used || candidate.color !== target.color || candidate.type !== target.type) {
+        continue;
+      }
+      const fromGrid = squareToGrid(candidate.square, orientation);
+      const dist = Math.hypot(fromGrid.col - toGrid.col, fromGrid.row - toGrid.row);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = candidate;
+      }
+    }
+    if (best) {
+      best.used = true;
+      target.matched = true;
+      actors.push({
+        key: `move-${target.idx}-${best.square}-${target.square}`,
+        color: target.color,
+        type: target.type,
+        from: squareToGrid(best.square, orientation),
+        to: toGrid,
+        mode: 'move',
+      });
+    } else {
+      target.matched = true;
+      actors.push({
+        key: `spawn-${target.idx}-${target.square}`,
+        color: target.color,
+        type: target.type,
+        from: toGrid,
+        to: toGrid,
+        mode: 'spawn',
+      });
+    }
+  }
+
+  // 3) Leftover source pieces were captured.
+  for (const leftover of prev) {
+    if (leftover.used) continue;
+    const g = squareToGrid(leftover.square, orientation);
+    actors.push({
+      key: `capture-${leftover.idx}-${leftover.square}`,
+      color: leftover.color,
+      type: leftover.type,
+      from: g,
+      to: g,
+      mode: 'capture',
+    });
+  }
+
+  return actors.map((actor) => {
+    if (actor.mode === 'capture') {
+      const opacity = 1 - clamp((progress - 0.2) / 0.55);
+      return {
+        actor,
+        col: actor.from.col,
+        row: actor.from.row,
+        opacity,
+        zIndex: 2,
+      };
+    }
+    if (actor.mode === 'spawn') {
+      return {
+        actor,
+        col: actor.to.col,
+        row: actor.to.row,
+        opacity: clamp((progress - 0.55) / 0.45),
+        zIndex: 3,
+      };
+    }
+    const col = actor.from.col + (actor.to.col - actor.from.col) * progress;
+    const row = actor.from.row + (actor.to.row - actor.from.row) * progress;
+    return {
+      actor,
+      col,
+      row,
+      opacity: 1,
+      zIndex: actor.mode === 'move' ? 5 : 3,
+    };
+  });
+};
+
+/** Pick the active board state and interpolate from the previous one. */
+const resolveSceneState = (
+  visual: ChessVisual,
+  frame: number,
+  fps: number,
+  previousFen?: string,
+) => {
+  const frames = [...(visual.frames ?? [])].sort((a, b) => a.at - b.at);
+  if (frames.length === 0) {
+    const current: ChessState = {
+      fen: visual.fen,
+      lastMove: visual.lastMove,
+      highlights: visual.highlights,
+      arrows: visual.arrows,
+      moveLabel: visual.moveLabel,
+      stamp: visual.stamp,
+    };
+    const fromFen = previousFen && previousFen !== visual.fen ? previousFen : visual.fen;
+    const progress = fromFen === visual.fen ? 1 : easeOut(frame, 0, 21);
+    return {current, fromFen, progress, stateIndex: 0, localFrame: frame, isSequence: false};
+  }
+
+  const t = frame / fps;
+  let stateIndex = 0;
+  for (let i = 0; i < frames.length; i++) {
+    if (frames[i].at <= t + 1e-6) stateIndex = i;
+  }
+  const active = frames[stateIndex];
+  const current: ChessState = {
+    fen: active.fen,
+    lastMove: active.lastMove,
+    highlights: active.highlights,
+    arrows: active.arrows,
+    moveLabel: active.moveLabel ?? visual.moveLabel,
+    stamp: active.stamp,
+  };
+  const atFrame = Math.round(active.at * fps);
+  const fromFen =
+    stateIndex === 0 ? previousFen ?? active.fen : frames[stateIndex - 1].fen;
+  const startFrame = stateIndex === 0 ? 0 : atFrame;
+  const progress =
+    fromFen === active.fen ? 1 : easeOut(frame, startFrame, stateIndex === 0 ? 21 : 16);
+  const localFrame = Math.max(0, frame - (stateIndex === 0 ? 0 : atFrame));
+  return {current, fromFen, progress, stateIndex, localFrame, isSequence: true};
 };
 
 type PlayerInfo = {name: string; rating?: number; country?: string};
@@ -162,21 +354,35 @@ const PlayerBar: React.FC<{
 
 /**
  * Animated chess position with last-move tint, tactical arrows, danger rings,
- * player bars and a bold stamp. Built for annotated game-story Shorts.
+ * player bars and a bold stamp. Consecutive chess scenes pass `previousFen`
+ * so pieces glide smoothly from the previous position instead of cutting.
  */
-export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
+export const ChessBoard: React.FC<{visual: ChessVisual; previousFen?: string}> = ({
+  visual,
+  previousFen,
+}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const orientation = visual.orientation ?? 'white';
-  const {pieces, turn} = parseFen(visual.fen);
+  const {current, fromFen, progress, localFrame} = resolveSceneState(
+    visual,
+    frame,
+    fps,
+    previousFen,
+  );
+  const {turn} = parseFen(current.fen);
 
-  const boardIn = springIn(frame, fps, 0, {damping: 15, stiffness: 110, mass: 0.85});
-  const lastMoveSquares = visual.lastMove
-    ? [visual.lastMove.from, visual.lastMove.to]
+  // Keep the board fixed on screen after the first scene; only pieces move.
+  const boardIn = previousFen
+    ? 1
+    : springIn(frame, fps, 0, {damping: 15, stiffness: 110, mass: 0.85});
+
+  const lastMoveSquares = current.lastMove
+    ? [current.lastMove.from, current.lastMove.to]
     : [];
 
-  const badgeIn = springIn(frame, fps, 12, {damping: 10, stiffness: 170});
-  const moveBadge = visual.moveLabel ? (
+  const badgeIn = springIn(localFrame, fps, 8, {damping: 10, stiffness: 170});
+  const moveBadge = current.moveLabel ? (
     <div
       style={{
         padding: '7px 16px',
@@ -194,7 +400,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
         boxShadow: `0 0 24px ${rgba(toneColor(visual.moveTone), 0.2)}`,
       }}
     >
-      {visual.moveLabel}
+      {current.moveLabel}
     </div>
   ) : null;
 
@@ -206,7 +412,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
     const {col, row} = squareToGrid(square, orientation);
     const isDark = (file + rank) % 2 === 1;
     const isLastMove = lastMoveSquares.includes(square);
-    const highlights = visual.highlights.filter((h) => h.square === square);
+    const highlights = current.highlights.filter((h) => h.square === square);
     const isBottomRow = row === 7;
     const isLeftCol = col === 0;
     const labelColor = isDark ? 'rgba(255,255,255,0.68)' : 'rgba(20,24,18,0.55)';
@@ -237,7 +443,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
         ) : null}
         {highlights.map((h, i) => {
           const colHex = toneColor(h.tone as Tone);
-          const pulse = 0.75 + 0.25 * Math.sin(frame / 6 + i);
+          const pulse = 0.85 + 0.15 * Math.sin(frame / 16 + i);
           if (h.kind === 'fill') {
             return (
               <div
@@ -312,7 +518,9 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
     }
   }
 
-  const arrows = visual.arrows.map((arrow, index) => {
+  const actors = buildActors(fromFen, current.fen, orientation, progress);
+
+  const arrows = current.arrows.map((arrow, index) => {
     const start = squareCenter(arrow.from, orientation);
     const end = squareCenter(arrow.to, orientation);
     const dx = end.x - start.x;
@@ -335,7 +543,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
     const tipX = x2 + ux * 4;
     const tipY = y2 + uy * 4;
     const col = toneColor(arrow.tone);
-    const draw = easeOut(frame, 8 + index * 5, 16);
+    const draw = easeOut(localFrame, 8 + index * 4, 14);
     const lineOpacity = Math.min(1, draw * 2.2);
     const headOpacity = Math.max(0, Math.min(1, (draw - 0.35) / 0.65));
     return (
@@ -372,7 +580,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
     );
   });
 
-  const stampIn = springIn(frame, fps, 10, {damping: 9, stiffness: 180});
+  const stampIn = springIn(localFrame, fps, 8, {damping: 9, stiffness: 180});
 
   return (
     <div
@@ -414,12 +622,11 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
           }}
         >
           {squares}
-          {pieces.map((piece) => {
-            const {col, row} = squareToGrid(piece.square, orientation);
-            const isWhite = piece.color === 'w';
+          {actors.map(({actor, col, row, opacity, zIndex}) => {
+            const isWhite = actor.color === 'w';
             return (
               <div
-                key={`${piece.square}-${piece.type}`}
+                key={actor.key}
                 style={{
                   position: 'absolute',
                   left: col * SQUARE_SIZE,
@@ -429,8 +636,13 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  zIndex: 3,
+                  zIndex,
+                  opacity,
                   pointerEvents: 'none',
+                  filter:
+                    actor.mode === 'move' && progress < 1
+                      ? 'drop-shadow(0 8px 10px rgba(0,0,0,0.35))'
+                      : undefined,
                 }}
               >
                 <span
@@ -448,7 +660,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
                     transform: 'translateY(-3px)',
                   }}
                 >
-                  {PIECE_GLYPHS[piece.type]}
+                  {PIECE_GLYPHS[actor.type]}
                 </span>
               </div>
             );
@@ -457,13 +669,13 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
             width={BOARD_SIZE}
             height={BOARD_SIZE}
             viewBox={`0 0 ${BOARD_SIZE} ${BOARD_SIZE}`}
-            style={{position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none'}}
+            style={{position: 'absolute', inset: 0, zIndex: 6, pointerEvents: 'none'}}
           >
             {arrows}
           </svg>
         </div>
 
-        {visual.stamp ? (
+        {current.stamp ? (
           <div
             style={{
               position: 'absolute',
@@ -489,7 +701,7 @@ export const ChessBoard: React.FC<{visual: ChessVisual}> = ({visual}) => {
               whiteSpace: 'nowrap',
             }}
           >
-            {visual.stamp}
+            {current.stamp}
           </div>
         ) : null}
       </div>

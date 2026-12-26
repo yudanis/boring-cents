@@ -5,20 +5,24 @@
       "handle": "@boringcents",
       "displayName": "Boring Cents"
     },
-    "topics": ["Chess Stories", "Chess Tactics", "Blitz"]
+    "topics": [
+      "Chess Stories",
+      "Chess Tactics",
+      "Blitz"
+    ]
   },
   "settings": {
     "fps": 30,
     "width": 1080,
     "height": 1920,
-    "captionMode": "word",
+    "captionMode": "phrase",
     "showLiveOverlay": true,
     "watermark": "Boring Cents",
     "showProgress": true,
     "splashSeconds": 1.4,
     "voiceoverEngine": "kokoro",
     "kokoroVoice": "af_bella",
-    "kokoroSpeed": 1.05,
+    "kokoroSpeed": 0.96,
     "kokoroLang": "en-us",
     "narrator": "Samantha",
     "narratorRate": 180,
@@ -37,12 +41,34 @@
         "type": "chess",
         "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
         "orientation": "white",
-        "lastMove": {"from": "b6", "to": "e3"},
-        "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
-        "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
+        "lastMove": {
+          "from": "b6",
+          "to": "e3"
+        },
+        "highlights": [
+          {
+            "square": "d2",
+            "tone": "red",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "e3",
+            "to": "d2",
+            "tone": "red",
+            "width": 15
+          }
+        ],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "26...Be3!",
         "moveTone": "red",
@@ -50,8 +76,9 @@
         "stampTone": "red"
       },
       "captions": [
-        "I", "almost", "lost", "my", "queen.", "But", "so", "what?",
-        "Watch", "how", "this", "two-minute", "blitz", "ended."
+        "I almost lost my queen.",
+        "But so what?",
+        "Watch how this two-minute blitz ended."
       ]
     },
     {
@@ -63,12 +90,34 @@
         "type": "chess",
         "fen": "r7/qpp2r1k/p5pp/4p2P/4N3/P1PPb3/1P1QB1R1/2K4R w - - 1 27",
         "orientation": "white",
-        "lastMove": {"from": "b6", "to": "e3"},
-        "highlights": [{"square": "d2", "tone": "red", "kind": "ring"}],
-        "arrows": [{"from": "e3", "to": "d2", "tone": "red", "width": 15}],
+        "lastMove": {
+          "from": "b6",
+          "to": "e3"
+        },
+        "highlights": [
+          {
+            "square": "d2",
+            "tone": "red",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "e3",
+            "to": "d2",
+            "tone": "red",
+            "width": 15
+          }
+        ],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "26...Be3!",
         "moveTone": "red",
@@ -76,8 +125,8 @@
         "stampTone": "red"
       },
       "captions": [
-        "My", "opponent's", "bishop", "takes", "the", "pawn", "and", "attacks",
-        "my", "queen", "on", "d2.", "Every", "instinct", "says:", "save", "her."
+        "My opponent's bishop takes the pawn and attacks my queen on d2.",
+        "Every instinct says: save her."
       ]
     },
     {
@@ -89,15 +138,39 @@
         "type": "chess",
         "fen": "r7/qpp2r1k/p5Pp/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 27",
         "orientation": "white",
-        "lastMove": {"from": "h5", "to": "g6"},
+        "lastMove": {
+          "from": "h5",
+          "to": "g6"
+        },
         "highlights": [
-          {"square": "g6", "tone": "gold", "kind": "fill"},
-          {"square": "h7", "tone": "red", "kind": "ring"}
+          {
+            "square": "g6",
+            "tone": "gold",
+            "kind": "fill"
+          },
+          {
+            "square": "h7",
+            "tone": "red",
+            "kind": "ring"
+          }
         ],
-        "arrows": [{"from": "g6", "to": "h7", "tone": "red", "width": 13}],
+        "arrows": [
+          {
+            "from": "g6",
+            "to": "h7",
+            "tone": "red",
+            "width": 13
+          }
+        ],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "27.hxg6+!",
         "moveTone": "gold",
@@ -105,8 +178,9 @@
         "stampTone": "red"
       },
       "captions": [
-        "So", "what?", "I", "play", "h", "takes", "g6,", "check!", "I", "never",
-        "touch", "the", "queen.", "I", "go", "hunting", "for", "the", "king."
+        "So what? I play h takes g6, check!",
+        "I never touch the queen.",
+        "I go hunting for the king."
       ]
     },
     {
@@ -118,15 +192,39 @@
         "type": "chess",
         "fen": "r7/qpp2Pk1/p6p/4p3/4N3/P1PPb3/1P1QB1R1/2K4R b - - 0 28",
         "orientation": "white",
-        "lastMove": {"from": "g6", "to": "f7"},
+        "lastMove": {
+          "from": "g6",
+          "to": "f7"
+        },
         "highlights": [
-          {"square": "f7", "tone": "green", "kind": "fill"},
-          {"square": "g7", "tone": "red", "kind": "ring"}
+          {
+            "square": "f7",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "g7",
+            "tone": "red",
+            "kind": "ring"
+          }
         ],
-        "arrows": [{"from": "g2", "to": "g7", "tone": "green", "width": 14}],
+        "arrows": [
+          {
+            "from": "g2",
+            "to": "g7",
+            "tone": "green",
+            "width": 14
+          }
+        ],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "28.gxf7+!",
         "moveTone": "green",
@@ -134,34 +232,180 @@
         "stampTone": "gold"
       },
       "captions": [
-        "King", "steps", "to", "g7?", "g", "takes", "f7,", "discovered", "check!",
-        "The", "rook", "on", "g2", "joins", "the", "attack."
+        "King steps to g7? g takes f7, discovered check!",
+        "The rook on g2 joins the attack."
       ]
     },
     {
       "kicker": "NO TIME TO BREATHE",
       "headline": "Bishop. Rook. Rook. Check.",
       "accent": "red",
-      "duration": 6.0,
+      "duration": 6,
       "visual": {
         "type": "chess",
         "fen": "r7/qpp2R2/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 w - - 8 33",
         "orientation": "white",
-        "lastMove": {"from": "e6", "to": "d5"},
-        "highlights": [{"square": "d5", "tone": "red", "kind": "ring"}],
-        "arrows": [],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "32...Kd5",
         "moveTone": "blue",
         "stamp": "KING ON THE RUN",
-        "stampTone": "red"
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r7/qpp2k2/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K4R b - - 1 29",
+            "lastMove": {
+              "from": "e2",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h5",
+                "to": "f7",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "29.Bh5+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 1.55,
+            "fen": "r4k2/qpp5/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K2R2 b - - 3 30",
+            "lastMove": {
+              "from": "h1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f1",
+                "to": "f8",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "30.Rf1+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 3.05,
+            "fen": "r7/qpp1kR2/p6p/4p2B/4N3/P1PPb3/1P1Q2R1/2K5 b - - 5 31",
+            "lastMove": {
+              "from": "f1",
+              "to": "f7"
+            },
+            "highlights": [
+              {
+                "square": "e7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f7",
+                "to": "e7",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "31.Rf7+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 4.53,
+            "fen": "r7/qpp2R2/p3k1Rp/4p2B/4N3/P1PPb3/1P1Q4/2K5 b - - 7 32",
+            "lastMove": {
+              "from": "g2",
+              "to": "g6"
+            },
+            "highlights": [
+              {
+                "square": "e6",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g6",
+                "to": "e6",
+                "tone": "green",
+                "width": 13
+              }
+            ],
+            "moveLabel": "32.Rg6+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 6.02,
+            "fen": "r7/qpp2R2/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 w - - 8 33",
+            "lastMove": {
+              "from": "e6",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "32...Kd5",
+            "stamp": "KING ON THE RUN"
+          }
+        ]
       },
       "captions": [
-        "Bishop", "h5,", "check.", "Rook", "f1,", "check.", "Rook", "f7,", "check.",
-        "Rook", "g6,", "check.", "The", "king", "is", "dragged", "to", "d5."
+        "Bishop h5, check.",
+        "Rook f1, check.",
+        "Rook f7, check.",
+        "Rook g6, check.",
+        "The king is dragged to d5."
       ]
     },
     {
@@ -173,19 +417,50 @@
         "type": "chess",
         "fen": "r7/qppR4/p5Rp/3kp2B/4N3/P1PPb3/1P1Q4/2K5 b - - 9 33",
         "orientation": "white",
-        "lastMove": {"from": "f7", "to": "d7"},
+        "lastMove": {
+          "from": "f7",
+          "to": "d7"
+        },
         "highlights": [
-          {"square": "d7", "tone": "green", "kind": "fill"},
-          {"square": "d5", "tone": "red", "kind": "ring"},
-          {"square": "d2", "tone": "red", "kind": "ring"}
+          {
+            "square": "d7",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "d5",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "d2",
+            "tone": "red",
+            "kind": "ring"
+          }
         ],
         "arrows": [
-          {"from": "d7", "to": "d5", "tone": "green", "width": 15},
-          {"from": "e3", "to": "d2", "tone": "red", "width": 10}
+          {
+            "from": "d7",
+            "to": "d5",
+            "tone": "green",
+            "width": 15
+          },
+          {
+            "from": "e3",
+            "to": "d2",
+            "tone": "red",
+            "width": 10
+          }
         ],
         "players": {
-          "top": {"name": "Opponent", "rating": 1273},
-          "bottom": {"name": "You", "rating": 1352}
+          "top": {
+            "name": "Opponent",
+            "rating": 1273
+          },
+          "bottom": {
+            "name": "You",
+            "rating": 1352
+          }
         },
         "moveLabel": "33.Rd7#",
         "moveTone": "green",
@@ -193,8 +468,8 @@
         "stampTone": "gold"
       },
       "captions": [
-        "King", "to", "d5?", "Rook", "to", "d7.", "Checkmate.", "I", "never",
-        "saved", "my", "queen,", "and", "I", "never", "had", "to."
+        "King to d5? Rook to d7. Checkmate.",
+        "I never saved my queen, and I never had to."
       ]
     },
     {
@@ -205,14 +480,22 @@
       "visual": {
         "type": "quote",
         "lines": [
-          {"text": "\"I almost lost my queen\"", "tone": "white", "size": 64},
-          {"text": "\"but so what?\"", "tone": "gold", "size": 98}
+          {
+            "text": "\"I almost lost my queen\"",
+            "tone": "white",
+            "size": 64
+          },
+          {
+            "text": "\"but so what?\"",
+            "tone": "gold",
+            "size": 98
+          }
         ],
         "sub": "When your queen is attacked, look for checks."
       },
       "captions": [
-        "Sometimes", "the", "best", "way", "to", "save", "your", "queen", "is",
-        "to", "ignore", "the", "threat", "and", "attack", "the", "king."
+        "Sometimes the best way to save your queen",
+        "is to ignore the threat and attack the king."
       ]
     },
     {
@@ -222,11 +505,15 @@
       "visual": {
         "type": "outro",
         "handle": "@boringcents",
-        "topics": ["Chess Stories", "Chess Tactics", "Blitz"],
+        "topics": [
+          "Chess Stories",
+          "Chess Tactics",
+          "Blitz"
+        ],
         "followText": "Follow for more chess stories"
       },
       "captions": [
-        "Follow", "for", "more", "chess", "stories", "like", "this", "one."
+        "Follow for more chess stories like this one."
       ]
     }
   ]

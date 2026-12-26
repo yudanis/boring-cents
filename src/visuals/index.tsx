@@ -1,5 +1,6 @@
 import React from 'react';
 import type {Meta, Visual} from '../schema';
+
 import {IconHero} from './IconHero';
 import {Receipt} from './Receipt';
 import {Bars} from './Bars';
@@ -17,7 +18,11 @@ import {Outro} from './Outro';
 import {ChessBoard} from './ChessBoard';
 
 /** Maps a scene's `visual.type` to its animated component. */
-export const VisualRenderer: React.FC<{visual: Visual; meta: Meta}> = ({visual, meta}) => {
+export const VisualRenderer: React.FC<{
+  visual: Visual;
+  meta: Meta;
+  previousFen?: string;
+}> = ({visual, meta, previousFen}) => {
   switch (visual.type) {
     case 'icon':
       return <IconHero visual={visual} />;
@@ -48,7 +53,7 @@ export const VisualRenderer: React.FC<{visual: Visual; meta: Meta}> = ({visual, 
     case 'outro':
       return <Outro visual={visual} meta={meta} />;
     case 'chess':
-      return <ChessBoard visual={visual} />;
+      return <ChessBoard visual={visual} previousFen={previousFen} />;
     case 'ranking':
       return null;
     default: {

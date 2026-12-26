@@ -256,39 +256,49 @@ const OutroVisualSchema = z.object({
 
 const SquareSchema = z.string().regex(/^[a-h][1-8]$/, 'Expected a chess square like e4');
 
+const ChessLastMoveSchema = z.object({
+  from: SquareSchema,
+  to: SquareSchema,
+});
+
+const ChessHighlightSchema = z.object({
+  square: SquareSchema,
+  tone: ToneSchema.default('red'),
+  kind: z.enum(['ring', 'fill']).default('ring'),
+});
+
+const ChessArrowSchema = z.object({
+  from: SquareSchema,
+  to: SquareSchema,
+  tone: ToneSchema.default('red'),
+  width: z.number().min(6).max(30).default(15),
+});
+
+/** A timed position inside a single chess scene (for multi-move sequences). */
+const ChessFrameSchema = z.object({
+  /** Seconds from the start of the scene when this position should appear. */
+  at: z.number().nonnegative().default(0),
+  fen: z.string(),
+  lastMove: ChessLastMoveSchema.optional(),
+  highlights: z.array(ChessHighlightSchema).default([]),
+  arrows: z.array(ChessArrowSchema).default([]),
+  moveLabel: z.string().optional(),
+  stamp: z.string().optional(),
+});
+
 const ChessVisualSchema = z.object({
   type: z.literal('chess'),
   /** Position after the last move, in Forsyth–Edwards Notation. */
   fen: z.string(),
   orientation: z.enum(['white', 'black']).default('white'),
   /** Squares tinted for the most recent move. */
-  lastMove: z
-    .object({
-      from: SquareSchema,
-      to: SquareSchema,
-    })
-    .optional(),
+  lastMove: ChessLastMoveSchema.optional(),
   /** Extra square callouts (danger rings, key pieces, etc.). */
-  highlights: z
-    .array(
-      z.object({
-        square: SquareSchema,
-        tone: ToneSchema.default('red'),
-        kind: z.enum(['ring', 'fill']).default('ring'),
-      }),
-    )
-    .default([]),
+  highlights: z.array(ChessHighlightSchema).default([]),
   /** Tactical arrows drawn over the board. */
-  arrows: z
-    .array(
-      z.object({
-        from: SquareSchema,
-        to: SquareSchema,
-        tone: ToneSchema.default('red'),
-        width: z.number().min(6).max(30).default(15),
-      }),
-    )
-    .default([]),
+  arrows: z.array(ChessArrowSchema).default([]),
+  /** Optional timed sequence of positions; overrides the fields above per frame. */
+  frames: z.array(ChessFrameSchema).min(1).optional(),
   players: z
     .object({
       top: z

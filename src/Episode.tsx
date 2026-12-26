@@ -30,15 +30,19 @@ const SceneView: React.FC<{
   settings: Settings;
   meta: Meta;
   hideCaptionsFrom?: number;
-}> = ({scene, frames, settings, meta, hideCaptionsFrom}) => {
+  previousFen?: string;
+}> = ({scene, frames, settings, meta, hideCaptionsFrom, previousFen}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
+  const isChess = scene.visual.type === 'chess';
   const fadeIn = Math.min(8, Math.max(1, Math.floor(frames / 3)));
   const fadeOut = Math.min(7, Math.max(1, Math.floor(frames / 3)));
   const inOpacity = interpolate(frame, [0, fadeIn], [0, 1], CLAMP);
   const outOpacity = interpolate(frame, [Math.max(0, frames - fadeOut), frames], [1, 0], CLAMP);
-  const opacity = Math.min(inOpacity, outOpacity);
+  // Chess scenes stay fully opaque between cuts: the board itself animates
+  // piece-by-piece from the previous position, so there is no black flicker.
+  const opacity = isChess ? 1 : Math.min(inOpacity, outOpacity);
 
   if (scene.visual.type === 'ranking') {
     return (
@@ -70,7 +74,7 @@ const SceneView: React.FC<{
           justifyContent: 'center',
         }}
       >
-        <VisualRenderer visual={scene.visual} meta={meta} />
+        <VisualRenderer visual={scene.visual} meta={meta} previousFen={previousFen} />
       </div>
       {scene.note ? (
         <div
@@ -159,6 +163,14 @@ export const Episode: React.FC<{script: ScriptInput}> = ({script: rawScript}) =>
 
       {timing.scenes.map((t, i) => {
         const scene = scenes[i];
+        const previousScene = i > 0 ? scenes[i - 1] : null;
+        let previousFen: string | undefined;
+        if (previousScene?.visual.type === 'chess') {
+          const prevFrames = previousScene.visual.frames;
+          previousFen = prevFrames?.length
+            ? prevFrames[prevFrames.length - 1].fen
+            : previousScene.visual.fen;
+        }
         const sceneOutro = scene.visual.type === 'outro';
         const hideFrom =
           sceneOutro && splashFrames > 0 ? Math.max(0, t.frames - splashFrames) : undefined;
@@ -175,6 +187,7 @@ export const Episode: React.FC<{script: ScriptInput}> = ({script: rawScript}) =>
               settings={settings}
               meta={meta}
               hideCaptionsFrom={hideFrom}
+              previousFen={previousFen}
             />
             {scene.voiceover ? <Audio src={resolveAudio(scene.voiceover)} volume={1} /> : null}
           </Sequence>
