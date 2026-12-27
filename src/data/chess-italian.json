@@ -1,0 +1,1380 @@
+{
+  "meta": {
+    "title": "Italian Game for Beginners: 3 Rules + 1 Deadly Trap",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": [
+      "Italian Game",
+      "Chess Openings",
+      "Beginner Chess"
+    ]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "phrase",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 0.96,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "ITALIAN GAME · BEGINNER GUIDE",
+      "headline": "3 moves. 1 deadly trap.",
+      "accent": "red",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "fen": "r1b1kbnr/pppp1Npp/8/8/4q3/5n2/PPPPBP1P/RNBQKR2 w Qkq - 2 8",
+        "orientation": "white",
+        "lastMove": {
+          "from": "d4",
+          "to": "f3"
+        },
+        "highlights": [
+          {
+            "square": "e1",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "f3",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "d1",
+            "tone": "gold",
+            "kind": "ring"
+          },
+          {
+            "square": "f1",
+            "tone": "gold",
+            "kind": "ring"
+          },
+          {
+            "square": "e2",
+            "tone": "gold",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [],
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveLabel": "7...Nf3#",
+        "moveTone": "red",
+        "stamp": "CHECKMATE IN 7",
+        "stampTone": "red"
+      },
+      "captions": [
+        "Three natural moves. One greedy capture. Checkmate by move seven."
+      ]
+    },
+    {
+      "kicker": "THE ITALIAN GAME",
+      "headline": "Start with the center",
+      "accent": "gold",
+      "duration": 8,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "1.e4 e5",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "2.Nf3 Nc6",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "3.Bc4",
+            "tone": "gold",
+            "size": 86
+          }
+        ],
+        "sub": "Center · Development · King safety"
+      },
+      "captions": [
+        "Here is the Italian Game, and the three beginner rules that make it work."
+      ]
+    },
+    {
+      "kicker": "RULE 1 · TAKE THE CENTER",
+      "headline": "Build the Italian Game",
+      "accent": "gold",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "highlights": [],
+            "arrows": []
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+            "lastMove": {
+              "from": "e2",
+              "to": "e4"
+            },
+            "highlights": [
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "e5",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1.e4",
+            "stamp": "CENTER"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "lastMove": {
+              "from": "e7",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1...e5"
+          },
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+            "lastMove": {
+              "from": "g1",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e5",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f3",
+                "to": "e5",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "2.Nf3"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+            "lastMove": {
+              "from": "b8",
+              "to": "c6"
+            },
+            "highlights": [
+              {
+                "square": "c6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e5",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "2...Nc6"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+            "lastMove": {
+              "from": "f1",
+              "to": "c4"
+            },
+            "highlights": [
+              {
+                "square": "c4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f7",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "3.Bc4",
+            "stamp": "ITALIAN GAME"
+          }
+        ],
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+      },
+      "captions": [
+        "Every Italian Game starts from the same setup.",
+        "Pawn to e4: grab space and open lines for your pieces.",
+        "Black answers with pawn to e5.",
+        "Knight to f3: develop a piece and attack e5.",
+        "Knight to c6 defends the pawn.",
+        "Bishop to c4: the Italian Game."
+      ]
+    },
+    {
+      "kicker": "RULE 2 · DEVELOP WITH A THREAT",
+      "headline": "Why bishop to c4?",
+      "accent": "gold",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+            "lastMove": {
+              "from": "f1",
+              "to": "c4"
+            },
+            "highlights": [
+              {
+                "square": "c4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e8",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f7",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "3.Bc4",
+            "stamp": "TARGET: F7"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+            "lastMove": {
+              "from": "f8",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "f2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f7",
+                "tone": "red",
+                "width": 13
+              },
+              {
+                "from": "c5",
+                "to": "f2",
+                "tone": "blue",
+                "width": 13
+              }
+            ],
+            "moveLabel": "3...Bc5",
+            "stamp": "SAME IDEA"
+          }
+        ],
+        "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+      },
+      "captions": [
+        "Why c4? The bishop eyes f7, the pawn beside Black’s king.",
+        "That pawn is defended only by the king.",
+        "Black’s classic reply is bishop to c5.",
+        "Now both bishops aim at the square beside the king."
+      ]
+    },
+    {
+      "kicker": "RULE 1 · BUILD THE BIG CENTER",
+      "headline": "Play c3, then d4",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+            "lastMove": {
+              "from": "f8",
+              "to": "c5"
+            },
+            "highlights": [],
+            "arrows": [],
+            "moveLabel": "3...Bc5"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+            "lastMove": {
+              "from": "c2",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c3",
+                "to": "d4",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "4.c3",
+            "stamp": "PREPARE D4"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+            "lastMove": {
+              "from": "g8",
+              "to": "f6"
+            },
+            "highlights": [
+              {
+                "square": "f6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "c3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c3",
+                "to": "d4",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "4...Nf6"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2BPP3/2P2N2/PP3PPP/RNBQK2R b KQkq - 0 5",
+            "lastMove": {
+              "from": "d2",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "5.d4",
+            "stamp": "PAWN DUO"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BpP3/2P2N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+            "lastMove": {
+              "from": "e5",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "5...exd4"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6",
+            "lastMove": {
+              "from": "c3",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "6.cxd4",
+            "stamp": "BIG CENTER"
+          }
+        ],
+        "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BPP3/5N2/PP3PPP/RNBQK2R b KQkq - 0 6"
+      },
+      "captions": [
+        "Now build a big pawn center.",
+        "Prepare d4 with pawn to c3.",
+        "Black develops the knight to f6.",
+        "Push d4! Two pawns share the center.",
+        "If Black takes on d4...",
+        "Recapture with the c-pawn, and White owns the middle."
+      ]
+    },
+    {
+      "kicker": "DEVELOP WHILE YOU DEFEND",
+      "headline": "Answer the check",
+      "accent": "blue",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/8/1bBPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7",
+            "lastMove": {
+              "from": "c5",
+              "to": "b4"
+            },
+            "highlights": [
+              {
+                "square": "b4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "b4",
+                "to": "e1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "6...Bb4+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/8/1bBPP3/5N2/PP1B1PPP/RN1QK2R b KQkq - 2 7",
+            "lastMove": {
+              "from": "c1",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7.Bd2"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/8/2BPP3/5N2/PP1b1PPP/RN1QK2R w KQkq - 0 8",
+            "lastMove": {
+              "from": "b4",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d2",
+                "to": "e1",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "7...Bxd2+",
+            "stamp": "CHECK AGAIN"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/pppp1ppp/2n2n2/8/2BPP3/5N2/PP1N1PPP/R2QK2R b KQkq - 0 8",
+            "lastMove": {
+              "from": "b1",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "8.Nbxd2"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/ppp2ppp/2n2n2/3p4/2BPP3/5N2/PP1N1PPP/R2QK2R w KQkq - 0 9",
+            "lastMove": {
+              "from": "d7",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "c4",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d5",
+                "to": "c4",
+                "tone": "red",
+                "width": 12
+              },
+              {
+                "from": "d5",
+                "to": "e4",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "8...d5",
+            "stamp": "CENTER HIT"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/ppp2ppp/2n2n2/3P4/2BP4/5N2/PP1N1PPP/R2QK2R b KQkq - 0 9",
+            "lastMove": {
+              "from": "e4",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "9.exd5"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QK2R w KQkq - 0 10",
+            "lastMove": {
+              "from": "f6",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "9...Nxd5"
+          }
+        ],
+        "fen": "r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QK2R w KQkq - 0 10"
+      },
+      "captions": [
+        "Black checks with bishop to b4.",
+        "Block with bishop to d2, developing while you defend.",
+        "Black trades bishops.",
+        "Recapture with the b1 knight.",
+        "Black strikes the center with d5.",
+        "Take on d5.",
+        "Knight takes back on d5."
+      ]
+    },
+    {
+      "kicker": "RULE 3 · CASTLE EARLY",
+      "headline": "King safe. Rook ready.",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QK2R w KQkq - 0 10",
+            "lastMove": {
+              "from": "f6",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "9...Nxd5"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqk2r/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2Q1RK1 b kq - 1 10",
+            "lastMove": {
+              "from": "e1",
+              "to": "g1"
+            },
+            "highlights": [
+              {
+                "square": "g1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "10.O-O",
+            "stamp": "CASTLED"
+          },
+          {
+            "at": 0,
+            "fen": "r1bq1rk1/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2Q1RK1 w - - 2 11",
+            "lastMove": {
+              "from": "e8",
+              "to": "g8"
+            },
+            "highlights": [
+              {
+                "square": "g8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "g1",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "10...O-O"
+          },
+          {
+            "at": 0,
+            "fen": "r1bq1rk1/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QR1K1 b - - 3 11",
+            "lastMove": {
+              "from": "f1",
+              "to": "e1"
+            },
+            "highlights": [
+              {
+                "square": "e1",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e1",
+                "to": "e7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "11.Re1",
+            "stamp": "DEVELOPED"
+          }
+        ],
+        "fen": "r1bq1rk1/ppp2ppp/2n5/3n4/2BP4/5N2/PP1N1PPP/R2QR1K1 b - - 3 11"
+      },
+      "captions": [
+        "Your pieces are developed. Now castle!",
+        "King to g1, rook to f1. Castle!",
+        "Black castles too.",
+        "Rook to e1: your rook joins the game on the open file.",
+        "That is a healthy Italian Game: developed, castled, and ready."
+      ]
+    },
+    {
+      "kicker": "THE TRAP · 3...ND4?!",
+      "headline": "One greedy move",
+      "accent": "red",
+      "duration": 8,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "The e5 pawn looks free",
+            "tone": "white",
+            "size": 54
+          },
+          {
+            "text": "It’s bait.",
+            "tone": "red",
+            "size": 86
+          }
+        ],
+        "sub": "Against knight to d4, do not grab on e5."
+      },
+      "captions": [
+        "But one tricky move can punish greed. Watch what happens after knight to d4."
+      ]
+    },
+    {
+      "kicker": "THE TRAP · DO NOT GRAB E5",
+      "headline": "Knight to d4?!",
+      "accent": "red",
+      "duration": 8,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+            "lastMove": {
+              "from": "f1",
+              "to": "c4"
+            },
+            "highlights": [
+              {
+                "square": "c4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c4",
+                "to": "f7",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "3.Bc4"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+            "lastMove": {
+              "from": "c6",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f3",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "c2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d4",
+                "to": "f3",
+                "tone": "red",
+                "width": 12
+              },
+              {
+                "from": "d4",
+                "to": "c2",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "3...Nd4",
+            "stamp": "TRICKY"
+          },
+          {
+            "at": 0,
+            "fen": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "f7",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "4.Nxe5",
+            "stamp": "GREEDY!"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+            "lastMove": {
+              "from": "d8",
+              "to": "g5"
+            },
+            "highlights": [
+              {
+                "square": "g5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g2",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "e5",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g5",
+                "to": "g2",
+                "tone": "red",
+                "width": 12
+              },
+              {
+                "from": "g5",
+                "to": "e5",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "4...Qg5",
+            "stamp": "DOUBLE ATTACK"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/6q1/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+            "lastMove": {
+              "from": "e5",
+              "to": "f7"
+            },
+            "highlights": [
+              {
+                "square": "f7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g5",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "h8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "f7",
+                "to": "g5",
+                "tone": "red",
+                "width": 11
+              },
+              {
+                "from": "f7",
+                "to": "h8",
+                "tone": "red",
+                "width": 11
+              }
+            ],
+            "moveLabel": "5.Nxf7",
+            "stamp": "FORK!"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/8/2BnP3/8/PPPP1PqP/RNBQK2R w KQkq - 0 6",
+            "lastMove": {
+              "from": "g5",
+              "to": "g2"
+            },
+            "highlights": [
+              {
+                "square": "g2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g2",
+                "to": "h1",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "5...Qxg2",
+            "stamp": "QUEEN INVADES"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/8/2BnP3/8/PPPP1PqP/RNBQKR2 b Qkq - 1 6",
+            "lastMove": {
+              "from": "h1",
+              "to": "f1"
+            },
+            "highlights": [
+              {
+                "square": "f1",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "g2",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g2",
+                "to": "f1",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "6.Rf1"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7",
+            "lastMove": {
+              "from": "g2",
+              "to": "e4"
+            },
+            "highlights": [
+              {
+                "square": "e4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e4",
+                "to": "e1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "6...Qxe4+",
+            "stamp": "CHECK!"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/8/3nq3/8/PPPPBP1P/RNBQKR2 b Qkq - 1 7",
+            "lastMove": {
+              "from": "c4",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7.Be2"
+          },
+          {
+            "at": 0,
+            "fen": "r1b1kbnr/pppp1Npp/8/8/4q3/5n2/PPPPBP1P/RNBQKR2 w Qkq - 2 8",
+            "lastMove": {
+              "from": "d4",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "f1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "e2",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7...Nf3#",
+            "stamp": "CHECKMATE!"
+          }
+        ],
+        "fen": "r1b1kbnr/pppp1Npp/8/8/4q3/5n2/PPPPBP1P/RNBQKR2 w Qkq - 2 8"
+      },
+      "captions": [
+        "You have the Italian setup.",
+        "Black plays knight to d4, attacking your knight and c2.",
+        "Your knight is attacked, and e5 looks free. Do not grab it!",
+        "Queen to g5 attacks g2 and your knight.",
+        "Knight takes f7, forking queen and rook.",
+        "Queen takes g2 and attacks the rook.",
+        "Rook steps to f1, protected by the king.",
+        "Queen takes e4 with check!",
+        "Bishop to e2 blocks the check.",
+        "Knight to f3. Checkmate! Your own pieces blocked the escape."
+      ]
+    },
+    {
+      "kicker": "THE SAFE ANSWER",
+      "headline": "Trade. Then castle.",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "3...Nd4?!",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "4.Nxd4! exd4",
+            "tone": "gold",
+            "size": 70
+          },
+          {
+            "text": "5.O-O",
+            "tone": "green",
+            "size": 86
+          }
+        ],
+        "sub": "Do not grab e5. Trade knights, then castle."
+      },
+      "captions": [
+        "So when Black plays knight to d4, do not grab e5. Trade knights, then castle."
+      ]
+    },
+    {
+      "kicker": "3 RULES + 1 TRAP",
+      "headline": "The Italian Game checklist",
+      "accent": "gold",
+      "duration": 8,
+      "visual": {
+        "type": "checklist",
+        "header": "3 RULES + 1 TRAP",
+        "items": [
+          {
+            "text": "Center: e4, then c3 and d4",
+            "tone": "green"
+          },
+          {
+            "text": "Develop: Nf3 and Bc4",
+            "tone": "gold"
+          },
+          {
+            "text": "Castle early, then Re1",
+            "tone": "blue"
+          },
+          {
+            "text": "Trap: ...Nd4? Trade knights",
+            "tone": "red"
+          }
+        ]
+      },
+      "captions": [
+        "Remember the pattern: center, development, and king safety.",
+        "Which rule do you forget most often: center, development, or king safety? Tell me below."
+      ]
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 8,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": [
+          "Italian Game",
+          "Chess Openings",
+          "Beginner Chess"
+        ],
+        "followText": "Follow for more beginner chess"
+      },
+      "captions": [
+        "Follow for more beginner chess."
+      ]
+    }
+  ]
+}
