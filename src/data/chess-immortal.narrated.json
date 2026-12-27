@@ -92,10 +92,10 @@
       "voiceover": "audio/chess-immortal/scene-01.wav"
     },
     {
-      "kicker": "THE IMMORTAL GAME · 1851",
-      "headline": "The King’s Gambit",
-      "accent": "blue",
-      "duration": 20.68,
+      "kicker": "THE IMMORTAL FINISH",
+      "headline": "Queen sacrificed. Checkmate.",
+      "accent": "green",
+      "duration": 16.15,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -112,177 +112,159 @@
         "frames": [
           {
             "at": 0,
-            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-          },
-          {
-            "at": 5.7,
-            "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+            "fen": "rnb1k1nr/p2p1ppp/3B4/1p1NPN1P/6P1/3P1Q2/P1P5/q4Kb1 w kq - 0 20",
             "lastMove": {
-              "from": "e2",
-              "to": "e4"
+              "from": "b2",
+              "to": "a1"
             },
             "highlights": [
               {
-                "square": "e4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "1.e4"
-          },
-          {
-            "at": 6.85,
-            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
-            "lastMove": {
-              "from": "e7",
-              "to": "e5"
-            },
-            "highlights": [
-              {
-                "square": "e5",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "1...e5"
-          },
-          {
-            "at": 8,
-            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2",
-            "lastMove": {
-              "from": "f2",
-              "to": "f4"
-            },
-            "highlights": [
-              {
-                "square": "f4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "2.f4"
-          },
-          {
-            "at": 10.51,
-            "fen": "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3",
-            "lastMove": {
-              "from": "e5",
-              "to": "f4"
-            },
-            "highlights": [
-              {
-                "square": "f4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "2...exf4"
-          },
-          {
-            "at": 11.95,
-            "fen": "rnbqkbnr/pppp1ppp/8/8/2B1Pp2/8/PPPP2PP/RNBQK1NR b KQkq - 1 3",
-            "lastMove": {
-              "from": "f1",
-              "to": "c4"
-            },
-            "highlights": [
-              {
-                "square": "c4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "3.Bc4"
-          },
-          {
-            "at": 13.3,
-            "fen": "rnb1kbnr/pppp1ppp/8/8/2B1Pp1q/8/PPPP2PP/RNBQK1NR w KQkq - 2 4",
-            "lastMove": {
-              "from": "d8",
-              "to": "h4"
-            },
-            "highlights": [
-              {
-                "square": "h4",
+                "square": "a1",
                 "tone": "green",
                 "kind": "fill"
               },
               {
-                "square": "e1",
+                "square": "f1",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g1",
                 "tone": "red",
                 "kind": "ring"
               }
             ],
             "arrows": [
               {
-                "from": "h4",
-                "to": "e1",
+                "from": "a1",
+                "to": "f1",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "19...Qxa1+",
+            "stamp": "BOTH ROOKS GONE"
+          },
+          {
+            "at": 3.22,
+            "fen": "rnb1k1nr/p2p1ppp/3B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 b kq - 1 20",
+            "lastMove": {
+              "from": "f1",
+              "to": "e2"
+            },
+            "highlights": [
+              {
+                "square": "e2",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "20.Ke2"
+          },
+          {
+            "at": 4.24,
+            "fen": "r1b1k1nr/p2p1ppp/n2B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 w kq - 2 21",
+            "lastMove": {
+              "from": "b8",
+              "to": "a6"
+            },
+            "highlights": [
+              {
+                "square": "a6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "20...Na6"
+          },
+          {
+            "at": 5.42,
+            "fen": "r1b1k1nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 b kq - 0 21",
+            "lastMove": {
+              "from": "f5",
+              "to": "g7"
+            },
+            "highlights": [
+              {
+                "square": "g7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "g7",
+                "to": "e8",
                 "tone": "red",
                 "width": 14
               }
             ],
-            "moveLabel": "3...Qh4+",
+            "moveLabel": "21.Nxg7+",
             "stamp": "CHECK!"
           },
           {
-            "at": 15.03,
-            "fen": "rnb1kbnr/pppp1ppp/8/8/2B1Pp1q/8/PPPP2PP/RNBQ1KNR b kq - 3 4",
+            "at": 7.29,
+            "fen": "r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22",
             "lastMove": {
-              "from": "e1",
-              "to": "f1"
+              "from": "e8",
+              "to": "d8"
             },
             "highlights": [
               {
-                "square": "f1",
+                "square": "d8",
                 "tone": "green",
                 "kind": "fill"
               }
             ],
             "arrows": [],
-            "moveLabel": "4.Kf1"
+            "moveLabel": "21...Kd8"
           },
           {
-            "at": 16.18,
-            "fen": "rnb1kbnr/p1pp1ppp/8/1p6/2B1Pp1q/8/PPPP2PP/RNBQ1KNR w kq - 0 5",
+            "at": 8.3,
+            "fen": "r1bk2nr/p2p1pNp/n2B1Q2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 2 22",
             "lastMove": {
-              "from": "b7",
-              "to": "b5"
+              "from": "f3",
+              "to": "f6"
             },
             "highlights": [
               {
-                "square": "b5",
+                "square": "f6",
                 "tone": "green",
                 "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "4...b5"
-          },
-          {
-            "at": 17.33,
-            "fen": "rnb1kbnr/p1pp1ppp/8/1B6/4Pp1q/8/PPPP2PP/RNBQ1KNR b kq - 0 5",
-            "lastMove": {
-              "from": "c4",
-              "to": "b5"
-            },
-            "highlights": [
+              },
               {
-                "square": "b5",
-                "tone": "green",
-                "kind": "fill"
+                "square": "d8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "g8",
+                "tone": "gold",
+                "kind": "ring"
               }
             ],
-            "arrows": [],
-            "moveLabel": "5.Bxb5"
+            "arrows": [
+              {
+                "from": "f6",
+                "to": "d8",
+                "tone": "red",
+                "width": 14
+              }
+            ],
+            "moveLabel": "22.Qf6+",
+            "stamp": "QUEEN SACRIFICED",
+            "stampTone": "gold"
           },
           {
-            "at": 18.97,
-            "fen": "rnb1kb1r/p1pp1ppp/5n2/1B6/4Pp1q/8/PPPP2PP/RNBQ1KNR w kq - 1 6",
+            "at": 11.2,
+            "fen": "r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23",
             "lastMove": {
               "from": "g8",
               "to": "f6"
@@ -292,324 +274,120 @@
                 "square": "f6",
                 "tone": "green",
                 "kind": "fill"
+              },
+              {
+                "square": "d8",
+                "tone": "red",
+                "kind": "ring"
               }
             ],
             "arrows": [],
-            "moveLabel": "5...Nf6"
+            "moveLabel": "22...Nxf6",
+            "stamp": "QUEEN GONE"
+          },
+          {
+            "at": 13.84,
+            "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23",
+            "lastMove": {
+              "from": "d6",
+              "to": "e7"
+            },
+            "highlights": [
+              {
+                "square": "e7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e7",
+                "to": "d8",
+                "tone": "red",
+                "width": 15
+              }
+            ],
+            "moveLabel": "23.Be7#",
+            "stamp": "CHECKMATE!"
           }
         ],
-        "fen": "rnb1kb1r/p1pp1ppp/5n2/1B6/4Pp1q/8/PPPP2PP/RNBQ1KNR w kq - 1 6"
+        "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23"
       },
       "captions": [
         {
-          "text": "The King’s Gambit Accepted. Anderssen offers a pawn for the attack.",
+          "text": "Both rooks are gone. Now watch the finish.",
           "at": 0.15
         },
         {
-          "text": "Pawn to e4.",
-          "at": 5.78
+          "text": "King to e2.",
+          "at": 3.3
         },
         {
-          "text": "Pawn to e5.",
-          "at": 6.93
+          "text": "Knight to a6.",
+          "at": 4.32
         },
         {
-          "text": "Pawn to f4 — the King’s Gambit.",
-          "at": 8.08
+          "text": "Knight takes g7, check!",
+          "at": 5.5
         },
         {
-          "text": "Pawn takes f4.",
-          "at": 10.59
+          "text": "King to d8.",
+          "at": 7.37
         },
         {
-          "text": "Bishop to c4.",
-          "at": 12.03
+          "text": "Queen to f6, check — offering the queen!",
+          "at": 8.38
         },
         {
-          "text": "Queen to h4, check.",
-          "at": 13.38
+          "text": "Knight takes f6 — the queen is gone!",
+          "at": 11.28
         },
         {
-          "text": "King to f1.",
-          "at": 15.11
-        },
-        {
-          "text": "Pawn to b5.",
-          "at": 16.26
-        },
-        {
-          "text": "Bishop takes b5.",
-          "at": 17.41
-        },
-        {
-          "text": "Knight to f6.",
-          "at": 19.05
+          "text": "Bishop to e7 — checkmate!",
+          "at": 13.92
         }
       ],
       "voiceover": "audio/chess-immortal/scene-02.wav"
     },
     {
-      "kicker": "THE QUEEN DANCE",
-      "headline": "Building the attack",
-      "accent": "blue",
-      "duration": 18.97,
+      "kicker": "HOW DID HE GET HERE?",
+      "headline": "Let’s rewind",
+      "accent": "gold",
+      "duration": 3.16,
       "visual": {
-        "type": "chess",
-        "orientation": "white",
-        "players": {
-          "top": {
-            "name": "Lionel Kieseritzky"
-          },
-          "bottom": {
-            "name": "Adolf Anderssen"
-          }
-        },
-        "moveTone": "gold",
-        "stampTone": "red",
-        "frames": [
+        "type": "quote",
+        "lines": [
           {
-            "at": 0,
-            "fen": "rnb1kb1r/p1pp1ppp/5n2/1B6/4Pp1q/8/PPPP2PP/RNBQ1KNR w kq - 1 6",
-            "lastMove": {
-              "from": "g8",
-              "to": "f6"
-            },
-            "highlights": [
-              {
-                "square": "f6",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "5...Nf6"
+            "text": "11.Rg1",
+            "tone": "white",
+            "size": 68
           },
           {
-            "at": 4.46,
-            "fen": "rnb1kb1r/p1pp1ppp/5n2/1B6/4Pp1q/5N2/PPPP2PP/RNBQ1K1R b kq - 2 6",
-            "lastMove": {
-              "from": "g1",
-              "to": "f3"
-            },
-            "highlights": [
-              {
-                "square": "f3",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "6.Nf3"
-          },
-          {
-            "at": 5.87,
-            "fen": "rnb1kb1r/p1pp1ppp/5n1q/1B6/4Pp2/5N2/PPPP2PP/RNBQ1K1R w kq - 3 7",
-            "lastMove": {
-              "from": "h4",
-              "to": "h6"
-            },
-            "highlights": [
-              {
-                "square": "h6",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "6...Qh6"
-          },
-          {
-            "at": 7.18,
-            "fen": "rnb1kb1r/p1pp1ppp/5n1q/1B6/4Pp2/3P1N2/PPP3PP/RNBQ1K1R b kq - 0 7",
-            "lastMove": {
-              "from": "d2",
-              "to": "d3"
-            },
-            "highlights": [
-              {
-                "square": "d3",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "7.d3"
-          },
-          {
-            "at": 8.4,
-            "fen": "rnb1kb1r/p1pp1ppp/7q/1B5n/4Pp2/3P1N2/PPP3PP/RNBQ1K1R w kq - 1 8",
-            "lastMove": {
-              "from": "f6",
-              "to": "h5"
-            },
-            "highlights": [
-              {
-                "square": "h5",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "7...Nh5"
-          },
-          {
-            "at": 9.81,
-            "fen": "rnb1kb1r/p1pp1ppp/7q/1B5n/4Pp1N/3P4/PPP3PP/RNBQ1K1R b kq - 2 8",
-            "lastMove": {
-              "from": "f3",
-              "to": "h4"
-            },
-            "highlights": [
-              {
-                "square": "h4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "8.Nh4"
-          },
-          {
-            "at": 11.23,
-            "fen": "rnb1kb1r/p1pp1ppp/8/1B4qn/4Pp1N/3P4/PPP3PP/RNBQ1K1R w kq - 3 9",
-            "lastMove": {
-              "from": "h6",
-              "to": "g5"
-            },
-            "highlights": [
-              {
-                "square": "g5",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "8...Qg5"
-          },
-          {
-            "at": 12.54,
-            "fen": "rnb1kb1r/p1pp1ppp/8/1B3Nqn/4Pp2/3P4/PPP3PP/RNBQ1K1R b kq - 4 9",
-            "lastMove": {
-              "from": "h4",
-              "to": "f5"
-            },
-            "highlights": [
-              {
-                "square": "f5",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "9.Nf5"
-          },
-          {
-            "at": 13.95,
-            "fen": "rnb1kb1r/p2p1ppp/2p5/1B3Nqn/4Pp2/3P4/PPP3PP/RNBQ1K1R w kq - 0 10",
-            "lastMove": {
-              "from": "c7",
-              "to": "c6"
-            },
-            "highlights": [
-              {
-                "square": "c6",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "9...c6"
-          },
-          {
-            "at": 15.16,
-            "fen": "rnb1kb1r/p2p1ppp/2p5/1B3Nqn/4PpP1/3P4/PPP4P/RNBQ1K1R b kq g3 0 10",
-            "lastMove": {
-              "from": "g2",
-              "to": "g4"
-            },
-            "highlights": [
-              {
-                "square": "g4",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "10.g4"
-          },
-          {
-            "at": 16.37,
-            "fen": "rnb1kb1r/p2p1ppp/2p2n2/1B3Nq1/4PpP1/3P4/PPP4P/RNBQ1K1R w kq - 1 11",
-            "lastMove": {
-              "from": "h5",
-              "to": "f6"
-            },
-            "highlights": [
-              {
-                "square": "f6",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "10...Nf6"
+            "text": "18.Bd6!!",
+            "tone": "gold",
+            "size": 78
           }
         ],
-        "fen": "rnb1kb1r/p2p1ppp/2p2n2/1B3Nq1/4PpP1/3P4/PPP4P/RNBQ1K1R w kq - 1 11"
+        "sub": "First the bishop. Then both rooks."
       },
       "captions": [
         {
-          "text": "Black’s queen dances. Anderssen keeps building.",
+          "text": "So how did Anderssen get here? Let’s rewind.",
           "at": 0.15
-        },
-        {
-          "text": "Knight to f3.",
-          "at": 4.54
-        },
-        {
-          "text": "Queen to h6.",
-          "at": 5.95
-        },
-        {
-          "text": "Pawn to d3.",
-          "at": 7.26
-        },
-        {
-          "text": "Knight to h5.",
-          "at": 8.48
-        },
-        {
-          "text": "Knight to h4.",
-          "at": 9.89
-        },
-        {
-          "text": "Queen to g5.",
-          "at": 11.31
-        },
-        {
-          "text": "Knight to f5.",
-          "at": 12.62
-        },
-        {
-          "text": "Pawn to c6.",
-          "at": 14.03
-        },
-        {
-          "text": "Pawn to g4.",
-          "at": 15.24
-        },
-        {
-          "text": "Knight retreats to f6.",
-          "at": 16.45
         }
       ],
       "voiceover": "audio/chess-immortal/scene-03.wav"
     },
     {
-      "kicker": "THE SACRIFICES BEGIN",
-      "headline": "The bishop is offered",
+      "kicker": "THE REWIND · MOVE 11",
+      "headline": "The bishop goes first",
       "accent": "gold",
-      "duration": 19.05,
+      "duration": 20.97,
       "visual": {
         "type": "chess",
         "orientation": "white",
@@ -642,7 +420,7 @@
             "moveLabel": "10...Nf6"
           },
           {
-            "at": 2.7,
+            "at": 5.32,
             "fen": "rnb1kb1r/p2p1ppp/2p2n2/1B3Nq1/4PpP1/3P4/PPP4P/RNBQ1KR1 b kq - 2 11",
             "lastMove": {
               "from": "h1",
@@ -671,7 +449,7 @@
             "moveLabel": "11.Rg1"
           },
           {
-            "at": 3.95,
+            "at": 6.51,
             "fen": "rnb1kb1r/p2p1ppp/5n2/1p3Nq1/4PpP1/3P4/PPP4P/RNBQ1KR1 w kq - 0 12",
             "lastMove": {
               "from": "c6",
@@ -694,7 +472,7 @@
             "stamp": "BISHOP SACRIFICED"
           },
           {
-            "at": 6.68,
+            "at": 9.12,
             "fen": "rnb1kb1r/p2p1ppp/5n2/1p3Nq1/4PpPP/3P4/PPP5/RNBQ1KR1 b kq - 0 12",
             "lastMove": {
               "from": "h2",
@@ -711,7 +489,7 @@
             "moveLabel": "12.h4"
           },
           {
-            "at": 7.93,
+            "at": 10.32,
             "fen": "rnb1kb1r/p2p1ppp/5nq1/1p3N2/4PpPP/3P4/PPP5/RNBQ1KR1 w kq - 1 13",
             "lastMove": {
               "from": "g5",
@@ -728,7 +506,7 @@
             "moveLabel": "12...Qg6"
           },
           {
-            "at": 9.29,
+            "at": 11.62,
             "fen": "rnb1kb1r/p2p1ppp/5nq1/1p3N1P/4PpP1/3P4/PPP5/RNBQ1KR1 b kq - 0 13",
             "lastMove": {
               "from": "h4",
@@ -745,7 +523,7 @@
             "moveLabel": "13.h5"
           },
           {
-            "at": 10.54,
+            "at": 12.81,
             "fen": "rnb1kb1r/p2p1ppp/5n2/1p3NqP/4PpP1/3P4/PPP5/RNBQ1KR1 w kq - 1 14",
             "lastMove": {
               "from": "g6",
@@ -762,7 +540,7 @@
             "moveLabel": "13...Qg5"
           },
           {
-            "at": 11.89,
+            "at": 14.11,
             "fen": "rnb1kb1r/p2p1ppp/5n2/1p3NqP/4PpP1/3P1Q2/PPP5/RNB2KR1 b kq - 2 14",
             "lastMove": {
               "from": "d1",
@@ -779,7 +557,7 @@
             "moveLabel": "14.Qf3"
           },
           {
-            "at": 13.25,
+            "at": 15.41,
             "fen": "rnb1kbnr/p2p1ppp/8/1p3NqP/4PpP1/3P1Q2/PPP5/RNB2KR1 w kq - 3 15",
             "lastMove": {
               "from": "f6",
@@ -796,7 +574,7 @@
             "moveLabel": "14...Ng8"
           },
           {
-            "at": 15.56,
+            "at": 17.62,
             "fen": "rnb1kbnr/p2p1ppp/8/1p3NqP/4PBP1/3P1Q2/PPP5/RN3KR1 b kq - 0 15",
             "lastMove": {
               "from": "c1",
@@ -813,7 +591,7 @@
             "moveLabel": "15.Bxf4"
           },
           {
-            "at": 17.34,
+            "at": 19.32,
             "fen": "rnb1kbnr/p2p1ppp/5q2/1p3N1P/4PBP1/3P1Q2/PPP5/RN3KR1 w kq - 1 16",
             "lastMove": {
               "from": "g5",
@@ -834,48 +612,48 @@
       },
       "captions": [
         {
-          "text": "Now the sacrifices begin.",
+          "text": "The bishop on b5 is attacked. Anderssen ignores the threat.",
           "at": 0.15
         },
         {
           "text": "Rook to g1.",
-          "at": 2.78
+          "at": 5.4
         },
         {
           "text": "Pawn takes the bishop on b5.",
-          "at": 4.03
+          "at": 6.59
         },
         {
           "text": "Pawn to h4.",
-          "at": 6.76
+          "at": 9.2
         },
         {
           "text": "Queen to g6.",
-          "at": 8.01
+          "at": 10.4
         },
         {
           "text": "Pawn to h5.",
-          "at": 9.37
+          "at": 11.7
         },
         {
           "text": "Queen to g5.",
-          "at": 10.62
+          "at": 12.89
         },
         {
           "text": "Queen to f3.",
-          "at": 11.97
+          "at": 14.19
         },
         {
           "text": "Knight retreats to g8.",
-          "at": 13.33
+          "at": 15.49
         },
         {
           "text": "Bishop takes f4.",
-          "at": 15.64
+          "at": 17.7
         },
         {
           "text": "Queen to f6.",
-          "at": 17.42
+          "at": 19.4
         }
       ],
       "voiceover": "audio/chess-immortal/scene-04.wav"
@@ -1188,269 +966,6 @@
       "voiceover": "audio/chess-immortal/scene-05.wav"
     },
     {
-      "kicker": "THE IMMORTAL FINISH",
-      "headline": "Queen sacrificed. Checkmate.",
-      "accent": "green",
-      "duration": 16.15,
-      "visual": {
-        "type": "chess",
-        "orientation": "white",
-        "players": {
-          "top": {
-            "name": "Lionel Kieseritzky"
-          },
-          "bottom": {
-            "name": "Adolf Anderssen"
-          }
-        },
-        "moveTone": "gold",
-        "stampTone": "red",
-        "frames": [
-          {
-            "at": 0,
-            "fen": "rnb1k1nr/p2p1ppp/3B4/1p1NPN1P/6P1/3P1Q2/P1P5/q4Kb1 w kq - 0 20",
-            "lastMove": {
-              "from": "b2",
-              "to": "a1"
-            },
-            "highlights": [
-              {
-                "square": "a1",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "f1",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "g1",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "a1",
-                "to": "f1",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "19...Qxa1+",
-            "stamp": "BOTH ROOKS GONE"
-          },
-          {
-            "at": 3.22,
-            "fen": "rnb1k1nr/p2p1ppp/3B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 b kq - 1 20",
-            "lastMove": {
-              "from": "f1",
-              "to": "e2"
-            },
-            "highlights": [
-              {
-                "square": "e2",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "20.Ke2"
-          },
-          {
-            "at": 4.24,
-            "fen": "r1b1k1nr/p2p1ppp/n2B4/1p1NPN1P/6P1/3P1Q2/P1P1K3/q5b1 w kq - 2 21",
-            "lastMove": {
-              "from": "b8",
-              "to": "a6"
-            },
-            "highlights": [
-              {
-                "square": "a6",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "20...Na6"
-          },
-          {
-            "at": 5.42,
-            "fen": "r1b1k1nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 b kq - 0 21",
-            "lastMove": {
-              "from": "f5",
-              "to": "g7"
-            },
-            "highlights": [
-              {
-                "square": "g7",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "e8",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "g7",
-                "to": "e8",
-                "tone": "red",
-                "width": 14
-              }
-            ],
-            "moveLabel": "21.Nxg7+",
-            "stamp": "CHECK!"
-          },
-          {
-            "at": 7.29,
-            "fen": "r1bk2nr/p2p1pNp/n2B4/1p1NP2P/6P1/3P1Q2/P1P1K3/q5b1 w - - 1 22",
-            "lastMove": {
-              "from": "e8",
-              "to": "d8"
-            },
-            "highlights": [
-              {
-                "square": "d8",
-                "tone": "green",
-                "kind": "fill"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "21...Kd8"
-          },
-          {
-            "at": 8.3,
-            "fen": "r1bk2nr/p2p1pNp/n2B1Q2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 2 22",
-            "lastMove": {
-              "from": "f3",
-              "to": "f6"
-            },
-            "highlights": [
-              {
-                "square": "f6",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "d8",
-                "tone": "red",
-                "kind": "ring"
-              },
-              {
-                "square": "g8",
-                "tone": "gold",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "f6",
-                "to": "d8",
-                "tone": "red",
-                "width": 14
-              }
-            ],
-            "moveLabel": "22.Qf6+",
-            "stamp": "QUEEN SACRIFICED",
-            "stampTone": "gold"
-          },
-          {
-            "at": 11.2,
-            "fen": "r1bk3r/p2p1pNp/n2B1n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 w - - 0 23",
-            "lastMove": {
-              "from": "g8",
-              "to": "f6"
-            },
-            "highlights": [
-              {
-                "square": "f6",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "d8",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [],
-            "moveLabel": "22...Nxf6",
-            "stamp": "QUEEN GONE"
-          },
-          {
-            "at": 13.84,
-            "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23",
-            "lastMove": {
-              "from": "d6",
-              "to": "e7"
-            },
-            "highlights": [
-              {
-                "square": "e7",
-                "tone": "green",
-                "kind": "fill"
-              },
-              {
-                "square": "d8",
-                "tone": "red",
-                "kind": "ring"
-              }
-            ],
-            "arrows": [
-              {
-                "from": "e7",
-                "to": "d8",
-                "tone": "red",
-                "width": 15
-              }
-            ],
-            "moveLabel": "23.Be7#",
-            "stamp": "CHECKMATE!"
-          }
-        ],
-        "fen": "r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1 b - - 1 23"
-      },
-      "captions": [
-        {
-          "text": "Both rooks are gone. Now watch the finish.",
-          "at": 0.15
-        },
-        {
-          "text": "King to e2.",
-          "at": 3.3
-        },
-        {
-          "text": "Knight to a6.",
-          "at": 4.32
-        },
-        {
-          "text": "Knight takes g7, check!",
-          "at": 5.5
-        },
-        {
-          "text": "King to d8.",
-          "at": 7.37
-        },
-        {
-          "text": "Queen to f6, check — offering the queen!",
-          "at": 8.38
-        },
-        {
-          "text": "Knight takes f6 — the queen is gone!",
-          "at": 11.28
-        },
-        {
-          "text": "Bishop to e7 — checkmate!",
-          "at": 13.92
-        }
-      ],
-      "voiceover": "audio/chess-immortal/scene-06.wav"
-    },
-    {
       "kicker": "THE IMMORTAL GAME · LONDON 1851",
       "headline": "2 rooks lost. So what?",
       "accent": "gold",
@@ -1481,7 +996,7 @@
           "at": 10.58
         }
       ],
-      "voiceover": "audio/chess-immortal/scene-07.wav"
+      "voiceover": "audio/chess-immortal/scene-06.wav"
     },
     {
       "headline": "",
@@ -1503,7 +1018,7 @@
           "at": 0.15
         }
       ],
-      "voiceover": "audio/chess-immortal/scene-08.wav"
+      "voiceover": "audio/chess-immortal/scene-07.wav"
     }
   ]
 }
