@@ -1,0 +1,25 @@
+[Event "Caro-Kann Defense — Beginner Lesson"]
+[Site "Boring Cents"]
+[Date "2026.12.27"]
+[Round "1"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[ECO "B12"]
+[Opening "Caro-Kann Defense"]
+[Annotator "Boring Cents"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 11. Bf4 Ngf6 12. O-O-O Be7 *
+
+[Event "Caro-Kann Defense — The ...e5 Trap"]
+[Site "Boring Cents"]
+[Date "2026.12.27"]
+[Round "2"]
+[White "White"]
+[Black "Black"]
+[Result "1-0"]
+[ECO "B12"]
+[Opening "Caro-Kann Defense"]
+[Annotator "Boring Cents"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nf6 5. Qd3 e5 6. dxe5 Qa5+ 7. Bd2 Qxe5 8. O-O-O Nxe4 9. Qd8+ Kxd8 10. Bg5+ Kc7 11. Bd8# 1-0
