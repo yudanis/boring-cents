@@ -40,7 +40,7 @@
       "visual": {
         "type": "chess",
         "fen": "rnbB1b1r/ppk2ppp/2p5/4q3/4n3/8/PPP2PPP/2KR1BNR b - - 3 11",
-        "orientation": "white",
+        "orientation": "black",
         "lastMove": {
           "from": "g5",
           "to": "d8"
@@ -70,10 +70,10 @@
         "arrows": [],
         "players": {
           "top": {
-            "name": "Black"
+            "name": "White"
           },
           "bottom": {
-            "name": "White"
+            "name": "Black"
           }
         },
         "moveLabel": "11.Bd8#",
@@ -133,13 +133,13 @@
       "duration": 24.13,
       "visual": {
         "type": "chess",
-        "orientation": "white",
+        "orientation": "black",
         "players": {
           "top": {
-            "name": "Black"
+            "name": "White"
           },
           "bottom": {
-            "name": "White"
+            "name": "Black"
           }
         },
         "moveTone": "gold",
@@ -391,13 +391,13 @@
       "duration": 33.42,
       "visual": {
         "type": "chess",
-        "orientation": "white",
+        "orientation": "black",
         "players": {
           "top": {
-            "name": "Black"
+            "name": "White"
           },
           "bottom": {
-            "name": "White"
+            "name": "Black"
           }
         },
         "moveTone": "gold",
@@ -669,13 +669,13 @@
       "duration": 27.69,
       "visual": {
         "type": "chess",
-        "orientation": "white",
+        "orientation": "black",
         "players": {
           "top": {
-            "name": "Black"
+            "name": "White"
           },
           "bottom": {
-            "name": "White"
+            "name": "Black"
           }
         },
         "moveTone": "gold",
@@ -954,13 +954,13 @@
       "duration": 37.84,
       "visual": {
         "type": "chess",
-        "orientation": "white",
+        "orientation": "black",
         "players": {
           "top": {
-            "name": "Black"
+            "name": "White"
           },
           "bottom": {
-            "name": "White"
+            "name": "Black"
           }
         },
         "moveTone": "gold",

@@ -3,6 +3,7 @@
 ## Visual system
 
 - Board lives in a `chess` scene (`ChessVisualSchema`, `src/visuals/ChessBoard.tsx`).
+- **Orientation:** put the learner's color at the bottom. White-repertoire lessons use `orientation: 'white'`; Black-repertoire lessons (e.g. Caro-Kann) use `orientation: 'black'` on every chess scene. When flipping, swap `players.top` / `players.bottom` to match the physical board (Black at bottom for `black`). Arrows, highlights, and notation square coordinates rotate automatically. `ChessBoard` puts the move badge on the bar of the side that just moved in either orientation.
 - `ChessBoard` animates piece movement by interpolating from `previousFen` when the prior scene is also chess. Chess scenes are always opaque in `src/Episode.tsx`; never add fade transitions to hide a jump.
 - If the next scene starts from an unrelated position, insert a non-chess separator scene (quote/checklist) so pieces don’t morph across the board.
 - `frames[]` holds timed positions within one chess scene. Each frame has `at`, `fen`, `lastMove`, optional `highlights`, `arrows`, `moveLabel`, `stamp`.

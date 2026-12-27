@@ -405,7 +405,10 @@ export const ChessBoard: React.FC<{visual: ChessVisual; previousFen?: string}> =
   ) : null;
 
   // If it's White to move, Black just moved, so the notation sits on Black's bar.
-  const badgeOnTop = turn === 'w';
+  // The move badge sits on the player bar of the side that just moved.
+  // `turn` is the side to move now, so the last mover is the opposite color.
+  const badgeOnTop =
+    orientation === 'white' ? turn === 'w' : turn === 'b';
 
   const renderSquare = (file: number, rank: number) => {
     const square = `${'abcdefgh'[file]}${rank}`;
