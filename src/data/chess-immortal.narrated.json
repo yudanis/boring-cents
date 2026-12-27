@@ -969,7 +969,7 @@
       "kicker": "THE IMMORTAL GAME · LONDON 1851",
       "headline": "2 rooks lost. So what?",
       "accent": "gold",
-      "duration": 14.51,
+      "duration": 9.33,
       "visual": {
         "type": "quote",
         "lines": [
@@ -990,10 +990,6 @@
         {
           "text": "Two rooks, a bishop, and a queen sacrificed. That is why Adolf Anderssen’s Immortal Game against Lionel Kieseritzky is still famous.",
           "at": 0.15
-        },
-        {
-          "text": "London, 1851. Follow for more chess history.",
-          "at": 10.58
         }
       ],
       "voiceover": "audio/chess-immortal/scene-06.wav"
