@@ -1,0 +1,1609 @@
+{
+  "meta": {
+    "title": "London System for Beginners: 3 Rules + 1 Deadly Trap",
+    "host": {
+      "handle": "@boringcents",
+      "displayName": "Boring Cents"
+    },
+    "topics": [
+      "London System",
+      "Chess Openings",
+      "Beginner Chess"
+    ]
+  },
+  "settings": {
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "captionMode": "phrase",
+    "showLiveOverlay": true,
+    "watermark": "Boring Cents",
+    "showProgress": true,
+    "splashSeconds": 1.4,
+    "voiceoverEngine": "kokoro",
+    "kokoroVoice": "af_bella",
+    "kokoroSpeed": 0.96,
+    "kokoroLang": "en-us",
+    "narrator": "Samantha",
+    "narratorRate": 180,
+    "music": {
+      "src": "audio/viral-beat.mp3",
+      "volume": 0.14
+    }
+  },
+  "scenes": [
+    {
+      "kicker": "LONDON SYSTEM · BEGINNER GUIDE",
+      "headline": "One quiet move. Mate in five.",
+      "accent": "red",
+      "duration": 4.04,
+      "visual": {
+        "type": "chess",
+        "fen": "r1bq1rk1/p2n1ppQ/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R3K3 b Q - 3 16",
+        "orientation": "white",
+        "lastMove": {
+          "from": "h5",
+          "to": "h7"
+        },
+        "highlights": [
+          {
+            "square": "h7",
+            "tone": "green",
+            "kind": "fill"
+          },
+          {
+            "square": "g8",
+            "tone": "red",
+            "kind": "ring"
+          },
+          {
+            "square": "d3",
+            "tone": "gold",
+            "kind": "ring"
+          }
+        ],
+        "arrows": [
+          {
+            "from": "d3",
+            "to": "h7",
+            "tone": "gold",
+            "width": 10
+          }
+        ],
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveLabel": "16.Qh7#",
+        "moveTone": "red"
+      },
+      "captions": [
+        {
+          "text": "One natural knight retreat. Five moves later, checkmate.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-01.wav"
+    },
+    {
+      "kicker": "THE LONDON SYSTEM",
+      "headline": "Three rules. One setup.",
+      "accent": "gold",
+      "duration": 5.1,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "1.d4 d5",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "2.Bf4 Nf6",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "3.e3 e6",
+            "tone": "white",
+            "size": 62
+          },
+          {
+            "text": "4.Nd2",
+            "tone": "gold",
+            "size": 82
+          }
+        ],
+        "sub": "Triangle · Bishop first · Open h-file"
+      },
+      "captions": [
+        {
+          "text": "Here is the London System, and the three beginner rules that make it work for White.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-02.wav"
+    },
+    {
+      "kicker": "RULE 1 · BUILD THE TRIANGLE",
+      "headline": "Build the London setup",
+      "accent": "gold",
+      "duration": 37.33,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "e3",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "c3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": []
+          },
+          {
+            "at": 4.06,
+            "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+            "lastMove": {
+              "from": "d2",
+              "to": "d4"
+            },
+            "highlights": [
+              {
+                "square": "d4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d5",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1.d4"
+          },
+          {
+            "at": 7.09,
+            "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+            "lastMove": {
+              "from": "d7",
+              "to": "d5"
+            },
+            "highlights": [
+              {
+                "square": "d5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "1...d5"
+          },
+          {
+            "at": 9.51,
+            "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+            "lastMove": {
+              "from": "c1",
+              "to": "f4"
+            },
+            "highlights": [
+              {
+                "square": "f4",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "2.Bf4",
+            "stamp": "BISHOP FIRST"
+          },
+          {
+            "at": 13.07,
+            "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+            "lastMove": {
+              "from": "g8",
+              "to": "f6"
+            },
+            "highlights": [
+              {
+                "square": "f6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "2...Nf6"
+          },
+          {
+            "at": 15.4,
+            "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+            "lastMove": {
+              "from": "e2",
+              "to": "e3"
+            },
+            "highlights": [
+              {
+                "square": "e3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "3.e3"
+          },
+          {
+            "at": 19.3,
+            "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+            "lastMove": {
+              "from": "e7",
+              "to": "e6"
+            },
+            "highlights": [
+              {
+                "square": "e6",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "3...e6"
+          },
+          {
+            "at": 22.07,
+            "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPPN1PPP/R2QKBNR b KQkq - 1 4",
+            "lastMove": {
+              "from": "b1",
+              "to": "d2"
+            },
+            "highlights": [
+              {
+                "square": "d2",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d2",
+                "to": "f3",
+                "tone": "gold",
+                "width": 10
+              }
+            ],
+            "moveLabel": "4.Nd2",
+            "stamp": "DEVELOP"
+          },
+          {
+            "at": 25.1,
+            "fen": "rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/4P3/PPPN1PPP/R2QKBNR w KQkq - 0 5",
+            "lastMove": {
+              "from": "c7",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c5",
+                "to": "d4",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "4...c5"
+          },
+          {
+            "at": 27,
+            "fen": "rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/2P1P3/PP1N1PPP/R2QKBNR b KQkq - 0 5",
+            "lastMove": {
+              "from": "c2",
+              "to": "c3"
+            },
+            "highlights": [
+              {
+                "square": "c3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "e3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "5.c3",
+            "stamp": "TRIANGLE"
+          },
+          {
+            "at": 30.64,
+            "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1P3/PP1N1PPP/R2QKBNR w KQkq - 1 6",
+            "lastMove": {
+              "from": "b8",
+              "to": "c6"
+            },
+            "highlights": [
+              {
+                "square": "c6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "c6",
+                "to": "d4",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "5...Nc6"
+          },
+          {
+            "at": 33.76,
+            "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R b KQkq - 2 6",
+            "lastMove": {
+              "from": "g1",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d2",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "6.Ngf3",
+            "stamp": "SETUP COMPLETE"
+          }
+        ],
+        "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R b KQkq - 2 6"
+      },
+      "captions": [
+        {
+          "text": "Every London System starts with the same triangle.",
+          "at": 0.15
+        },
+        {
+          "text": "White takes the center with pawn to d4.",
+          "at": 4.14
+        },
+        {
+          "text": "Black mirrors with pawn to d5.",
+          "at": 7.17
+        },
+        {
+          "text": "Bishop to f4, outside the pawn chain, before e3.",
+          "at": 9.59
+        },
+        {
+          "text": "Black develops knight to f6.",
+          "at": 13.15
+        },
+        {
+          "text": "Pawn to e3 supports d4 and keeps the bishop active.",
+          "at": 15.48
+        },
+        {
+          "text": "Black plays e6, solid in the center.",
+          "at": 19.38
+        },
+        {
+          "text": "Knight to d2, heading for the kingside.",
+          "at": 22.15
+        },
+        {
+          "text": "Black strikes with c5.",
+          "at": 25.18
+        },
+        {
+          "text": "Pawn to c3 supports d4 and builds the triangle.",
+          "at": 27.08
+        },
+        {
+          "text": "Black develops knight to c6, hitting d4.",
+          "at": 30.72
+        },
+        {
+          "text": "Knight to f3 completes the London setup.",
+          "at": 33.84
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-03.wav"
+    },
+    {
+      "kicker": "RULE 2 · HANDLE THE BISHOP TRADE",
+      "headline": "Develop. Recapture. Open the h-file.",
+      "accent": "gold",
+      "duration": 24.75,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R b KQkq - 2 6",
+            "lastMove": {
+              "from": "g1",
+              "to": "f3"
+            },
+            "highlights": [
+              {
+                "square": "f3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "6.Ngf3"
+          },
+          {
+            "at": 4.31,
+            "fen": "r1bqk2r/pp3ppp/2nbpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq - 3 7",
+            "lastMove": {
+              "from": "f8",
+              "to": "d6"
+            },
+            "highlights": [
+              {
+                "square": "d6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f4",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d6",
+                "to": "f4",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "6...Bd6",
+            "stamp": "ATTACK"
+          },
+          {
+            "at": 8.13,
+            "fen": "r1bqk2r/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R b KQkq - 4 7",
+            "lastMove": {
+              "from": "f4",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7.Bg3",
+            "stamp": "STEP BACK"
+          },
+          {
+            "at": 11.86,
+            "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQ - 5 8",
+            "lastMove": {
+              "from": "e8",
+              "to": "g8"
+            },
+            "highlights": [
+              {
+                "square": "g8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f8",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "7...O-O",
+            "stamp": "CASTLED"
+          },
+          {
+            "at": 15.35,
+            "fen": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R b KQ - 6 8",
+            "lastMove": {
+              "from": "f1",
+              "to": "d3"
+            },
+            "highlights": [
+              {
+                "square": "d3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d3",
+                "to": "h7",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "8.Bd3",
+            "stamp": "TARGET H7"
+          },
+          {
+            "at": 18,
+            "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNb1/PP1N1PPP/R2QK2R w KQ - 0 9",
+            "lastMove": {
+              "from": "d6",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "8...Bxg3",
+            "stamp": "TRADE"
+          },
+          {
+            "at": 20.15,
+            "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ - 0 9",
+            "lastMove": {
+              "from": "h2",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "9.hxg3",
+            "stamp": "H-FILE OPEN"
+          }
+        ],
+        "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ - 0 9"
+      },
+      "captions": [
+        {
+          "text": "Rule two: finish development, and handle the bishop trade.",
+          "at": 0.15
+        },
+        {
+          "text": "Black develops bishop to d6, attacking your bishop.",
+          "at": 4.39
+        },
+        {
+          "text": "Bishop steps back to g3, keeping the long diagonal.",
+          "at": 8.21
+        },
+        {
+          "text": "Black castles kingside, tucking the king away.",
+          "at": 11.94
+        },
+        {
+          "text": "Bishop to d3, aiming straight at h7.",
+          "at": 15.43
+        },
+        {
+          "text": "Black trades bishops on g3.",
+          "at": 18.08
+        },
+        {
+          "text": "Pawn takes g3, opening the h-file. That recapture is the key.",
+          "at": 20.23
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-04.wav"
+    },
+    {
+      "kicker": "RULE 3 · THE E5 OUTPOST",
+      "headline": "Knight to e5. Aim at h7.",
+      "accent": "green",
+      "duration": 25.45,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "green",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ - 0 9",
+            "lastMove": {
+              "from": "h2",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "9.hxg3",
+            "stamp": "AIM AT H7"
+          },
+          {
+            "at": 3.41,
+            "fen": "r1bq1rk1/pp3pp1/2n1pn1p/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ - 0 10",
+            "lastMove": {
+              "from": "h7",
+              "to": "h6"
+            },
+            "highlights": [
+              {
+                "square": "h6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h7",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "h1",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "9...h6",
+            "stamp": "COVER H7"
+          },
+          {
+            "at": 8.11,
+            "fen": "r1bq1rk1/pp3pp1/2n1pn1p/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 1 10",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "g3",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "f7",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "10.Ne5",
+            "stamp": "OUTPOST"
+          },
+          {
+            "at": 12.82,
+            "fen": "r1bq1rk1/pp1n1pp1/2n1p2p/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 2 11",
+            "lastMove": {
+              "from": "f6",
+              "to": "d7"
+            },
+            "highlights": [
+              {
+                "square": "d7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "e5",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d7",
+                "to": "e5",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "10...Nd7",
+            "stamp": "CHALLENGE"
+          },
+          {
+            "at": 16.7,
+            "fen": "r1bq1rk1/pp1N1pp1/2n1p2p/2pp4/3P4/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 0 11",
+            "lastMove": {
+              "from": "e5",
+              "to": "d7"
+            },
+            "highlights": [
+              {
+                "square": "d7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "11.Nxd7",
+            "stamp": "TRADE"
+          },
+          {
+            "at": 19.05,
+            "fen": "r2q1rk1/pp1b1pp1/2n1p2p/2pp4/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 0 12",
+            "lastMove": {
+              "from": "c8",
+              "to": "d7"
+            },
+            "highlights": [
+              {
+                "square": "d7",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "11...Bxd7"
+          },
+          {
+            "at": 21.21,
+            "fen": "r2q1rk1/pp1b1pp1/2n1p2p/2Pp4/8/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 0 12",
+            "lastMove": {
+              "from": "d4",
+              "to": "c5"
+            },
+            "highlights": [
+              {
+                "square": "c5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "12.dxc5",
+            "stamp": "BALANCED"
+          }
+        ],
+        "fen": "r2q1rk1/pp1b1pp1/2n1p2p/2Pp4/8/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 0 12"
+      },
+      "captions": [
+        {
+          "text": "Rule three: put a knight on e5, and aim at h7.",
+          "at": 0.15
+        },
+        {
+          "text": "Black’s safest move is h6, covering h7 before it is attacked.",
+          "at": 3.49
+        },
+        {
+          "text": "Now White jumps to e5, supported by the d4 pawn and g3 bishop.",
+          "at": 8.19
+        },
+        {
+          "text": "Black challenges the outpost with knight to d7.",
+          "at": 12.9
+        },
+        {
+          "text": "White trades knights on d7.",
+          "at": 16.78
+        },
+        {
+          "text": "Bishop recaptures on d7.",
+          "at": 19.13
+        },
+        {
+          "text": "White takes the c5 pawn, and the game is balanced.",
+          "at": 21.29
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-05.wav"
+    },
+    {
+      "kicker": "THE TRAP · 9...B6?",
+      "headline": "The h-file trap",
+      "accent": "red",
+      "duration": 4.68,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "9...b6?",
+            "tone": "red",
+            "size": 74
+          },
+          {
+            "text": "11...Nd7??",
+            "tone": "red",
+            "size": 74
+          }
+        ],
+        "sub": "Mate in five after 12.Bxh7+!"
+      },
+      "captions": [
+        {
+          "text": "One natural pawn move, and one knight retreat, are enough for checkmate.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-06.wav"
+    },
+    {
+      "kicker": "THE TRAP · 9...B6?",
+      "headline": "The h-file mate",
+      "accent": "red",
+      "duration": 48.95,
+      "visual": {
+        "type": "chess",
+        "orientation": "white",
+        "players": {
+          "top": {
+            "name": "Black"
+          },
+          "bottom": {
+            "name": "White"
+          }
+        },
+        "moveTone": "gold",
+        "stampTone": "red",
+        "frames": [
+          {
+            "at": 0,
+            "fen": "r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ - 0 9",
+            "lastMove": {
+              "from": "h2",
+              "to": "g3"
+            },
+            "highlights": [
+              {
+                "square": "g3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "9.hxg3",
+            "stamp": "AIM AT H7"
+          },
+          {
+            "at": 4.96,
+            "fen": "r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ - 0 10",
+            "lastMove": {
+              "from": "b7",
+              "to": "b6"
+            },
+            "highlights": [
+              {
+                "square": "b6",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "9...b6",
+            "stamp": "?!"
+          },
+          {
+            "at": 9.31,
+            "fen": "r1bq1rk1/p4ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 1 10",
+            "lastMove": {
+              "from": "f3",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "d4",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "g3",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "f7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "f7",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "10.Ne5",
+            "stamp": "OUTPOST"
+          },
+          {
+            "at": 12.41,
+            "fen": "r1bq1rk1/p4ppp/1p2pn2/2ppn3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 0 11",
+            "lastMove": {
+              "from": "c6",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "10...Nxe5",
+            "stamp": "TRADE"
+          },
+          {
+            "at": 16.05,
+            "fen": "r1bq1rk1/p4ppp/1p2pn2/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 0 11",
+            "lastMove": {
+              "from": "d4",
+              "to": "e5"
+            },
+            "highlights": [
+              {
+                "square": "e5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "f6",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "e5",
+                "to": "f6",
+                "tone": "red",
+                "width": 12
+              }
+            ],
+            "moveLabel": "11.dxe5",
+            "stamp": "ATTACK"
+          },
+          {
+            "at": 19.34,
+            "fen": "r1bq1rk1/p2n1ppp/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 1 12",
+            "lastMove": {
+              "from": "f6",
+              "to": "d7"
+            },
+            "highlights": [
+              {
+                "square": "d7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "11...Nd7",
+            "stamp": "H7 WEAK"
+          },
+          {
+            "at": 24.22,
+            "fen": "r1bq1rk1/p2n1ppB/1p2p3/2ppP3/8/2P1P1P1/PP1N1PP1/R2QK2R b KQ - 0 12",
+            "lastMove": {
+              "from": "d3",
+              "to": "h7"
+            },
+            "highlights": [
+              {
+                "square": "h7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "h1",
+                "tone": "gold",
+                "kind": "ring"
+              },
+              {
+                "square": "d3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h7",
+                "to": "g8",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "12.Bxh7+",
+            "stamp": "CHECK"
+          },
+          {
+            "at": 28.67,
+            "fen": "r1bq1r1k/p2n1ppB/1p2p3/2ppP3/8/2P1P1P1/PP1N1PP1/R2QK2R w KQ - 1 13",
+            "lastMove": {
+              "from": "g8",
+              "to": "h8"
+            },
+            "highlights": [
+              {
+                "square": "h8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h7",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h7",
+                "tone": "gold",
+                "width": 11
+              }
+            ],
+            "moveLabel": "12...Kh8",
+            "stamp": "FORCED"
+          },
+          {
+            "at": 30.7,
+            "fen": "r1bq1r1k/p2n1pp1/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK2R b KQ - 2 13",
+            "lastMove": {
+              "from": "h7",
+              "to": "d3"
+            },
+            "highlights": [
+              {
+                "square": "d3",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h1",
+                "to": "h8",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "13.Bd3+",
+            "stamp": "DISCOVERED CHECK"
+          },
+          {
+            "at": 35.05,
+            "fen": "r1bq1rk1/p2n1pp1/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 3 14",
+            "lastMove": {
+              "from": "h8",
+              "to": "g8"
+            },
+            "highlights": [
+              {
+                "square": "g8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "13...Kg8",
+            "stamp": "FORCED"
+          },
+          {
+            "at": 37.44,
+            "fen": "r1bq1rkR/p2n1pp1/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK3 b Q - 4 14",
+            "lastMove": {
+              "from": "h1",
+              "to": "h8"
+            },
+            "highlights": [
+              {
+                "square": "h8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h8",
+                "to": "g8",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "14.Rh8+",
+            "stamp": "ROOK SACRIFICE"
+          },
+          {
+            "at": 40.55,
+            "fen": "r1bq1r1k/p2n1pp1/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R2QK3 w Q - 0 15",
+            "lastMove": {
+              "from": "g8",
+              "to": "h8"
+            },
+            "highlights": [
+              {
+                "square": "h8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g8",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "14...Kxh8",
+            "stamp": "FORCED"
+          },
+          {
+            "at": 42.85,
+            "fen": "r1bq1r1k/p2n1pp1/1p2p3/2ppP2Q/8/2PBP1P1/PP1N1PP1/R3K3 b Q - 1 15",
+            "lastMove": {
+              "from": "d1",
+              "to": "h5"
+            },
+            "highlights": [
+              {
+                "square": "h5",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "h5",
+                "to": "h8",
+                "tone": "red",
+                "width": 13
+              }
+            ],
+            "moveLabel": "15.Qh5+",
+            "stamp": "CHECK"
+          },
+          {
+            "at": 44.44,
+            "fen": "r1bq1rk1/p2n1pp1/1p2p3/2ppP2Q/8/2PBP1P1/PP1N1PP1/R3K3 w Q - 2 16",
+            "lastMove": {
+              "from": "h8",
+              "to": "g8"
+            },
+            "highlights": [
+              {
+                "square": "g8",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "h8",
+                "tone": "red",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [],
+            "moveLabel": "15...Kg8",
+            "stamp": "FORCED"
+          },
+          {
+            "at": 46.65,
+            "fen": "r1bq1rk1/p2n1ppQ/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R3K3 b Q - 3 16",
+            "lastMove": {
+              "from": "h5",
+              "to": "h7"
+            },
+            "highlights": [
+              {
+                "square": "h7",
+                "tone": "green",
+                "kind": "fill"
+              },
+              {
+                "square": "g8",
+                "tone": "red",
+                "kind": "ring"
+              },
+              {
+                "square": "d3",
+                "tone": "gold",
+                "kind": "ring"
+              }
+            ],
+            "arrows": [
+              {
+                "from": "d3",
+                "to": "h7",
+                "tone": "gold",
+                "width": 10
+              }
+            ],
+            "moveLabel": "16.Qh7#",
+            "stamp": "CHECKMATE"
+          }
+        ],
+        "fen": "r1bq1rk1/p2n1ppQ/1p2p3/2ppP3/8/2PBP1P1/PP1N1PP1/R3K3 b Q - 3 16"
+      },
+      "captions": [
+        {
+          "text": "Now watch what happens if Black ignores the h-file and plays b6.",
+          "at": 0.15
+        },
+        {
+          "text": "Pawn to b6 looks natural, but it ignores the danger on h7.",
+          "at": 5.04
+        },
+        {
+          "text": "Knight to e5 offers a trade and eyes f7.",
+          "at": 9.39
+        },
+        {
+          "text": "Black accepts the trade with knight takes e5.",
+          "at": 12.49
+        },
+        {
+          "text": "Pawn takes e5, attacking the knight on f6.",
+          "at": 16.13
+        },
+        {
+          "text": "The knight retreats to d7, leaving h7 defended only by the king.",
+          "at": 19.42
+        },
+        {
+          "text": "Bishop takes h7, check! The rook on h1 protects the bishop.",
+          "at": 24.3
+        },
+        {
+          "text": "The king is forced to h8.",
+          "at": 28.75
+        },
+        {
+          "text": "Bishop steps back to d3: discovered check from the rook!",
+          "at": 30.78
+        },
+        {
+          "text": "The king is forced back to g8.",
+          "at": 35.13
+        },
+        {
+          "text": "Rook to h8! A rook sacrifice with check.",
+          "at": 37.52
+        },
+        {
+          "text": "King takes the rook. Forced.",
+          "at": 40.63
+        },
+        {
+          "text": "Queen to h5, check!",
+          "at": 42.93
+        },
+        {
+          "text": "King to g8 is the only move.",
+          "at": 44.52
+        },
+        {
+          "text": "Queen to h7. Checkmate!",
+          "at": 46.73
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-07.wav"
+    },
+    {
+      "kicker": "THE SAFE ANSWER",
+      "headline": "Cover h7 first.",
+      "accent": "green",
+      "duration": 10.48,
+      "visual": {
+        "type": "quote",
+        "lines": [
+          {
+            "text": "9...h6!",
+            "tone": "green",
+            "size": 78
+          },
+          {
+            "text": "10.Ne5 Nd7",
+            "tone": "white",
+            "size": 62
+          }
+        ],
+        "sub": "Cover h7 first. Then challenge e5."
+      },
+      "captions": [
+        {
+          "text": "So what is the safe answer? After the bishop trade, play h6 before anything else.",
+          "at": 0.15
+        },
+        {
+          "text": "Then challenge the knight with d7, and the game stays balanced.",
+          "at": 5.71
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-08.wav"
+    },
+    {
+      "kicker": "3 RULES + 1 TRAP",
+      "headline": "The London System checklist",
+      "accent": "gold",
+      "duration": 13.85,
+      "visual": {
+        "type": "checklist",
+        "header": "LONDON SYSTEM CHECKLIST",
+        "items": [
+          {
+            "text": "Triangle: d4, c3, e3, and Nd2",
+            "tone": "green"
+          },
+          {
+            "text": "Bishop out before e3; step to g3",
+            "tone": "gold"
+          },
+          {
+            "text": "Recapture hxg3 to open the h-file",
+            "tone": "blue"
+          },
+          {
+            "text": "Trap: 9...b6? 10.Ne5! and 11...Nd7??",
+            "tone": "red"
+          }
+        ]
+      },
+      "captions": [
+        {
+          "text": "Remember the pattern: build the triangle, develop the bishop, and open the h-file.",
+          "at": 0.15
+        },
+        {
+          "text": "Which London idea slips your mind most: the triangle, bishop to g3, or the h-file attack? Tell me below.",
+          "at": 6.2
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-09.wav"
+    },
+    {
+      "headline": "",
+      "accent": "green",
+      "duration": 3.96,
+      "visual": {
+        "type": "outro",
+        "handle": "@boringcents",
+        "topics": [
+          "London System",
+          "Chess Openings",
+          "Beginner Chess"
+        ],
+        "followText": "Follow for more beginner chess"
+      },
+      "captions": [
+        {
+          "text": "Follow for more beginner chess.",
+          "at": 0.15
+        }
+      ],
+      "voiceover": "audio/chess-london/scene-10.wav"
+    }
+  ]
+}

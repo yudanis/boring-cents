@@ -1,0 +1,40 @@
+[Event "London System — Beginner Lesson"]
+[Site "Boring Cents"]
+[Date "2026.12.28"]
+[Round "1"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[ECO "D02"]
+[Opening "London System"]
+[Annotator "Boring Cents"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 Bxg3 9. hxg3 *
+
+[Event "London System — Safe ...h6 Line"]
+[Site "Boring Cents"]
+[Date "2026.12.28"]
+[Round "2"]
+[White "White"]
+[Black "Black"]
+[Result "*"]
+[ECO "D02"]
+[Opening "London System"]
+[Variation "Safe ...h6"]
+[Annotator "Boring Cents"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 Bxg3 9. hxg3 h6 10. Ne5 Nd7 11. Nxd7 Bxd7 12. dxc5 *
+
+[Event "London System — The h-file Trap"]
+[Site "Boring Cents"]
+[Date "2026.12.28"]
+[Round "3"]
+[White "White"]
+[Black "Black"]
+[Result "1-0"]
+[ECO "D02"]
+[Opening "London System"]
+[Variation "h-file Trap"]
+[Annotator "Boring Cents"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 Bxg3 9. hxg3 b6 10. Ne5 Nxe5 11. dxe5 Nd7 12. Bxh7+ Kh8 13. Bd3+ Kg8 14. Rh8+ Kxh8 15. Qh5+ Kg8 16. Qh7# 1-0
