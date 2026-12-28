@@ -36,10 +36,10 @@ const fmtDateTime = (iso) => {
 };
 
 const DEFAULT_FORMATS = [
-  {id: 'contrast', label: 'Two-mindset story', hint: 'Broke mindset vs. wealthy mindset — same paycheck, different money habits.'},
-  {id: 'mistake', label: 'Mistake → Fix', hint: 'Name the everyday money mistake adults make, then show the simple fix.'},
-  {id: 'system', label: '3-step system', hint: 'A repeatable framework for adults: save first, split your paycheck, automate the rest.'},
-  {id: 'myth', label: 'Myth vs. Truth', hint: 'Bust a common money belief adults hold.'},
+  {id: 'system', label: '3-step system', hint: 'Give a simple repeatable framework in three clear steps.'},
+  {id: 'mistake', label: 'Mistake → Fix', hint: 'Name the common mistake, then show the simple fix.'},
+  {id: 'myth', label: 'Myth vs. Truth', hint: 'Bust a common belief and replace it with what actually works.'},
+  {id: 'contrast', label: 'Comparison', hint: 'Compare two approaches side by side — most people vs. what works.'},
 ];
 
 const STARTER_NICHES = [
@@ -62,7 +62,7 @@ const state = {
   bookResearch: null,
   quoteResearch: null,
   researchSource: 'video',
-  sourceQueries: {video: 'money habits for adults', book: '', quote: ''},
+  sourceQueries: {video: '', book: '', quote: ''},
   suggestions: {video: [], book: [], quote: []},
   suggestionOffsets: {video: 0, book: 0, quote: 0},
   rankingTopics: [],
@@ -81,7 +81,7 @@ const state = {
 
 const LS = {
   activeNiche: 'bc.activeNiche.v1',
-  brief: 'bc.brief.v2',
+  brief: 'bc.brief.v3',
   preset: 'bc.preset.v1',
   personal: 'bc.personal.v1',
   inspirations: 'bc.inspirations.v1',
@@ -94,59 +94,13 @@ const BRIEF_FIELDS = {
   idea: '#cIdea',
   headline: '#cHeadline',
   format: '#cFormat',
-  item: '#cItem',
-  cost: '#cCost',
-  checkout: '#cCheckout',
-  statClaim: '#cStatClaim',
-  statSource: '#cStatSource',
-  statAge: '#cStatAge',
   takeaway: '#cTakeaway',
-  goalItem: '#cGoalItem',
-  goalAmount: '#cGoalAmount',
-  saveAmount: '#cSaveAmount',
-  bonusAmount: '#cBonusAmount',
-  outcomeMonths: '#cMonths',
   cta: '#cCta',
-  outroNarration: '#cOutro',
-  rankingTitle: '#rankTitle',
-  rankingCsv: '#rankCsv',
-  rankingCommentary: '#rankCommentary',
-  rankingDisclaimer: '#rankDisclaimer',
-  rankingUnit: '#rankUnit',
-  rankingMaxBars: '#rankMaxBars',
-  rankingDuration: '#rankDuration',
 };
 
-/* Story-detail fields auto-filled from the idea's topic preset. */
-const DETAIL_KEYS = [
-  'item',
-  'cost',
-  'checkout',
-  'statClaim',
-  'statSource',
-  'statAge',
-  'takeaway',
-  'goalItem',
-  'goalAmount',
-  'saveAmount',
-  'bonusAmount',
-  'outcomeMonths',
-];
-
-const DEFAULT_DETAILS = {
-  item: 'takeaway lunch',
-  cost: '12',
-  checkout: '18',
-  statClaim: 'Habits take about 66 days to stick',
-  statSource: 'University College London',
-  statAge: '10',
-  takeaway: 'Save first. Spend second.',
-  goalItem: 'weekend trip',
-  goalAmount: '120',
-  saveAmount: '25',
-  bonusAmount: '5',
-  outcomeMonths: '3',
-};
+/* Optional fields auto-filled from the idea's topic preset (kept generic). */
+const DETAIL_KEYS = ['takeaway'];
+const DEFAULT_DETAILS = {takeaway: ''};
 
 /* ------------------------------------------------------------------ */
 /* Utilities                                                           */
@@ -769,7 +723,7 @@ async function loadLatestResearch() {
 
 const SOURCE_UI = {
   video: {
-    placeholder: 'e.g. money habits for adults',
+    placeholder: 'e.g. chess openings for beginners',
     label: 'Research videos',
     loadingTitle: 'Searching YouTube and scoring viral potential…',
     loadingHint:
@@ -1452,49 +1406,24 @@ function renderResearchSelectionBar() {
 async function regenerateFromPrimaryInspiration({navigate = false, announce = true} = {}) {
   const primary = primaryInspiration();
   if (!primary) return null;
-  const formatSelect = $('#cFormat');
-  if (formatSelect?.value === 'ranking') {
-    /* Keep the user's ranking race title + CSV; simply refresh the prompt with the new sources. */
-    renderInspirationChip();
-    if (navigate) showView('create');
-    const rankingResult = await refreshPromptFromInspiration();
-    if (rankingResult && announce) {
-      const n = state.inspirations.length;
-      toast(`Ranking prompt refreshed · ${n} inspiration source${n === 1 ? '' : 's'}`);
-    }
-    return {result: rankingResult, preset: null};
-  }
-  const sourceText = inspirationSourceText(primary) || 'Money habits';
-  $('#cIdea').value = sourceText;
+  const sourceText = inspirationSourceText(primary) || activeNiche()?.name || 'Video idea';
+  $('#cIdea').value = sourceText.slice(0, 160);
   $('#cHeadline').value = '';
+  const formatSelect = $('#cFormat');
   const guessed = guessFormat(sourceText);
-  if ([...formatSelect.options].some((o) => o.value === guessed)) {
+  if (formatSelect && [...formatSelect.options].some((o) => o.value === guessed)) {
     formatSelect.value = guessed;
-  }
-  /* Rewrite the primary source into an original Boring Cents angle, never a copy. */
-  try {
-    const suggested = await api('/api/preset', {method: 'POST', body: {idea: sourceText}});
-    if (suggested?.suggestedIdea) {
-      $('#cIdea').value = suggested.suggestedIdea.slice(0, 160);
-    }
-  } catch {
-    /* fall back to the source text + server-side title filtering */
   }
   saveBrief();
   updateFormatHint();
   renderInspirationChip();
   if (navigate) showView('create');
-  const preset = await syncPresetFromIdea({force: true});
   const result = await refreshPromptFromInspiration();
   if (result && announce) {
     const n = state.inspirations.length;
-    toast(
-      preset && preset.topic !== 'general'
-        ? `Niche prompt + video plan updated · ${n} source${n === 1 ? '' : 's'} · ${preset.label}`
-        : `Niche prompt + video plan updated · ${n} inspiration source${n === 1 ? '' : 's'}`,
-    );
+    toast(`Video prompt + plan updated · ${n} inspiration source${n === 1 ? '' : 's'}`);
   }
-  return {result, preset};
+  return {result, preset: null};
 }
 
 async function applySelectedInspirations() {
@@ -1896,66 +1825,21 @@ function loadAppliedPreset() {
   }
 }
 
-/** Apply the idea's topic preset (e.g. car buying) to the story details. */
-async function syncPresetFromIdea({force = false} = {}) {
-  const idea = $('#cIdea')?.value.trim();
-  if (!idea) return null;
-  if (!force && !detailsUntouched()) return null;
-  let preset = null;
-  try {
-    preset = await api('/api/preset', {method: 'POST', body: {idea}});
-  } catch {
-    return null;
-  }
-  if (!preset?.details) return null;
-  if (!force && !detailsUntouched()) return null;
-  setDetailFields(preset.details);
-  rememberPreset(preset.details);
-  if (preset.topic === 'motivation' || preset.topic === 'habits' || preset.topic === 'mindset') {
-    const formatSelect = $('#cFormat');
-    if (formatSelect && [...formatSelect.options].some((o) => o.value === 'system')) {
-      formatSelect.value = 'system';
-      updateFormatHint();
-    }
-  }
-  saveBrief();
-  return preset;
+/** The Generate form is now generic across niches — no money-habit presets. */
+async function syncPresetFromIdea() {
+  return null;
 }
 
 const normTitleKey = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-/** Replace a legacy copied inspiration title in the idea field with an original angle. */
+/** Generic Generate form: no automatic title rewrites. */
 async function migrateInspiredIdeaIfNeeded() {
-  const primary = primaryInspiration();
-  const sourceText = inspirationSourceText(primary);
-  const ideaEl = $('#cIdea');
-  if (!sourceText || !ideaEl) return false;
-  const current = ideaEl.value.trim();
-  if (!current || normTitleKey(current) !== normTitleKey(sourceText)) return false;
-  try {
-    const preset = await api('/api/preset', {method: 'POST', body: {idea: sourceText}});
-    if (preset?.suggestedIdea && normTitleKey(preset.suggestedIdea) !== normTitleKey(sourceText)) {
-      ideaEl.value = preset.suggestedIdea.slice(0, 160);
-      saveBrief();
-      return true;
-    }
-  } catch {
-    /* ignore */
-  }
   return false;
 }
 
-/** Reflect the exact normalised values the generator used back into the form. */
-function syncDetailsFromBrief(brief) {
-  if (!brief || typeof brief !== 'object') return;
-  const details = {};
-  for (const key of DETAIL_KEYS) {
-    if (brief[key] !== undefined && brief[key] !== null) details[key] = brief[key];
-  }
-  if (!Object.keys(details).length) return;
-  setDetailFields(details);
-  rememberPreset(details);
-  saveBrief();
+/** Keep user-entered optional fields exactly as typed. */
+function syncDetailsFromBrief() {
+  /* no-op: the generic generator handles defaults server-side */
 }
 
 /* ------------------------------------------------------------------ */
@@ -2143,7 +2027,7 @@ async function handleGenerateSubmit(event) {
     syncDetailsFromBrief(result.brief);
     renderGenerated(result);
     updateRenderView();
-    toast('Prompt + video plan ready');
+    toast('Video plan ready');
     const output = $('#generateOutput');
     if (window.innerWidth < 1080) {
       output.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -2164,9 +2048,9 @@ function sceneLabel(scene) {
   if (Array.isArray(v.lines) && v.lines.length) {
     return v.lines.map((l) => l.text).join(' ');
   }
-  if (v.type === 'outro') return 'Outro card & Subscribe button';
-  if (v.type === 'jar') return `${v.label || 'Savings jar'} — ${v.amountText || ''}`;
-  if (v.type === 'jars') return v.header || 'Money jars';
+  if (v.type === 'outro') return 'Outro card & follow button';
+  if (v.type === 'jar') return `${v.label || 'Jar'} — ${v.amountText || ''}`;
+  if (v.type === 'jars') return v.header || 'Jars';
   if (v.type === 'receipt') return v.title || 'Receipt';
   if (v.type === 'checklist') return v.header || 'Checklist';
   if (v.type === 'choice') return 'Quick quiz';
@@ -2280,8 +2164,9 @@ function renderGenerated(result) {
     if (labels.length) {
       inspiredNote.textContent = `Auto-adapted from ${labels.join(' + ')}`;
     } else {
-      inspiredNote.textContent =
-        'Select videos, books or quotes in Research → “Use as inspiration”, or add a personal source below to auto-adapt this prompt.';
+      inspiredNote.textContent = activeNiche()
+        ? `Built from the “${activeNiche().name}” niche — add inspiration sources in Research if you want more direction.`
+        : 'Create a niche in Step 1 or add inspiration sources in Research to adapt this prompt.';
     }
     }
     inspiredNote.classList.remove('hidden');

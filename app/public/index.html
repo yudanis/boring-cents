@@ -186,8 +186,8 @@
               id="rQuery"
               name="query"
               type="text"
-              value="money habits for adults"
-              placeholder="e.g. money habits for adults"
+              value=""
+              placeholder="e.g. chess openings for beginners"
               maxlength="120"
               autocomplete="off"
               required
@@ -377,11 +377,11 @@
       <section id="view-create" class="view" aria-labelledby="createTitle">
         <div class="view-head">
           <p class="eyebrow">Step 3 · Generate</p>
-          <h1 id="createTitle">Turn an idea into a ready-to-render plan</h1>
+          <h1 id="createTitle">Turn a niche idea into a video plan</h1>
           <p class="lede">
-            No AI key needed. Write your angle — or pull one from Research — and get a reusable
-            <strong>niche prompt</strong>, title options, and a complete scene-by-scene money-habits
-            story.
+            No AI key needed. Pick an idea from your niche — or write your own — choose a simple
+            format, and get titles, hooks, a description, tags, and a complete scene-by-scene
+            script ready to render.
           </p>
         </div>
 
@@ -397,23 +397,22 @@
             </div>
 
             <div class="field" id="ideaField">
-              <label for="cIdea">Video idea / niche angle</label>
+              <label for="cIdea">Video idea</label>
               <textarea
                 id="cIdea"
                 rows="3"
                 maxlength="160"
-                placeholder="Why your paycheck disappears by Friday"
+                placeholder="e.g. 3 mistakes beginners make in chess openings"
                 required
-              >Why your paycheck disappears by Friday</textarea>
+              ></textarea>
               <p class="hint">
-                One clear promise — pick an idea in Niche or write your own. This becomes the
-                episode title and prompt topic.
+                Pick an idea in the Niche tab or type your own. One clear promise works best.
               </p>
             </div>
 
             <div class="field-row">
               <div class="field">
-                <label for="cFormat">Story format</label>
+                <label for="cFormat">Video format</label>
                 <select id="cFormat"></select>
               </div>
               <div class="field" id="headlineField">
@@ -422,7 +421,7 @@
                   id="cHeadline"
                   type="text"
                   maxlength="70"
-                  placeholder="Auto from format"
+                  placeholder="Auto from your idea"
                   autocomplete="off"
                 />
               </div>
@@ -431,359 +430,50 @@
 
             <div id="inspirationChip" class="inspiration hidden"></div>
 
-            <div id="rankingPanel" class="ranking-panel hidden">
-              <div class="ranking-head">
-                <span class="mini-label">Ranking race · bar-chart race data</span>
-                <p class="hint">
-                  Light-theme animated bar chart with ranked bars, flags, an animated year counter
-                  and side commentary — set to a built-in viral-style background beat instead of
-                  voiceover. First CSV row = headers: <code>name, flag, color</code> then one
-                  column per year. <code>flag</code> can be a 2-letter code (e.g. US), emoji or
-                  image URL.
-                </p>
-              </div>
-              <div class="ranking-topics">
-                <div class="suggestions-head">
-                  <div>
-                    <span class="mini-label">Topic ideas — click one to fetch online data automatically</span>
-                    <p class="hint">
-                      Pick an idea and the app pulls real World Bank data, then fills the title,
-                      CSV, commentary and source below.
-                    </p>
-                  </div>
-                </div>
-                <div id="rankingTopicChips" class="suggestion-chips"></div>
-                <div class="custom-topic-row">
-                  <input
-                    id="customTopicInput"
-                    type="text"
-                    maxlength="90"
-                    placeholder="Or type your own topic: military spending, tourism arrivals, renewable energy…"
-                    autocomplete="off"
-                  />
-                  <button id="customTopicBtn" class="btn primary-ghost small" type="button">
-                    Get data
-                  </button>
-                </div>
-                <p id="customTopicMatch" class="hint custom-topic-match hidden"></p>
-                <div id="topicFetchError" class="alert error hidden" role="alert"></div>
-              </div>
-
-              <details class="wb-fetch">
-                <summary class="wb-head">
-                  <span class="mini-label">Get data automatically · World Bank Open Data (free, no key)</span>
-                  <p class="hint">
-                    Click to fetch real economic / demographic data — it fills the title, CSV,
-                    commentary and source. World Bank does <strong>not</strong> have chess, sports
-                    or company stats, so for those topics paste your own CSV above.
-                  </p>
-                </summary>
-                <div class="wb-body">
-                  <p class="hint wb-note">
-                    Pick an indicator, country group and years, then fetch. This replaces the CSV,
-                    title, commentary and disclaimer below — everything stays editable.
-                  </p>
-                  <div class="details-grid">
-                  <div class="field">
-                    <label for="wbIndicator">Indicator</label>
-                    <select id="wbIndicator">
-                      <option value="NY.GDP.MKTP.CD" selected>GDP (current US$, billions)</option>
-                      <option value="NY.GDP.PCAP.CD">GDP per capita (current US$)</option>
-                      <option value="SP.POP.TOTL">Population</option>
-                      <option value="FP.CPI.TOTL.ZG">Inflation (annual %)</option>
-                      <option value="NY.GNS.ICTR.ZS">Gross savings (% of GDP)</option>
-                      <option value="GC.DOD.TOTL.GD.ZS">Central government debt (% of GDP)</option>
-                      <option value="BX.TRF.PWKR.CD.DT">Personal remittances received (US$ billions)</option>
-                      <option value="BX.KLT.DINV.CD.WD">Foreign direct investment, net inflows (US$ billions)</option>
-                      <option value="CM.MKT.LCAP.GD.ZS">Stock market capitalization (% of GDP)</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="wbPreset">Country group</label>
-                    <select id="wbPreset">
-                      <option value="USA,CHN,JPN,DEU,IND,GBR,FRA,ITA,CAN,BRA" selected>Top 10 economies</option>
-                      <option value="USA,JPN,DEU,GBR,FRA,ITA,CAN">G7</option>
-                      <option value="BRA,RUS,IND,CHN,ZAF">BRICS</option>
-                      <option value="CHN,JPN,IND,KOR,IDN,THA,VNM,MYS,PHL,SGP">Asia</option>
-                      <option value="IDN,THA,VNM,MYS,PHL,SGP,KHM,LAO,MMR">ASEAN</option>
-                      <option value="DEU,GBR,FRA,ITA,ESP,NLD,POL,CHE,SWE,NOR">Europe</option>
-                    </select>
-                  </div>
-                  <div class="field full">
-                    <label for="wbCountries">Country codes (World Bank ISO3, comma-separated)</label>
-                    <input
-                      id="wbCountries"
-                      type="text"
-                      value="USA,CHN,JPN,DEU,IND,GBR,FRA,ITA,CAN,BRA"
-                      placeholder="USA, CHN, JPN, DEU, IND"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                  </div>
-                  <div class="field">
-                    <label for="wbStart">From year</label>
-                    <input id="wbStart" type="number" min="1960" max="2100" value="1990" />
-                  </div>
-                  <div class="field">
-                    <label for="wbEnd">To year</label>
-                    <input id="wbEnd" type="number" min="1960" max="2100" value="2024" />
-                  </div>
-                  <div class="field">
-                    <label for="wbYearCount">Year columns</label>
-                    <select id="wbYearCount">
-                      <option value="5">5 columns</option>
-                      <option value="6">6 columns</option>
-                      <option value="7">7 columns</option>
-                      <option value="8" selected>8 columns</option>
-                      <option value="9">9 columns</option>
-                      <option value="10">10 columns</option>
-                      <option value="12">12 columns</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="wbCustom">Custom indicator code <span class="optional">optional</span></label>
-                    <input
-                      id="wbCustom"
-                      type="text"
-                      maxlength="40"
-                      placeholder="overrides select, e.g. NY.GDP.MKTP.CD"
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                  </div>
-                  <div class="field full wb-actions">
-                    <button id="wbFetchBtn" class="btn primary-ghost" type="button">
-                      <span class="btn-label">Fetch World Bank data → fill CSV</span>
-                    </button>
-                    <p id="wbHint" class="hint">
-                      Real data from api.worldbank.org — only economic/demographic indicators.
-                    </p>
-                  </div>
-                </div>
-                </div>
-                <div id="wbError" class="alert error hidden" role="alert"></div>
-              </details>
-
-              <div class="field rank-order-1">
-                <label for="rankTitle">Video title (top of video)</label>
-                <input
-                  id="rankTitle"
-                  type="text"
-                  maxlength="120"
-                  value="Countries With the Most Chess Grandmasters (1950–2026)"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="field rank-order-2">
-                <label for="rankCsv">Data CSV</label>
-                <textarea id="rankCsv" rows="11" spellcheck="false">name,flag,color,1950,1960,1970,1981,1990,2000,2010,2020,2026
-Soviet Union,☭,#c9a227,8,22,44,70,88,104,116,124,130
-Yugoslavia,🇷🇸,#d9534f,3,10,20,37,42,46,49,51,52
-United States,US,#4f7cac,4,9,13,18,34,58,86,112,138
-Hungary,HU,#6b3fa0,5,9,13,16,19,22,25,28,31
-Germany,DE,#7cb342,4,7,9,10,14,22,30,38,45
-Bulgaria,BG,#d65fa5,2,5,7,9,11,13,15,17,19
-Argentina,AR,#8d5b3e,2,5,7,9,11,13,15,17,19
-Czechoslovakia,CZ,#4b9aa6,3,6,8,9,10,10,10,10,10
-England,GB,#3d7a4c,1,3,5,6,8,10,13,16,19
-Spain,ES,#c95b7b,0,1,2,4,6,10,15,21,27
-Netherlands,NL,#8e2f45,0,1,2,4,6,8,10,12,14
-Cuba,CU,#274b8f,0,1,2,4,5,6,7,8,9
-East Germany,DE,#9b7fc7,0,1,2,4,4,4,4,4,4</textarea>
-              </div>
-              <div class="field-row rank-order-3">
-                <div class="field">
-                  <label for="rankDuration">Duration (seconds)</label>
-                  <input id="rankDuration" type="number" min="10" max="120" value="32" />
-                </div>
-                <div class="field">
-                  <label for="rankMaxBars">Bars shown</label>
-                  <input id="rankMaxBars" type="number" min="3" max="15" value="12" />
-                </div>
-                <div class="field">
-                  <label for="rankUnit">Value suffix <span class="optional">optional</span></label>
-                  <input id="rankUnit" type="text" maxlength="20" placeholder="e.g. GMs" />
-                </div>
-              </div>
-              <div class="field rank-order-4">
-                <label for="rankCommentary">Commentary lines <span class="optional">optional</span></label>
-                <textarea id="rankCommentary" rows="5" spellcheck="false" placeholder="1950: The Soviet Union dominates the early list.&#10;1981: Hungary and Yugoslavia chase the Soviet giants.">1950: The Soviet Union dominates the early grandmaster list.
-1970: The Soviet lead is widening fast.
-1981: Hungary and Yugoslavia chase the Soviet giants.
-2000: The United States starts closing the gap.
-2026: The United States has become the new number one.</textarea>
-                <p class="hint">
-                  One per line as <code>YEAR: text</code>. Leave empty to auto-generate from the
-                  data. These lines also become the narration.
-                </p>
-              </div>
-              <div class="field rank-order-5">
-                <label for="rankDisclaimer">Bottom disclaimer / source</label>
-                <input
-                  id="rankDisclaimer"
-                  type="text"
-                  maxlength="240"
-                  value="Illustrative sample data — replace with your own sourced figures. Counts are totals over time."
-                />
-              </div>
-            </div>
-
-            <div class="personal-block" id="personalBlock">
-              <div class="personal-head">
-                <div>
-                  <span class="mini-label">Beyond YouTube · book, article, podcast or personal story</span>
-                  <p class="hint">
-                    Optional: add your own source and the niche prompt will draw on it too — an
-                    original angle, not a copy of a video.
-                  </p>
-                </div>
-                <button id="clearPersonalBtn" class="btn ghost small hidden" type="button">
-                  Clear
-                </button>
-              </div>
-              <div class="details-grid">
-                <div class="field">
-                  <label for="pSourceType">Source type</label>
-                  <select id="pSourceType">
-                    <option value="book">Book</option>
-                    <option value="article">Article / newsletter</option>
-                    <option value="podcast">Podcast / talk</option>
-                    <option value="personal">Personal story</option>
-                    <option value="quote">Quote / idea</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="pSourceTitle">Title / source name</label>
-                  <input
-                    id="pSourceTitle"
-                    type="text"
-                    maxlength="80"
-                    placeholder="e.g. Atomic Habits"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="field full">
-                  <label for="pSourceAuthor">Author / creator <span class="optional">optional</span></label>
-                  <input
-                    id="pSourceAuthor"
-                    type="text"
-                    maxlength="80"
-                    placeholder="e.g. James Clear"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="field full">
-                  <label for="pSourceNote">Key idea, short quote or personal story</label>
-                  <textarea
-                    id="pSourceNote"
-                    rows="2"
-                    maxlength="500"
-                    placeholder="What struck you? The insight, lesson, or moment you want to turn into a money-habit video."
-                  ></textarea>
-                </div>
-              </div>
-            </div>
-
             <details class="advanced" id="detailsBox">
-              <summary>Story details <span>used in the script &amp; visuals</span></summary>
+              <summary>Optional script details <span>takeaway &amp; ending line</span></summary>
               <div class="details-grid">
-                <div class="field">
-                  <label for="cItem">Everyday item</label>
-                  <input id="cItem" type="text" value="takeaway lunch" maxlength="30" />
-                </div>
-                <div class="field">
-                  <label for="cCost">Item cost ($)</label>
-                  <input id="cCost" type="number" value="12" min="1" max="9999" step="1" />
-                </div>
-                <div class="field">
-                  <label for="cCheckout">Checkout total ($)</label>
-                  <input id="cCheckout" type="number" value="18" min="1" max="99999" step="1" />
-                </div>
-                <div class="field">
-                  <label for="cStatAge">Habit window (weeks on chart)</label>
-                  <input id="cStatAge" type="number" value="10" min="3" max="12" step="1" />
-                </div>
                 <div class="field full">
-                  <label for="cStatClaim">Key stat / claim</label>
+                  <label for="cTakeaway">Key takeaway <span class="optional">optional</span></label>
                   <input
-                    id="cStatClaim"
+                    id="cTakeaway"
                     type="text"
-                    value="Habits take about 66 days to stick"
                     maxlength="90"
+                    placeholder="Auto from your niche angle"
+                    autocomplete="off"
                   />
                 </div>
                 <div class="field full">
-                  <label for="cStatSource">Source / kicker</label>
-                  <input
-                    id="cStatSource"
-                    type="text"
-                    value="University College London"
-                    maxlength="70"
-                  />
-                </div>
-                <div class="field full">
-                  <label for="cTakeaway">Takeaway</label>
-                  <input id="cTakeaway" type="text" value="Save first. Spend second." maxlength="90" />
-                </div>
-                <div class="field">
-                  <label for="cGoalItem">Savings goal item</label>
-                  <input id="cGoalItem" type="text" value="weekend trip" maxlength="30" />
-                </div>
-                <div class="field">
-                  <label for="cGoalAmount">Goal amount ($)</label>
-                  <input id="cGoalAmount" type="number" value="120" min="1" max="99999" />
-                </div>
-                <div class="field">
-                  <label for="cSaveAmount">Habit / save jar amount ($)</label>
-                  <input id="cSaveAmount" type="number" value="25" min="1" max="99999" />
-                </div>
-                <div class="field">
-                  <label for="cBonusAmount">Savings bonus ($)</label>
-                  <input id="cBonusAmount" type="number" value="5" min="1" max="99999" />
-                </div>
-                <div class="field">
-                  <label for="cMonths">Months to goal</label>
-                  <input id="cMonths" type="number" value="3" min="1" max="36" />
-                </div>
-                <div class="field">
-                  <label for="cCta">Outro button text</label>
+                  <label for="cCta">Ending call-to-action <span class="optional">optional</span></label>
                   <input
                     id="cCta"
                     type="text"
-                    value="Subscribe for daily money lessons"
                     maxlength="60"
-                  />
-                </div>
-                <div class="field full">
-                  <label for="cOutro">Outro narration (spoken)</label>
-                  <input
-                    id="cOutro"
-                    type="text"
-                    value="Subscribe for simple money habits that stick."
-                    maxlength="110"
+                    placeholder="Auto: Follow for more … tips"
+                    autocomplete="off"
                   />
                 </div>
               </div>
             </details>
 
             <button id="generateBtn" class="btn primary wide" type="submit">
-              <span class="btn-label">Generate niche prompt + video plan</span>
+              <span class="btn-label">Generate video plan</span>
             </button>
           </form>
 
           <div class="output-col">
             <div id="generateEmpty" class="card empty-card">
               <div class="empty-icon" aria-hidden="true">✦</div>
-              <h3>Your prompt &amp; video plan will appear here</h3>
+              <h3>Your video plan will appear here</h3>
               <p>
-                Tweak the idea, pick a format, and click <strong>Generate</strong>. You’ll get a
-                niche prompt you can reuse anywhere, plus a full Boring Cents episode ready to
+                Pick an idea, choose a format, and click <strong>Generate</strong>. You’ll get
+                titles, hooks, a description, tags, and a full scene-by-scene script ready to
                 render.
               </p>
               <ul class="empty-list">
-                <li><span>1</span> A reusable niche prompt (copy &amp; paste into any AI tool)</li>
+                <li><span>1</span> A reusable video prompt</li>
                 <li><span>2</span> 5 title ideas, hooks, description &amp; tags</li>
-                <li><span>3</span> 18 scenes with visuals and word captions</li>
+                <li><span>3</span> A scene-by-scene plan with captions</li>
                 <li><span>4</span> One click to a voiced 9:16 MP4</li>
               </ul>
             </div>
@@ -792,10 +482,10 @@ East Germany,DE,#9b7fc7,0,1,2,4,4,4,4,4,4</textarea>
               <div class="card prompt-card">
                 <div class="card-head">
                   <div>
-                    <h3>Niche prompt</h3>
+                    <h3>Video prompt</h3>
                     <p class="hint">
-                      Copy this into any AI writer or video generator. It updates automatically
-                      from the inspired video you select in Research.
+                      A reusable brief for any writer or video tool. It updates from your niche and
+                      inspiration sources.
                     </p>
                     <p id="promptInspiredNote" class="hint prompt-inspired hidden"></p>
                   </div>

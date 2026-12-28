@@ -4,7 +4,7 @@ A simple local web app for creating short-form videos in any niche:
 
 1. **Niche** — create a niche (name, audience, optional angle) and get ready-to-shoot **video ideas** for it. Built-in idea generator, **no AI key needed**; optional AI ideas if you connect a provider.
 2. **Research** — optionally find videos with viral potential in that niche using the official YouTube Data API v3, plus books and quotes.
-3. **Generate** — turn a niche idea (or a research pick) into a reusable **niche prompt**, title/hook ideas, and a complete scene-by-scene video story. Non-money niches use a clean generic template; money-habit niches keep the original 18-scene Boring Cents blueprint.
+3. **Generate** — turn a niche idea (or a research pick) into a reusable **video prompt**, title/hook ideas, and a complete scene-by-scene video plan. The form is generic across niches — no money-habit-specific fields.
 4. **Render** — one click turns the story into a voiced, captioned 1080×1920 MP4 (Kokoro neural voiceover + Remotion engine behind the scenes).
 
 Everything runs on your computer. No accounts, no cloud build, no API key exposed to the browser.
@@ -72,37 +72,22 @@ Your key is stored only on this machine in `.data/settings.json` (git-ignored) a
 
 ### 3 · Generate tab
 
-Fill in the idea (comes pre-filled from Research if you picked a video), pick a **story format** and optionally open **Story details** to customise the item, prices, stat, goal, takeaway, CTA and outro narration.
+The Generate tab is a simple, general video-plan form that works for any niche:
 
-| Format | Angle |
-| --- | --- |
-| `Two-mindset story` | Broke mindset vs. wealthy mindset — same paycheck, different money habits. |
-| `Mistake → Fix` | Name the everyday money mistake adults make, then show the simple fix. |
-| `3-step system` | A repeatable framework for adults: save first, split your paycheck, automate the rest. |
-| `Myth vs. Truth` | Bust a common money belief adults hold. |
-| `Ranking race (bar chart)` | Light-theme animated bar-chart race: ranked colored bars with flags + values, large animated year counter, side commentary and bottom source/disclaimer. |
+- **Video idea** — comes from a niche idea card, Research inspiration, or your own words.
+- **Video format** — `3-step system`, `Mistake → Fix`, `Myth vs. Truth`, or `Comparison`. Each changes the script structure and visuals.
+- **Hook headline** — optional on-screen headline; auto-derived from the idea if left blank.
+- **Optional script details** — optional **Key takeaway** and **Ending call-to-action**; left blank, they default from the niche angle and niche name.
+- The **Active niche** bar shows the current niche and links back to Step 1 to change it.
 
-Default example: *"Why your paycheck disappears by Friday"* — a $12 takeaway lunch, a 66-day habit stat, save-first / three-jars / automate steps, and a `$120 weekend trip` goal. Every value is editable under **Story details**.
+Clicking **Generate video plan** returns:
 
-**Ranking race template:** pick **Ranking race (bar chart)** as the Story format and a **Ranking race** panel appears with the video title, CSV data, bars shown, optional value suffix, commentary lines (`YEAR: text`) and bottom disclaimer/source. CSV headers are `name,flag,color` followed by one column per year — for example `name,flag,color,1950,1981,2026`; `flag` accepts a 2-letter code (`US` → 🇺🇸), an emoji or an image URL. The included chess-grandmasters 1950–2026 dataset is illustrative sample data (matching the 1981 snapshot from the reference style); replace it with your own sourced figures. The generated video is a single light-theme scene (no dark watermark/progress bar): bold title at top, ranked colored bars with flags and values, animated year, side commentary and disclaimer. **Ranking race uses a viral-style background beat instead of voiceover** — the built-in track is `public/audio/viral-beat.mp3` (128 BPM, 15 s seamless loop, generated royalty-free for this project) looped over the scene; the **Duration (seconds)** field (default 32, range 10–120) controls the video length; Kokoro narration is skipped and the side commentary text carries the story. The voice/pace selectors are hidden for this template. Renders vertically at 1080×1920 with H.264 + AAC.
+- A copy-pasteable **video prompt** for any AI writer or video tool, built from the active niche and inspiration sources.
+- **5 title ideas**, opening hooks, a **YouTube description**, and **tags** with one-click copy.
+- An **Attention scorecard** with a built-in viral-potential check and an optional AI review button.
+- A **scene-by-scene video plan** (10–14 scenes depending on format) with headlines, visual types and word-for-word captions, ready to render.
 
-**User-friendly Generate form for Ranking race:** when **Ranking race (bar chart)** is selected, the generic **Video idea / Hook headline / Story details / Research inspiration / Beyond YouTube** fields are hidden so the form only shows the ranking template: title → data CSV → duration/bars/unit → commentary → disclaimer, with the **World Bank data fetcher collapsed at the bottom** (`Get data automatically`, closed by default) so it doesn't dominate or suggest GDP data is related to non-economic topics like chess. A note explains World Bank only covers economic/demographic data. If an older saved brief left the title/CSV blank, the default sample is restored. Changing the title to mention GDP per capita, population, inflation, savings, debt, remittances, FDI or stock-market cap auto-selects the matching World Bank indicator.
-
-**Get data automatically (World Bank):** open the collapsed World Bank section inside the Ranking race panel and it fetches real data with no API key, filling the title, CSV, commentary and source/disclaimer in one click. Choose an indicator (GDP current US$ in billions, GDP per capita, population, inflation, gross savings, government debt, personal remittances, FDI inflows, stock-market capitalization — or enter a custom World Bank indicator code), a country group preset (Top 10 economies, G7, BRICS, Asia, ASEAN, Europe — or type ISO3 codes), From/To years and how many year columns to sample (5–12). The backend endpoint is `POST /api/ranking/worldbank`; it calls `api.worldbank.org`, carries forward the nearest known value for gap years, scales big dollar series to billions, and derives auto commentary naming the leader at milestone years. For example, fetching GDP for the Top 10 economies 1990–2024 fills 10 countries × 8 year columns automatically. All fields remain editable after fetching.
-
-**Topic ideas + custom topics:** the chip row above the World Bank section includes one-click datasets such as GDP, population, inflation, savings, remittances, FDI, stock-market capitalization, and **Olympic gold medals (Summer Games / Summer + Winter)**. Clicking a chip fetches the data and fills the title, CSV, commentary, unit and disclaimer. The custom box also accepts free-text topics; World Bank topics are matched against its indicator catalogue, while `olympic gold medals`, `winter olympic gold medals` and `all-time olympic gold medals` use the Olympic fetcher. World Bank covers economic/demographic data only; for chess, sports other than the built-in Olympics source, or company stats, paste your own CSV.
-
-**Olympic gold-medal data:** `POST /api/ranking/topic` with `{"id":"olympic-gold-summer"}` or `{"id":"olympic-gold-all"}` builds a cumulative gold-medal race from per-Games medal tables. The source is Wikipedia's Olympic medal tables (CC BY-SA 4.0), compiled as JSON by `map-news.com/world-olympic-medals`; the app caches it in `.data/olympic-medals.json` for 7 days so it still works offline. Historical teams such as the Soviet Union and East Germany are shown separately (no modern flag), matching how the IOC lists them. Attribution is included in the generated disclaimer.
-
-**Topic presets:** the story details adapt to the idea automatically. Ideas about buying a car (e.g. *"How poor vs rich people buy a car"*) switch to a dedicated car-buying blueprint — monthly payment vs. total price, the 20/4/10 rule, a used-car fund, the real cost of depreciation/interest/insurance, and a `Buy the car, not the payment` takeaway. Motivation / discipline ideas (e.g. *"Never Give Up... #motivation"*) switch to a **Motivation → money discipline** blueprint — 18 scenes on making the first move tiny, automating, protecting the streak, never missing twice, and compounding a daily saving habit into a goal. Habit ideas (e.g. *"Atomic Habits"*, *"small habits"*, *"habit loop"*) switch to a **Habits → automatic money systems** blueprint (cue → routine → reward, make it obvious, two minutes beats zero, habit stacking, environment design, goals vs. systems). Mindset ideas (e.g. *"Which one are u? #mindset #money #motivation"*) switch to a **Money mindset → identity & beliefs** blueprint (which money mindset are you?, scarcity vs. abundance, watch your money words, catch/rewrite/prove the money script, who you were vs. who you are becoming) with its own $10/day → $1,000 example. Picking a research video applies its topic preset; the daily habit amount, goal, months, takeaway and other inputs are editable under **Story details** — the plan and prompt use your edited values. Other ideas use the general money-habit blueprint, whose opening headline and narration follow your idea text. When the first selected inspiration changes, the idea field, story preset, niche prompt, and video plan are all refreshed together; adding extra sources on top of the same primary source refreshes the niche prompt (and keeps the plan aligned with the primary idea).
-
-**Personal inspiration (books, articles, podcasts, your own stories):** in the Generate form, the **Beyond YouTube** block lets you add a source type, title, author/creator and the key idea, short quote or personal story. It needs no API key. As you type, the niche prompt refreshes automatically and gains a **`PERSONAL INSPIRATION → ORIGINAL ANGLE`** section with your source, the idea, and rules to turn it into Boring Cents' own lesson without copying long passages, inventing quotes, or reusing another creator's script. You can use it on its own or alongside a YouTube inspired video; both appear in the prompt. Sources are saved locally in the browser (and with the generated plan in `.data/last-generated.json`).
-
-You get:
-
-- A copy-pasteable **niche prompt** for Boring Cents (brand, audience, script rules, story beats, research signals when available).
-- **5 title ideas** (click to copy), opening hooks, a ready **YouTube description**, and **tags** with one-click copy buttons.
-- An 18-scene **video plan** — every scene shows its headline, visual type and word-for-word narration, ready to render.
+The generator uses a generic, no-fabrication niche blueprint for every non-ranking format, so chess, cooking, fitness, money habits and other niches all use the same clear flow. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
 
 ### 4 · Render tab
 

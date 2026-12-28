@@ -177,7 +177,10 @@ function getStatus() {
   );
   return {
     brand: BRAND,
-    formats: Object.values(FORMATS).map((f) => ({id: f.id, label: f.label, hint: f.hint})),
+    formats: ['system', 'mistake', 'myth', 'contrast']
+      .map((id) => FORMATS[id])
+      .filter(Boolean)
+      .map((f) => ({id: f.id, label: f.label, hint: f.hint})),
     hasApiKey: Boolean(settings.apiKey),
     apiKeyHint: maskKey(settings.apiKey),
     aiConfigured: Boolean(settings.ai?.provider && settings.ai?.apiKey),

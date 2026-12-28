@@ -14,8 +14,8 @@ export const BRAND = {name: 'Boring Cents', handle: '@boringcents'};
 export const FORMATS = {
   contrast: {
     id: 'contrast',
-    label: 'Two-mindset story',
-    hint: 'Broke mindset vs. wealthy mindset — same paycheck, different money habits.',
+    label: 'Comparison',
+    hint: 'Compare two approaches side by side — most people vs. what works.',
     hookKicker: 'THE MONEY HABIT',
     hookHeadline: 'Broke mindset vs. wealthy mindset',
     hookLabel: 'Same paycheck. Very different lives.',
@@ -40,7 +40,7 @@ export const FORMATS = {
   mistake: {
     id: 'mistake',
     label: 'Mistake → Fix',
-    hint: 'Name the everyday money mistake adults make, then show the simple fix.',
+    hint: 'Name the common mistake, then show the simple fix.',
     hookKicker: 'THE MONEY MISTAKE',
     hookHeadline: 'The money mistake most adults make',
     hookLabel: 'Same paycheck. Very different results.',
@@ -65,7 +65,7 @@ export const FORMATS = {
   system: {
     id: 'system',
     label: '3-step system',
-    hint: 'A repeatable framework for adults: save first, split your paycheck, automate the rest.',
+    hint: 'Give a simple repeatable framework in three clear steps.',
     hookKicker: 'THE 3-ACCOUNT SYSTEM',
     hookHeadline: 'The 3-account money system',
     hookLabel: 'No willpower. Just a system.',
@@ -90,7 +90,7 @@ export const FORMATS = {
   myth: {
     id: 'myth',
     label: 'Myth vs. Truth',
-    hint: 'Bust a common money belief adults hold.',
+    hint: 'Bust a common belief and replace it with what actually works.',
     hookKicker: 'MONEY MYTH',
     hookHeadline: 'Rich people are not born good with money',
     hookLabel: 'They learn a different script.',
@@ -2521,6 +2521,14 @@ function extractNicheContext(researchContext) {
   };
 }
 
+function fallbackNicheForBrief(b) {
+  return {
+    name: clean(b?.idea).slice(0, 60) || 'general',
+    audience: 'beginners',
+    angle: '',
+  };
+}
+
 function isMoneyNiche(name) {
   return /\b(money|finance|financial|budget\w*|saving|save|invest\w*|wealth|debt|credit|income|retire\w*|paycheck|frugal|spend\w*|cash)\b/i.test(
     String(name || ''),
@@ -2882,10 +2890,8 @@ function buildNicheEpisode(b, niche) {
 export function buildPrompt(briefInput, researchContext = null) {
   const b = normalizeBrief(briefInput);
   if (b.format === 'ranking') return buildRankingPrompt(b, researchContext);
-  const nicheContext = extractNicheContext(researchContext);
-  if (nicheContext && !isMoneyNiche(nicheContext.name)) {
-    return buildNichePrompt(b, nicheContext, researchContext);
-  }
+  const nicheContext = extractNicheContext(researchContext) || fallbackNicheForBrief(b);
+  return buildNichePrompt(b, nicheContext, researchContext);
   const fmt = FORMATS[b.format];
   const car = b.topic === 'car';
   const habits = b.topic === 'habits';
@@ -3292,11 +3298,9 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
 /** One-call helper used by the web API. */
 export function generate(rawBrief, researchContext = null) {
   const brief = normalizeBrief(rawBrief);
-  const nicheContext = extractNicheContext(researchContext);
-  const useNicheEpisode =
-    Boolean(nicheContext?.name) &&
-    brief.format !== 'ranking' &&
-    !isMoneyNiche(nicheContext.name);
+  const nicheContext =
+    extractNicheContext(researchContext) || fallbackNicheForBrief(brief);
+  const useNicheEpisode = brief.format !== 'ranking';
   const episode = useNicheEpisode
     ? buildNicheEpisode(brief, nicheContext)
     : buildEpisode(brief);
