@@ -75,7 +75,6 @@ Your key is stored only on this machine in `.data/settings.json` (git-ignored) a
 The Generate tab is a simple, general video-plan form that works for any niche:
 
 - **Video idea** — comes from a niche idea card, Research inspiration, or your own words.
-- **Video format** — `3-step system`, `Mistake → Fix`, `Myth vs. Truth`, or `Comparison`. Each changes the script structure and visuals.
 - **Hook headline** — optional on-screen headline; auto-derived from the idea if left blank.
 - **Optional script details** — optional **Key takeaway** and **Ending call-to-action**; left blank, they default from the niche angle and niche name.
 - The **Active niche** bar shows the current niche and links back to Step 1 to change it.

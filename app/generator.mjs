@@ -438,7 +438,7 @@ export function normalizeBrief(raw = {}) {
       ? 'system'
       : FORMATS[raw.format]
         ? raw.format
-        : 'contrast';
+        : 'system';
   const pd = preset ? preset.details : null;
   const has = (v) => v !== undefined && v !== null && clean(v) !== '';
   const textField = (value, fallback, presetValue) => {

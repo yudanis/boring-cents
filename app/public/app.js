@@ -93,7 +93,6 @@ const LS = {
 const BRIEF_FIELDS = {
   idea: '#cIdea',
   headline: '#cHeadline',
-  format: '#cFormat',
   takeaway: '#cTakeaway',
   cta: '#cCta',
 };
@@ -662,11 +661,6 @@ async function useNicheIdea(index) {
   if (ideaEl) ideaEl.value = String(idea.title || '').slice(0, 160);
   const headlineEl = $('#cHeadline');
   if (headlineEl) headlineEl.value = String(idea.hook || '').slice(0, 70);
-  const formatSelect = $('#cFormat');
-  if (formatSelect && [...formatSelect.options].some((o) => o.value === idea.format)) {
-    formatSelect.value = idea.format;
-  }
-  updateFormatHint();
   saveBrief();
   showView('create');
   try {
@@ -1422,13 +1416,7 @@ async function regenerateFromPrimaryInspiration({navigate = false, announce = tr
   const sourceText = inspirationSourceText(primary) || activeNiche()?.name || 'Video idea';
   $('#cIdea').value = sourceText.slice(0, 160);
   $('#cHeadline').value = '';
-  const formatSelect = $('#cFormat');
-  const guessed = guessFormat(sourceText);
-  if (formatSelect && [...formatSelect.options].some((o) => o.value === guessed)) {
-    formatSelect.value = guessed;
-  }
   saveBrief();
-  updateFormatHint();
   renderInspirationChip();
   if (navigate) showView('create');
   const result = await refreshPromptFromInspiration();
@@ -1477,21 +1465,11 @@ function renderInspirationChip() {
 /* ------------------------------------------------------------------ */
 
 function populateFormats() {
-  const select = $('#cFormat');
-  if (!select) return;
-  const current = select.value;
-  select.innerHTML = state.formats
-    .map((f) => `<option value="${esc(f.id)}">${esc(f.label)}</option>`)
-    .join('');
-  if ([...select.options].some((o) => o.value === current)) select.value = current;
+  /* The Generate form no longer exposes a video-format picker. */
 }
 
 function updateFormatHint() {
-  const val = $('#cFormat')?.value;
-  const fmt = state.formats.find((f) => f.id === val);
-  const hintEl = $('#formatHint');
-  if (!hintEl) return;
-  hintEl.textContent = fmt ? `Format: ${fmt.hint}` : '';
+  /* No format hint in the simplified Generate form. */
 }
 
 function currentIdeaInput() {
@@ -2238,7 +2216,7 @@ function renderGenerated(result) {
     meta.format === 'ranking'
       ? `${meta.estimatedSeconds ?? '—'}s · background beat (no voiceover)`
       : `~${meta.estimatedSeconds ?? '—'}s voiced`;
-  $('#planMeta').textContent = `${sceneWord} · ${durationLabel} · ${meta.formatLabel || ''}${topicSuffix}`;
+  $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}`;
 
   const scenes = result.episode?.scenes || [];
   $('#sceneList').innerHTML = scenes
@@ -2878,11 +2856,6 @@ function bindEvents() {
   });
 
   /* Generate */
-  $('#cFormat').addEventListener('change', () => {
-    updateFormatHint();
-    updateRankingUI();
-    saveBrief();
-  });
   $('#wbFetchBtn')?.addEventListener('click', handleWorldBankFetch);
   $('#rankingTopicChips')?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-ranking-topic]');
