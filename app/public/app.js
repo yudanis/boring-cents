@@ -81,7 +81,7 @@ const state = {
 
 const LS = {
   activeNiche: 'bc.activeNiche.v1',
-  brief: 'bc.brief.v3',
+  brief: 'bc.brief.v4',
   preset: 'bc.preset.v1',
   personal: 'bc.personal.v1',
   inspirations: 'bc.inspirations.v1',
@@ -1762,7 +1762,19 @@ function applyStoredBrief() {
   } catch {
     stored = null;
   }
+  const formatSelect = $('#cFormat');
   if (!stored || typeof stored !== 'object') {
+    /* Clear browser-restored values so a fresh Generate form opens empty. */
+    for (const sel of Object.values(BRIEF_FIELDS)) {
+      const el = $(sel);
+      if (!el) continue;
+      if (sel === '#cFormat') continue;
+      el.value = '';
+    }
+    if (formatSelect && state.formats.some((f) => f.id === formatSelect.value) === false) {
+      formatSelect.value = state.formats[0]?.id || 'system';
+    }
+    if (formatSelect && !formatSelect.value) formatSelect.value = state.formats[0]?.id || 'system';
     updateFormatHint();
     return;
   }
@@ -1772,9 +1784,8 @@ function applyStoredBrief() {
     if (stored[key] !== undefined && stored[key] !== null) el.value = String(stored[key]);
   }
   // In case the saved format is missing from the select, fall back.
-  const formatSelect = $('#cFormat');
-  if (![...formatSelect.options].some((o) => o.value === formatSelect.value)) {
-    formatSelect.value = state.formats[0]?.id || 'contrast';
+  if (formatSelect && ![...formatSelect.options].some((o) => o.value === formatSelect.value)) {
+    formatSelect.value = state.formats[0]?.id || 'system';
   }
   updateFormatHint();
 }
@@ -3082,5 +3093,14 @@ async function init() {
     showView('niche', {scroll: false});
   }
 }
+
+/* Clear browser-restored form values when no local brief is saved. */
+window.addEventListener('pageshow', () => {
+  try {
+    if (!localStorage.getItem(LS.brief)) applyStoredBrief();
+  } catch {
+    /* ignore */
+  }
+});
 
 init();
