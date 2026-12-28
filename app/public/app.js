@@ -93,6 +93,7 @@ const LS = {
 const BRIEF_FIELDS = {
   idea: '#cIdea',
   headline: '#cHeadline',
+  duration: '#cDuration',
   takeaway: '#cTakeaway',
   cta: '#cCta',
 };
@@ -1816,9 +1817,11 @@ function applyStoredBrief() {
     for (const sel of Object.values(BRIEF_FIELDS)) {
       const el = $(sel);
       if (!el) continue;
-      if (sel === '#cFormat') continue;
+      if (el.tagName === 'SELECT') continue;
       el.value = '';
     }
+    const durationEl = $('#cDuration');
+    if (durationEl) durationEl.value = '60';
     if (formatSelect && state.formats.some((f) => f.id === formatSelect.value) === false) {
       formatSelect.value = state.formats[0]?.id || 'system';
     }
@@ -1829,7 +1832,13 @@ function applyStoredBrief() {
   for (const [key, sel] of Object.entries(BRIEF_FIELDS)) {
     const el = $(sel);
     if (!el) continue;
-    if (stored[key] !== undefined && stored[key] !== null) el.value = String(stored[key]);
+    if (stored[key] !== undefined && stored[key] !== null && stored[key] !== '') {
+      el.value = String(stored[key]);
+    }
+  }
+  const durationEl = $('#cDuration');
+  if (durationEl && ![...durationEl.options].some((o) => o.value === durationEl.value)) {
+    durationEl.value = '60';
   }
   // In case the saved format is missing from the select, fall back.
   if (formatSelect && ![...formatSelect.options].some((o) => o.value === formatSelect.value)) {

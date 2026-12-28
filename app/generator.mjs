@@ -496,6 +496,7 @@ export function normalizeBrief(raw = {}) {
     cta: clean(raw.cta) || 'Subscribe for daily money lessons',
     outroNarration:
       clean(raw.outroNarration) || 'Subscribe for simple money habits that stick.',
+    duration: Math.min(120, Math.max(20, Math.round(Number(raw.duration) || 60))),
     steps,
   };
 }
@@ -2659,7 +2660,7 @@ BRAND & NICHE
 - Channel style: ${BRAND.name} — simple, direct, visual lessons with bold on-screen text.
 - Niche: ${niche.name}
 - Audience: ${niche.audience}
-${niche.angle ? `- Creator angle: ${niche.angle}\n` : ''}- Format: vertical 9:16, 35–60 seconds, spoken narration + word-by-word captions.
+${niche.angle ? `- Creator angle: ${niche.angle}\n` : ''}- Format: vertical 9:16, about ${b.duration} seconds, spoken narration + word-by-word captions.
 - Visual style: dark charcoal background, bold top headline with a small kicker label, one large animated infographic or icon in the centre, subtle green/gold glow, persistent bottom watermark "${BRAND.name} ${BRAND.handle}", then a host-card outro with a follow button and an end splash.
 
 THIS VIDEO
@@ -3024,113 +3025,261 @@ function buildNicheEpisode(b, niche) {
     `Most ${parts.audienceLower} stumble here: ${lower(pack.mistakes[0])}. Better: ${lower(pack.steps[0])}.`,
   );
 
-  let middle;
-  if (ideaType === 'myth') {
-    middle = [
-      sceneCompare(
-        'Myth vs. what actually works',
-        'The myth',
-        pack.mistakes.slice(0, 2),
-        'The truth',
-        pack.steps.slice(0, 2),
-        pack.icon,
-        `The myth says ${lower(pack.mistakes[0])}. The truth: ${lower(pack.steps[0])}.`,
-      ),
-      trapQuote,
-      stepItems,
-      sceneQuiz(),
-      practiceProgress,
-    ];
-  } else if (ideaType === 'compare') {
-    middle = [
-      sceneCompare(
-        'Two approaches, two results',
-        'Approach A',
-        pack.mistakes.slice(0, 2),
-        'Approach B',
-        pack.steps.slice(0, 2),
-        pack.icon,
-        `Approach A stumbles here: ${lower(pack.mistakes[0])}. Approach B starts with ${lower(pack.steps[0])}.`,
-      ),
-      trapQuote,
-      stepChecklist,
-      sceneQuiz(),
-      practiceProgress,
-    ];
-  } else if (ideaType === 'trap') {
-    middle = [
-      trapQuote,
-      sceneCompare(
-        'The trap vs. the fix',
-        'The trap',
-        pack.mistakes.slice(0, 2),
-        'The fix',
-        pack.steps.slice(0, 2),
-        pack.icon,
-        `Watch for ${lower(pack.trap)}. The fix starts with ${lower(pack.steps[0])}.`,
-      ),
-      stepChecklist,
-      sceneQuiz(),
-    ];
-  } else if (ideaType === 'howto') {
-    middle = [
-      stepChecklist,
-      compareScene,
-      trapQuote,
-      stepItems,
-      sceneQuiz(),
-      practiceProgress,
-    ];
-  } else if (ideaType === 'mistake') {
-    middle = [
+  const ruleQuote = sceneQuote(
+    'The rule that matters',
+    `"${stripEnd(pack.rule)}."`,
+    `"Keep it simple for ${parts.audienceLower}."`,
+    `— ${parts.topicLower} made simple`,
+    `${stripEnd(pack.rule)}. Keep it simple for ${parts.audienceLower}.`,
+  );
+  const beforeAfterScene = sceneCompare(
+    'Before vs. after',
+    'Before',
+    pack.mistakes.slice(0, 2),
+    'After',
+    pack.steps.slice(0, 2),
+    pack.icon,
+    `Before: ${lower(pack.mistakes[0])}. After: ${lower(pack.steps[0])}.`,
+  );
+  const recapScene = sceneChecklist(
+    'QUICK RECAP',
+    'Your quick recap',
+    'Recap',
+    pack.steps,
+    `Recap: ${stripEnd(pack.steps[0])}. ${stripEnd(pack.steps[1])}. ${stripEnd(pack.steps[2])}.`,
+  );
+  const extraMistakes = pack.mistakes.slice(2, 5);
+  const extraMistakesScene = sceneChecklist(
+    'WATCH OUT',
+    'More mistakes to avoid',
+    'Keep an eye on these',
+    extraMistakes.length ? extraMistakes : pack.mistakes.slice(0, 2),
+    `Watch out for these too: ${lower(extraMistakes[0] || pack.mistakes[0])}${
+      extraMistakes[1] ? `. ${cap(stripEnd(extraMistakes[1]))}` : ''
+    }.`,
+  );
+  const reviewScene = sceneChecklist(
+    'WEEKLY REVIEW',
+    'Ask yourself',
+    'Review questions',
+    ['What worked?', 'What felt hard?', 'What will you repeat?'],
+    'Review each week: what worked, what felt hard, what will you repeat?',
+  );
+  const spotlightScene = sceneQuote(
+    'One mistake to fix',
+    `"${stripEnd(pack.mistakes[1] || pack.mistakes[0])}"`,
+    `"Fix: ${lower(stripEnd(pack.steps[1] || pack.steps[0]))}"`,
+    `— ${parts.topicLower}`,
+    `Fix this next: ${lower(pack.mistakes[1] || pack.mistakes[0])}. Then ${lower(pack.steps[1] || pack.steps[0])}.`,
+  );
+  const nextStepScene = sceneQuote(
+    'Keep going',
+    '"Pick one thing."',
+    '"Practice it today."',
+    `— ${parts.audienceLower}`,
+    `Pick one thing and practice it today. That is how ${parts.topicLower} starts to stick.`,
+  );
+  const askScene = sceneChecklist(
+    'QUICK TEST',
+    'Check your basics',
+    'Ask yourself',
+    ['Can I explain the first step?', 'Can I do it slowly?', 'Can I repeat it tomorrow?'],
+    'Check your basics: can you explain the first step, do it slowly, and repeat it tomorrow?',
+  );
+  const focusScene = sceneQuote(
+    'One thing at a time',
+    '"Focus on one step."',
+    '"Then repeat it."',
+    `— ${parts.audienceLower}`,
+    'Focus on one step, then repeat it. That beats trying everything at once.',
+  );
+
+  const mythCompare = sceneCompare(
+    'Myth vs. what actually works',
+    'The myth',
+    pack.mistakes.slice(0, 2),
+    'The truth',
+    pack.steps.slice(0, 2),
+    pack.icon,
+    `The myth says ${lower(pack.mistakes[0])}. The truth: ${lower(pack.steps[0])}.`,
+  );
+  const approachCompare = sceneCompare(
+    'Two approaches, two results',
+    'Approach A',
+    pack.mistakes.slice(0, 2),
+    'Approach B',
+    pack.steps.slice(0, 2),
+    pack.icon,
+    `Approach A stumbles here: ${lower(pack.mistakes[0])}. Approach B starts with ${lower(pack.steps[0])}.`,
+  );
+  const trapCompare = sceneCompare(
+    'The trap vs. the fix',
+    'The trap',
+    pack.mistakes.slice(0, 2),
+    'The fix',
+    pack.steps.slice(0, 2),
+    pack.icon,
+    `Watch for ${lower(pack.trap)}. The fix starts with ${lower(pack.steps[0])}.`,
+  );
+
+  const pools = {
+    mistake: [
       compareScene,
       mistakeChecklist,
       stepItems,
       trapQuote,
+      ruleQuote,
       sceneQuiz(),
       practiceProgress,
-    ];
-  } else {
-    middle = [
+      spotlightScene,
+      stepChecklist,
+      beforeAfterScene,
+      extraMistakesScene,
+      recapScene,
+      reviewScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+    howto: [
+      stepChecklist,
+      compareScene,
+      trapQuote,
+      stepItems,
+      ruleQuote,
+      sceneQuiz(),
+      practiceProgress,
+      beforeAfterScene,
+      recapScene,
+      extraMistakesScene,
+      reviewScene,
+      spotlightScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+    myth: [
+      mythCompare,
+      trapQuote,
+      ruleQuote,
+      stepItems,
+      stepChecklist,
+      sceneQuiz(),
+      practiceProgress,
+      beforeAfterScene,
+      recapScene,
+      extraMistakesScene,
+      reviewScene,
+      spotlightScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+    compare: [
+      approachCompare,
+      trapQuote,
+      stepChecklist,
+      stepItems,
+      ruleQuote,
+      sceneQuiz(),
+      practiceProgress,
+      beforeAfterScene,
+      recapScene,
+      extraMistakesScene,
+      reviewScene,
+      spotlightScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+    trap: [
+      trapCompare,
+      trapQuote,
+      stepChecklist,
+      stepItems,
+      ruleQuote,
+      sceneQuiz(),
+      practiceProgress,
+      beforeAfterScene,
+      recapScene,
+      extraMistakesScene,
+      reviewScene,
+      spotlightScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+    tips: [
       compareScene,
       stepChecklist,
       trapQuote,
       stepItems,
+      ruleQuote,
       sceneQuiz(),
       practiceProgress,
-    ];
-  }
+      beforeAfterScene,
+      recapScene,
+      extraMistakesScene,
+      reviewScene,
+      spotlightScene,
+      askScene,
+      focusScene,
+      nextStepScene,
+    ],
+  };
+  const contentPool = pools[ideaType] || pools.tips;
 
-  const scenes = [
-    hookScene,
-    ...middle,
-    {
-      kicker: 'THE TAKEAWAY',
-      headline: '',
-      accent: 'green',
-      duration: 4.5,
-      visual: visual.quote(
-        [
-          {text: takeParts.line1, tone: 'white', size: 88},
-          {text: takeParts.line2, tone: 'green', size: 96},
-        ],
-        `${pack.subject} made simple.`,
-      ),
-      captions: words(takeaway),
+  const takeawayScene = {
+    kicker: 'THE TAKEAWAY',
+    headline: '',
+    accent: 'green',
+    duration: 4.5,
+    visual: visual.quote(
+      [
+        {text: takeParts.line1, tone: 'white', size: 88},
+        {text: takeParts.line2, tone: 'green', size: 96},
+      ],
+      `${pack.subject} made simple.`,
+    ),
+    captions: words(takeaway),
+  };
+  const outroScene = {
+    headline: '',
+    accent: 'green',
+    duration: 7,
+    visual: {
+      type: 'outro',
+      handle: BRAND.handle,
+      topics: [parts.topicTitle, pack.subject, 'Beginner Tips'],
+      followText: cta,
     },
-    {
-      headline: '',
-      accent: 'green',
-      duration: 7,
-      visual: {
-        type: 'outro',
-        handle: BRAND.handle,
-        topics: [parts.topicTitle, pack.subject, 'Beginner Tips'],
-        followText: cta,
-      },
-      captions: words(outroNarration),
-    },
-  ];
+    captions: words(outroNarration),
+  };
+
+  const captionWords = (scene) =>
+    (scene.captions || []).reduce(
+      (sum, c) => sum + String(typeof c === 'string' ? c : c?.text || '').split(/\s+/).filter(Boolean).length,
+      0,
+    );
+  const targetSeconds = Math.min(120, Math.max(20, Math.round(Number(b.duration) || 60)));
+  const targetWords = Math.round(targetSeconds * 2.6);
+  const coreWords = captionWords(hookScene) + captionWords(takeawayScene) + captionWords(outroScene);
+  const minContent =
+    targetSeconds <= 30 ? 2 : targetSeconds <= 45 ? 4 : targetSeconds <= 60 ? 6 : 8;
+  const selected = [];
+  let totalWords = coreWords;
+  for (const scene of contentPool) {
+    if (selected.length >= minContent && totalWords >= targetWords * 0.95) break;
+    selected.push(scene);
+    totalWords += captionWords(scene);
+  }
+  const scenes = [hookScene, ...selected, takeawayScene, outroScene];
+  /* Give each source scene a duration roughly matching its narration share. */
+  const rawShare = scenes.map((scene) => Math.max(4, captionWords(scene)));
+  const shareTotal = rawShare.reduce((sum, n) => sum + n, 0) || 1;
+  scenes.forEach((scene, index) => {
+    scene.duration = Math.max(3, Math.min(9, Math.round(((rawShare[index] / shareTotal) * targetSeconds) * 10) / 10));
+  });
   return episodeEnvelope(b, scenes, [parts.topicTitle, pack.subject, 'Beginner Tips'], ideaText);
 }
 
@@ -3168,33 +3317,10 @@ function improveNicheEpisode(episode, b, niche, level = 1) {
     if (scenes[index]) scenes[index].captions = words(text);
   };
 
-  if (pass === 1) {
-    if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche, 1);
-    const contentLimit = Math.max(1, scenes.length - 1);
-    for (let i = 0; i < contentLimit; i += 1) {
-      if (i === 0) {
-        setCaption(0, `${ideaText}. Here's what you miss.`);
-        continue;
-      }
-      let extra = '';
-      if (i === 1) extra = ' You can fix it in 3 steps.';
-      else if (i === 2) extra = ' Here are 3 steps for you.';
-      else if (i === 3) extra = ' Try 7 days — you will see change.';
-      else if (i === 4) extra = ' Skip step 2? You can start today.';
-      else if (i === 5) extra = ' 7 days changes your results.';
-      else if (i === 6) extra = ' Pick 1 answer for you.';
-      else if (i === 7) extra = ' You will see 3 differences.';
-      else if (i === 8) extra = ' Use these 3 steps in your routine.';
-      if (extra) setCaption(i, `${captionText(scenes[i])}${extra}`.trim());
-    }
-    const takeawayIndex = scenes.length - 2;
-    if (takeawayIndex > 0) setCaption(takeawayIndex, `${takeaway}. Use these 3 steps.`);
-    return {...episode, scenes};
-  }
-
-  /* Pass 2+: concise contextual rewrite, add a recap beat, and tighten pacing. */
+  /* Concise contextual rewrite with a rotating hook; add a recap beat for longer plans. */
   if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche, pass);
-  const recapNeeded = scenes.length < 10;
+  const targetSeconds = Math.max(20, Number(b.duration) || 60);
+  const recapNeeded = targetSeconds >= 60 && scenes.length < 10;
   if (recapNeeded) {
     const recapScene = {
       kicker: 'QUICK RECAP',
@@ -3217,19 +3343,19 @@ function improveNicheEpisode(episode, b, niche, level = 1) {
   const alt = pass % 2 === 1;
   const compareLine = alt
     ? `Stop 1 mistake first. Here's your fix: ${lower(pack.steps[0])}.`
-    : `Skip ${lower(pack.mistakes[0])}. Here's your fix: ${lower(pack.steps[0])}.`;
+    : `Skip 1 mistake. Here's your fix: ${lower(pack.steps[0])}.`;
   const mistakeLine = alt
-    ? `Here are 3 fixes for you: stop ${lower(pack.mistakes[0])}.`
-    : `Drop 3 mistakes — stop ${lower(pack.mistakes[0])} for you.`;
+    ? `Here's 3 fixes for you: stop ${lower(pack.mistakes[0])}.`
+    : `Here's how to drop 3 mistakes: stop ${lower(pack.mistakes[0])} for you.`;
   const planLine = alt
     ? `Here's your 3-step plan: ${lower(pack.steps[0])}. You can start today.`
-    : `You can start today with this 3-step plan: ${lower(pack.steps[0])}.`;
+    : `Here's how to start today with 3 steps: ${lower(pack.steps[0])}.`;
   const habitsLine = alt
-    ? `Here are 3 habits you can start today: ${lower(pack.steps[0])}.`
-    : `Here are 3 things you can do this week: ${lower(pack.steps[0])}.`;
+    ? `Here's how you can start 3 habits today: ${lower(pack.steps[0])}.`
+    : `Here's how to use 3 ideas this week: ${lower(pack.steps[0])}.`;
   const trapLine = alt
     ? `Here's the trap to watch for: ${lower(pack.trap)}. You can avoid it.`
-    : `Here's how you avoid this trap: ${lower(pack.trap)}.`;
+    : `Here's how you avoid this 1 trap: ${lower(pack.trap)}.`;
   const quizLine = alt
     ? `${pack.quizQuestion} Pick 1 answer for you.`
     : `${pack.quizQuestion} Choose 1 answer for you.`;
@@ -3237,8 +3363,8 @@ function improveNicheEpisode(episode, b, niche, level = 1) {
     ? `7 days changes your results — here's why it works for you.`
     : `Here's why 7 days matters: practice daily and you'll see changes.`;
   const takeawayLine = alt
-    ? `${takeaway}. Use these 3 steps in your routine.`
-    : `${takeaway}. Try these 3 steps in your next session.`;
+    ? `Here's the takeaway: ${takeaway}. Use these 3 steps in your routine.`
+    : `Here is the takeaway: ${takeaway}. Try 3 steps in your next session.`;
 
   const takeawayIndex = scenes.length - 2;
   for (let i = 0; i < scenes.length; i += 1) {
@@ -3249,7 +3375,7 @@ function improveNicheEpisode(episode, b, niche, level = 1) {
         i,
         alt
           ? `${ideaText}. Here's what you miss in under a minute.`
-          : `${ideaText}. Here is what you miss in under a minute.`,
+          : `${ideaText}. Here is what you miss.`,
       );
       continue;
     }
@@ -3733,9 +3859,11 @@ export function generate(rawBrief, researchContext = null, options = {}) {
       estimatedSeconds:
         brief.format === 'ranking'
           ? Math.round(episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0))
-          : Math.round(
-              episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0) * 0.7,
-            ),
+          : useNicheEpisode
+            ? Math.round(Number(brief.duration) || 60)
+            : Math.round(
+                episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0) * 0.7,
+              ),
     },
   };
 }

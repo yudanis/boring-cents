@@ -76,6 +76,7 @@ The Generate tab is a simple, general video-plan form that works for any niche:
 
 - **Video idea** — comes from a niche idea card, Research inspiration, or your own words.
 - **Hook headline** — optional on-screen headline; auto-derived from the idea if left blank.
+- **Video length** — choose **30 / 45 / 60 / 90 seconds**; the plan adds or trims contextual scenes and narration to fit the target.
 - **Optional script details** — optional **Key takeaway** and **Ending call-to-action**; left blank, they default from the niche angle and niche name.
 - The **Active niche** bar shows the current niche and links back to Step 1 to change it.
 
