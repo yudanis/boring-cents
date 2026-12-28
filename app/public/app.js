@@ -2103,6 +2103,19 @@ function renderAttentionCard(attention) {
   card.classList.remove('hidden');
 }
 
+function resetGeneratedOutput() {
+  state.generated = null;
+  $('#generateOutput')?.classList.add('hidden');
+  $('#generateEmpty')?.classList.remove('hidden');
+  const aiPlanReview = $('#aiPlanReview');
+  if (aiPlanReview) {
+    aiPlanReview.classList.add('hidden');
+    aiPlanReview.innerHTML = '';
+  }
+  renderInspirationChip();
+  updateRenderView();
+}
+
 function renderGenerated(result) {
   if (!result) return;
   $('#generateEmpty').classList.add('hidden');
@@ -2897,6 +2910,11 @@ function bindEvents() {
       toast(`${preset.label} story details applied`);
     }
   });
+  $('#cIdea').addEventListener('input', () => {
+    if (!$('#cIdea').value.trim() && state.generated) {
+      resetGeneratedOutput();
+    }
+  });
   $('#createForm').addEventListener('input', saveBrief);
   $('#createForm').addEventListener('change', saveBrief);
   for (const sel of ['#pSourceType', '#pSourceTitle', '#pSourceAuthor', '#pSourceNote']) {
@@ -3022,9 +3040,8 @@ async function init() {
   await syncPresetFromIdea({force: false});
   renderInspirationChip();
 
-  const [researchRes, generatedRes, rendersRes] = await Promise.allSettled([
+  const [researchRes, rendersRes] = await Promise.allSettled([
     api('/api/research/latest'),
-    api('/api/generated/latest'),
     api('/api/renders'),
   ]);
 
@@ -3032,14 +3049,14 @@ async function init() {
     state.research = researchRes.value.result;
     renderResearch(state.research);
   }
-  if (generatedRes.status === 'fulfilled' && generatedRes.value?.result) {
-    state.generated = generatedRes.value.result;
-    renderGenerated(state.generated);
-  }
   if (rendersRes.status === 'fulfilled') {
     state.renders = rendersRes.value.renders || [];
     renderRenders();
   }
+  /* Start with a clean Generate view — old saved plans are not auto-loaded. */
+  state.generated = null;
+  $('#generateOutput')?.classList.add('hidden');
+  $('#generateEmpty')?.classList.remove('hidden');
 
   if (activeNiche()) {
     renderNicheIdeas();
