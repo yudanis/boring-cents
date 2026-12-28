@@ -408,7 +408,30 @@ function updateActiveNicheUI() {
       $('#activeNicheMeta').textContent = bits.join(' · ');
     }
   }
+  renderProjectSelect();
   updateNicheAiButton();
+}
+
+function renderProjectSelect() {
+  const select = $('#projectSelect');
+  if (!select) return;
+  if (!state.niches.length) {
+    select.innerHTML = '<option value="">No projects yet</option>';
+    select.disabled = true;
+    return;
+  }
+  select.disabled = false;
+  const activeExists = state.niches.some((item) => item.id === state.activeNicheId);
+  const placeholder = activeExists ? '' : '<option value="">Select a project…</option>';
+  select.innerHTML =
+    placeholder +
+    state.niches
+      .map(
+        (niche) =>
+          `<option value="${esc(niche.id)}">${esc(niche.name)}</option>`,
+      )
+      .join('');
+  select.value = activeExists ? state.activeNicheId : '';
 }
 
 function syncResearchQueryFromNiche() {
@@ -433,7 +456,8 @@ function renderNiches() {
   if (!wrap) return;
   if (!state.niches.length) {
     wrap.innerHTML =
-      '<p class="niche-empty">No niches yet. Create one above — or click a starter niche to see ideas instantly.</p>';
+      '<p class="niche-empty">No projects yet. Create one above — or click a starter niche to create a project and see ideas instantly.</p>';
+    renderProjectSelect();
     return;
   }
   wrap.innerHTML = state.niches
@@ -442,13 +466,14 @@ function renderNiches() {
       const meta = [niche.audience || 'beginners', niche.angle].filter(Boolean).join(' · ');
       return `<div class="niche-item${active ? ' active' : ''}">
         <button class="niche-pick" type="button" data-pick-niche="${esc(niche.id)}">
-          <strong>${esc(niche.name)}</strong>
+          <strong>${esc(niche.name)}${active ? ' <span class="pill subtle">Active</span>' : ''}</strong>
           <span>${esc(meta)}</span>
         </button>
-        <button class="niche-delete" type="button" data-delete-niche="${esc(niche.id)}" title="Delete niche" aria-label="Delete niche ${esc(niche.name)}">×</button>
+        <button class="niche-delete" type="button" data-delete-niche="${esc(niche.id)}" title="Delete project" aria-label="Delete project ${esc(niche.name)}">×</button>
       </div>`;
     })
     .join('');
+  renderProjectSelect();
 }
 
 function hideNicheIdeasNotice() {
@@ -561,13 +586,23 @@ async function loadNicheIdeas(niche, {refresh = 0, useAi = false} = {}) {
   }
 }
 
+function clearProjectDraft() {
+  for (const sel of Object.values(BRIEF_FIELDS)) {
+    const el = $(sel);
+    if (el) el.value = '';
+  }
+  saveBrief();
+  resetGeneratedOutput();
+}
+
 async function handleNicheSubmit(event) {
   event.preventDefault();
+  const previousActiveId = state.activeNicheId;
   const errorEl = $('#nicheError');
   hideAlert(errorEl);
   const name = $('#nName').value.trim();
   if (!name) {
-    showAlert(errorEl, 'Give your niche a name first — e.g. “chess openings”.');
+    showAlert(errorEl, 'Give your project a niche name first — e.g. “chess openings”.');
     $('#nName').focus();
     return;
   }
@@ -578,9 +613,9 @@ async function handleNicheSubmit(event) {
   };
   const btn = $('#nicheBtn');
   const label = $('.btn-label', btn);
-  const idleLabel = label?.textContent || 'Create niche & get ideas';
+  const idleLabel = label?.textContent || 'Create project & get ideas';
   if (btn) btn.disabled = true;
-  if (label) label.textContent = 'Creating niche…';
+  if (label) label.textContent = 'Creating project…';
   try {
     const data = await api('/api/niches', {method: 'POST', body: {niche: nicheInput}});
     state.niches = Array.isArray(data?.niches) ? data.niches : [];
@@ -590,6 +625,7 @@ async function handleNicheSubmit(event) {
       saveActiveNicheId();
       state.nicheIdeas = [];
       state.nicheIdeasSource = '';
+      if (previousActiveId && previousActiveId !== niche.id) clearProjectDraft();
     }
     renderNiches();
     updateActiveNicheUI();
@@ -597,10 +633,10 @@ async function handleNicheSubmit(event) {
     renderNicheIdeas();
     if (niche) {
       await loadNicheIdeas(niche, {refresh: 0});
-      toast(`Niche “${niche.name}” ready — ${state.nicheIdeas.length} video ideas`);
+      toast(`Project “${niche.name}” ready — ${state.nicheIdeas.length} video ideas`);
     }
   } catch (error) {
-    showAlert(errorEl, error.message || 'Could not create the niche.');
+    showAlert(errorEl, error.message || 'Could not create the project.');
   } finally {
     if (btn) btn.disabled = false;
     if (label) label.textContent = idleLabel;
@@ -610,10 +646,12 @@ async function handleNicheSubmit(event) {
 async function pickNiche(id) {
   const niche = state.niches.find((item) => item.id === id);
   if (!niche) return;
+  const changed = state.activeNicheId !== niche.id;
   state.activeNicheId = niche.id;
   saveActiveNicheId();
   state.nicheIdeas = [];
   state.nicheIdeasSource = '';
+  if (changed) clearProjectDraft();
   $('#nName').value = niche.name || '';
   $('#nAudience').value = niche.audience || '';
   $('#nAngle').value = niche.angle || '';
@@ -626,10 +664,27 @@ async function pickNiche(id) {
   await loadNicheIdeas(niche, {refresh: 0});
 }
 
+function startNewProject() {
+  state.activeNicheId = null;
+  saveActiveNicheId();
+  $('#nName').value = '';
+  $('#nAudience').value = '';
+  $('#nAngle').value = '';
+  const queryEl = $('#rQuery');
+  if (queryEl) queryEl.value = '';
+  state.sourceQueries.video = '';
+  hideAlert($('#nicheError'));
+  hideNicheIdeas();
+  clearProjectDraft();
+  renderNiches();
+  updateActiveNicheUI();
+  $('#nName')?.focus();
+}
+
 async function deleteNiche(id) {
   const niche = state.niches.find((item) => item.id === id);
   if (!niche) return;
-  if (!window.confirm(`Delete the niche “${niche.name}”?`)) return;
+  if (!window.confirm(`Delete the project “${niche.name}”?`)) return;
   hideAlert($('#nicheError'));
   try {
     const data = await api(`/api/niches/${encodeURIComponent(id)}`, {method: 'DELETE'});
@@ -637,6 +692,7 @@ async function deleteNiche(id) {
     if (state.activeNicheId === id) {
       state.activeNicheId = state.niches[0]?.id || null;
       saveActiveNicheId();
+      clearProjectDraft();
       state.nicheIdeas = [];
       state.nicheIdeasSource = '';
       hideNicheIdeasNotice();
@@ -648,9 +704,10 @@ async function deleteNiche(id) {
       }
     }
     renderNiches();
-    toast('Niche deleted');
+    updateActiveNicheUI();
+    toast('Project deleted');
   } catch (error) {
-    showAlert($('#nicheError'), error.message || 'Could not delete the niche.');
+    showAlert($('#nicheError'), error.message || 'Could not delete the project.');
   }
 }
 
@@ -2741,7 +2798,15 @@ function bindEvents() {
     if (viewBtn) showView(viewBtn.dataset.view);
   });
 
-  /* Niche */
+  /* Projects (niche workspace) */
+  $('#projectSelect')?.addEventListener('change', (event) => {
+    if (event.target.value) {
+      pickNiche(event.target.value);
+    } else {
+      startNewProject();
+    }
+  });
+  $('#newProjectBtn')?.addEventListener('click', startNewProject);
   $('#nicheForm').addEventListener('submit', handleNicheSubmit);
   $('#nName')?.addEventListener('input', () => {
     /* Hide old niche idea cards while the creator is typing a different niche. */

@@ -17,13 +17,13 @@
         <span class="coin-mark" aria-hidden="true">¢</span>
         <span class="brand-text">
           <strong>Boring Cents</strong>
-          <small>Your niche, one video at a time.</small>
+          <small>Projects, ideas, one video at a time.</small>
         </span>
       </button>
 
       <nav class="workflow" aria-label="Workflow">
         <button class="workflow-step active" type="button" data-view="niche">
-          <span class="num">1</span><span>Niche</span>
+          <span class="num">1</span><span>Projects</span>
         </button>
         <button class="workflow-step" type="button" data-view="research">
           <span class="num">2</span><span>Research</span>
@@ -37,6 +37,10 @@
       </nav>
 
       <div class="top-actions">
+        <label class="project-switcher" for="projectSelect">
+          <span>Project</span>
+          <select id="projectSelect" aria-label="Switch active project"></select>
+        </label>
         <span id="apiStatusPill" class="pill status-pill">Checking…</span>
         <button id="openSettingsBtn" class="btn ghost small" type="button">API key</button>
       </div>
@@ -48,11 +52,11 @@
       <!-- ============================================================ -->
       <section id="view-niche" class="view active" aria-labelledby="nicheTitle">
         <div class="view-head">
-          <p class="eyebrow">Step 1 · Niche</p>
-          <h1 id="nicheTitle">Create your niche. Get video ideas.</h1>
+          <p class="eyebrow">Step 1 · Projects</p>
+          <h1 id="nicheTitle">Create a project. Get video ideas.</h1>
           <p class="lede">
-            Tell the app what your channel is about and who it’s for. It suggests ready-to-shoot
-            <strong>video ideas in that niche</strong> — pick one and turn it into a script.
+            Each project is one niche — what it’s about, who it’s for, and your angle. Create as
+            many projects as you want and switch between them anytime.
           </p>
         </div>
 
@@ -60,12 +64,12 @@
           <form id="nicheForm" class="card niche-form">
             <div class="card-head">
               <div>
-                <h3>Create a niche</h3>
-                <p class="hint">Saved on this computer so you can switch between niches anytime.</p>
+                <h3 id="projectFormTitle">Create a project</h3>
+                <p class="hint">Saved on this computer. Switch projects anytime from the top bar.</p>
               </div>
             </div>
             <div class="field">
-              <label for="nName">Niche name</label>
+              <label for="nName">Project niche name</label>
               <input
                 id="nName"
                 type="text"
@@ -99,7 +103,7 @@
             </div>
             <div class="form-actions">
               <button id="nicheBtn" class="btn primary" type="submit">
-                <span class="btn-label">Create niche &amp; get ideas</span>
+                <span class="btn-label">Create project &amp; get ideas</span>
               </button>
             </div>
             <div class="starter-niches">
@@ -111,9 +115,10 @@
           <div class="card niche-saved-card">
             <div class="card-head">
               <div>
-                <h3>Your niches</h3>
-                <p class="hint">Click a niche to load its video ideas.</p>
+                <h3>Your projects</h3>
+                <p class="hint">Select a project to make it active and load its video ideas.</p>
               </div>
+              <button id="newProjectBtn" class="btn ghost small" type="button">＋ New project</button>
             </div>
             <div id="nicheList" class="niche-list"></div>
           </div>
@@ -389,11 +394,11 @@
           <form id="createForm" class="card form-card" autocomplete="off">
             <div id="activeNicheBar" class="active-niche hidden">
               <div>
-                <span class="mini-label">Active niche</span>
+                <span class="mini-label">Active project</span>
                 <strong id="activeNicheName"></strong>
                 <span id="activeNicheMeta" class="hint"></span>
               </div>
-              <button class="link" type="button" data-view="niche">Change niche</button>
+              <button class="link" type="button" data-view="niche">Switch project</button>
             </div>
 
             <div class="field" id="ideaField">

@@ -2,7 +2,7 @@
 
 A simple local web app for creating short-form videos in any niche:
 
-1. **Niche** — create a niche (name, audience, optional angle) and get ready-to-shoot **video ideas** for it. Built-in idea generator, **no AI key needed**; optional AI ideas if you connect a provider.
+1. **Projects** — create a project per niche (name, audience, optional angle), switch projects anytime, and get ready-to-shoot **video ideas** for the active project. Built-in idea generator, **no AI key needed**; optional AI ideas if you connect a provider.
 2. **Research** — optionally find videos with viral potential in that niche using the official YouTube Data API v3, plus books and quotes.
 3. **Generate** — turn a niche idea (or a research pick) into a reusable **video prompt**, title/hook ideas, and a complete scene-by-scene video plan. The form is generic across niches — no money-habit-specific fields.
 4. **Render** — one click turns the story into a voiced, captioned 1080×1920 MP4 (Kokoro neural voiceover + Remotion engine behind the scenes).
@@ -24,9 +24,9 @@ Use a different port if needed: `npm run app -- --port=3211`.
 > **Node 18+ is required** (built and tested with Node 22.11). On this machine Node lives in nvm:
 > `export PATH="$HOME/.nvm/versions/node/v22.11.0/bin:$PATH"`
 
-### 1 · Niche tab
+### 1 · Projects tab
 
-Create a niche by entering a **niche name** (e.g. `chess openings for beginners`), **who it is for**, and an optional **angle** (e.g. `simple rules and one deadly trap`). Niches are saved on this machine in `.data/niches.json` so you can switch between them anytime. Starter niche chips fill the form and create a niche in one click.
+Treat each niche as a **project**. Create a project by entering a **project niche name** (e.g. `chess openings for beginners`), **who it is for**, and an optional **angle** (e.g. `simple rules and one deadly trap`). Projects are saved on this machine in `.data/niches.json`, and you can create as many as you like and switch between them anytime from the **Project** selector in the top bar or the **Your projects** list. Starter niche chips fill the form and create a niche in one click.
 
 After creating or clicking a saved niche, the app generates **8 video idea cards** tailored to it. Each card has a title, opening hook, story format, angle, why it works, and two actions:
 
