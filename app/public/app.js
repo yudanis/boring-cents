@@ -2089,7 +2089,7 @@ async function handleImprovePlan() {
     saveBrief();
     renderGenerated(result);
     updateRenderView();
-    toast(`Plan improved — attention score ${result.attention?.score ?? '—'}/100`);
+    toast(`Video plan revised — attention score ${result.attention?.score ?? '—'}/100`);
   } catch (error) {
     toast(error.message || 'Could not improve the plan');
   } finally {
@@ -2310,7 +2310,7 @@ function renderGenerated(result) {
     meta.format === 'ranking'
       ? `${meta.estimatedSeconds ?? '—'}s · background beat (no voiceover)`
       : `~${meta.estimatedSeconds ?? '—'}s voiced`;
-  $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}`;
+  $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}${result.improved ? ' · revised' : ''}`;
 
 
   const scenes = result.episode?.scenes || [];

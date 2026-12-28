@@ -83,9 +83,9 @@ Clicking **Generate video plan** returns:
 
 - A copy-pasteable **video prompt** for any AI writer or video tool, built from the active niche and inspiration sources.
 - **5 title ideas**, opening hooks, a **YouTube description**, and **tags** with one-click copy.
-- An **Attention scorecard** with a built-in viral-potential check and an optional AI review button.
 - A **scene-by-scene video plan** with headlines, varied visual types and word-for-word captions, ready to render.
-- An **Improve plan ✨** button on the attention card that raises weak attention scores with a stronger hook, specifics and direct viewer address.
+- An **Attention scorecard** below the plan that scores it across 7 checks (hook, curiosity, pacing, visual variety, specifics, viewer address, payoff), plus an optional AI review button.
+- An **Improve plan ✨** button on the attention card that revises the video plan itself (stronger hook, more specifics, direct viewer address) and then re-scores the revised plan.
 
 The generator uses a general, no-fabrication niche flow, while the prompt tells any AI to choose and improve the video format itself for the specific idea — there are no fixed format labels or forced templates. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
 
