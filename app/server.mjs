@@ -1308,9 +1308,10 @@ const server = createServer(async (req, res) => {
             ? body.researchContext
             : null;
         try {
-          const result = generate(brief, researchContext);
+          const result = generate(brief, researchContext, {improve: body.improve === true});
           const saved = {
             ...result,
+            improved: body.improve === true,
             researchContext,
             generatedAt: new Date().toISOString(),
           };

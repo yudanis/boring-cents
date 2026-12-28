@@ -2535,23 +2535,6 @@ function isMoneyNiche(name) {
   );
 }
 
-/** Pick a varied script angle from the idea itself (no fixed format picker). */
-function inferBlueprint(idea) {
-  const text = String(idea || '').toLowerCase();
-  if (/\b(myth|truth|really|secret|lie|wrong about|mythbust)/.test(text)) return 'myth';
-  if (/\b(vs\.?|versus|compare|comparison|difference|better than|instead of)\b/.test(text)) {
-    return 'contrast';
-  }
-  if (/\b(mistake|mistakes|stop|avoid|don'?t|never|error|wrong)\b/.test(text)) return 'mistake';
-  if (/\b(rule|rules|step|steps|system|checklist|routine|how to|start|guide|beginner)\b/.test(text)) {
-    return 'system';
-  }
-  const variants = ['system', 'contrast', 'mistake', 'myth'];
-  let hash = 0;
-  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) % 100000;
-  return variants[hash % variants.length];
-}
-
 function nicheTopicParts(niche) {
   const fullName = clean(niche?.name);
   const match = /\s+for\s+(.+)$/i.exec(fullName);
@@ -2600,7 +2583,6 @@ function buildNichePrompt(b, niche, researchContext = null) {
   const takeaway = nicheTakeaway(b, niche, parts);
   const cta = nicheCta(b, parts);
   const ideaText = cleanDisplayIdea(b.idea);
-  const blueprint = inferBlueprint(ideaText || niche.name);
   const titleIdea = cap(cleanSentence(ideaText));
   const titlePool = [
     titleIdea,
@@ -2690,8 +2672,8 @@ SCRIPT RULES (RETENTION-FIRST)
 1. First 3 words = pattern interrupt: a bold claim, a number, a contradiction, or the question the viewer is already asking. No "welcome", no slow intro, no "in this video".
 2. Open a curiosity loop in scene 1 and pay it off in the final third.
 3. Every caption is 1–4 words and matches the spoken narration word-for-word; total narration 80–140 words.
-4. One idea per scene. Choose the structure that fits this specific idea best — mistake → fix, myth vs. truth, comparison, a quick story, a checklist, or a simple framework. Do not force the same structure for every video.
-5. Vary the scene visuals every time — mix talking-point cards, comparisons, checklists, quotes, items, progress and quiz beats instead of repeating one layout.
+4. One idea per scene. You decide the strongest video format and structure for this specific idea — let the content shape the hook, scene order, pacing and payoff. Do not use a fixed template, and change the approach if it starts to feel predictable.
+5. Improve the format as you go: if a scene repeats the same pattern, replace it with a stronger beat, and vary the visuals across scenes instead of repeating one layout.
 6. Re-hook at the midpoint with a surprising line or a "here is the part most people miss" moment.
 7. Write for the ear: second person ("you"), contrast ("most people… you…"), short punchy sentences, concrete wording. One breath per sentence. Avoid repeating the same sentence pattern or rhythm in every scene.
 8. Do not invent fake studies, statistics or claims. If an example is illustrative, say so on screen.
@@ -2712,7 +2694,7 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
     description,
     tags: uniqueTags,
     headline: b.headline || clampText(ideaText, 46),
-    format: blueprint,
+    format: 'general',
     inspiredBy:
       researchContext?.inspirations?.[0]?.title ||
       researchContext?.selectedVideo?.title ||
@@ -2720,7 +2702,7 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
   };
 }
 
-/** A generic, no-fabrication episode for any non-money niche. */
+/** A general, no-fabrication episode that lets the idea lead the structure. */
 function buildNicheEpisode(b, niche) {
   const parts = nicheTopicParts(niche);
   const ideaText = cleanDisplayIdea(b.idea);
@@ -2731,102 +2713,6 @@ function buildNicheEpisode(b, niche) {
   const cta = nicheCta(b, parts);
   const outroNarration = nicheOutro(b, parts);
   const angleLine = cap(angle ? clampText(angle, 70) : `Start with one simple step.`);
-  const blueprint = inferBlueprint(ideaText || niche.name);
-  const variants = {
-    system: {
-      compareHeadline: 'Most people rush the basics',
-      leftTitle: 'Most people', leftIcon: 'clock', leftText: ['Guess their way through', 'Skip the fundamentals'],
-      rightTitle: 'What works', rightIcon: 'target', rightText: ['Learn one clear rule', 'Repeat it on purpose'],
-      compareCaptions: 'Most people guess. The better way is simpler.',
-      fixHeadline: 'Three steps that stick',
-      fixItems: ['Start with one clear rule', angleLine, 'Review, adjust, repeat'],
-      fixCaptions: 'Start with one clear rule. ' + angleLine + '. Then review and repeat.',
-      quoteLines: [{text: '"One step at a time."', tone: 'white', size: 66}, {text: '"Then do it again."', tone: 'green', size: 74}],
-      quoteCaptions: 'One step at a time. Then do it again.',
-      itemsHeadline: 'Plan. Practice. Review.',
-      items: [{icon: 'target', label: 'Plan', value: 'One goal', tone: 'gold'}, {icon: 'book', label: 'Practice', value: 'Every day', tone: 'green'}, {icon: 'chart', label: 'Review', value: 'What worked', tone: 'blue'}],
-      itemsCaptions: 'Plan one goal. Practice every day. Review what worked.',
-      progressLabel: 'Daily practice', progressValueLabel: 'Day 7',
-      progressCaptions: 'Small practice every day adds up faster than you think.',
-      quizHeadline: 'What should you do first?',
-      quizA: 'Try everything at once', quizB: 'Start with one clear step',
-      quizCaptions: 'What should you do first? Try everything, or start with one step?',
-      beforeAfterHeadline: 'Before vs. after',
-      beforeText: ['Guessing', 'No plan', 'Random results'],
-      afterText: ['One clear rule', 'A simple routine', 'Visible progress'],
-      beforeAfterCaptions: 'Before: guessing. After: one clear rule and a simple routine.',
-    },
-    mistake: {
-      compareHeadline: 'The mistake vs the fix',
-      leftTitle: 'The mistake', leftIcon: 'clock', leftText: ['Rush the basics', 'Copy without thinking'],
-      rightTitle: 'The fix', rightIcon: 'target', rightText: ['One clear rule', 'Practice on purpose'],
-      compareCaptions: 'The mistake is rushing in. The fix is simpler.',
-      fixHeadline: 'Do this instead',
-      fixItems: ['Pause and spot the mistake', angleLine, 'Fix one thing at a time'],
-      fixCaptions: 'Pause and spot the mistake. ' + angleLine + '. Fix one thing at a time.',
-      quoteLines: [{text: '"Fix one thing."', tone: 'white', size: 66}, {text: '"Then repeat it."', tone: 'green', size: 74}],
-      quoteCaptions: 'Fix one thing. Then repeat it.',
-      itemsHeadline: 'Spot it. Fix it. Repeat it.',
-      items: [{icon: 'target', label: 'Spot', value: 'The mistake', tone: 'red'}, {icon: 'book', label: 'Fix', value: 'One step', tone: 'green'}, {icon: 'chart', label: 'Repeat', value: 'Every time', tone: 'blue'}],
-      itemsCaptions: 'Spot the mistake. Fix one step. Repeat every time.',
-      progressLabel: 'Better by day 7', progressValueLabel: 'Day 7',
-      progressCaptions: 'One small fix every day adds up faster than you think.',
-      quizHeadline: 'Which habit wins?',
-      quizA: 'Keep guessing', quizB: 'Fix one clear step',
-      quizCaptions: 'Which habit wins? Keep guessing, or fix one clear step?',
-      beforeAfterHeadline: 'Before vs. after the fix',
-      beforeText: ['Same mistake', 'No plan', 'Stuck'],
-      afterText: ['Spot it fast', 'One simple fix', 'Real progress'],
-      beforeAfterCaptions: 'Before: the same mistake. After: spot it and fix it.',
-    },
-    myth: {
-      compareHeadline: 'The myth vs the truth',
-      leftTitle: 'The myth', leftIcon: 'clock', leftText: ['More gear means better', 'Skip the boring basics'],
-      rightTitle: 'The truth', rightIcon: 'target', rightText: ['One clear rule first', 'Practice beats theory'],
-      compareCaptions: 'The myth says more gear helps. The truth is simpler.',
-      fixHeadline: 'Test what actually works',
-      fixItems: ['Ignore the myth', angleLine, 'Check what gets results'],
-      fixCaptions: 'Ignore the myth. ' + angleLine + '. Then check what gets results.',
-      quoteLines: [{text: '"Don\'t guess."', tone: 'white', size: 66}, {text: '"Test the basics."', tone: 'green', size: 74}],
-      quoteCaptions: 'Do not guess. Test the basics.',
-      itemsHeadline: 'Question. Test. Apply.',
-      items: [{icon: 'target', label: 'Question', value: 'The myth', tone: 'gold'}, {icon: 'book', label: 'Test', value: 'One idea', tone: 'green'}, {icon: 'chart', label: 'Apply', value: 'What works', tone: 'blue'}],
-      itemsCaptions: 'Question the myth. Test one idea. Apply what works.',
-      progressLabel: 'Testing by day 7', progressValueLabel: 'Day 7',
-      progressCaptions: 'Test one small thing each day and watch what changes.',
-      quizHeadline: 'What should you trust?',
-      quizA: 'A popular myth', quizB: 'What you test yourself',
-      quizCaptions: 'What should you trust? A popular myth, or what you test yourself?',
-      beforeAfterHeadline: 'Myth vs. truth in action',
-      beforeText: ['Following noise', 'No testing', 'Random results'],
-      afterText: ['One clear test', 'Simple evidence', 'Better choices'],
-      beforeAfterCaptions: 'Myth: following noise. Truth: testing one clear idea.',
-    },
-    contrast: {
-      compareHeadline: 'Most people vs pros',
-      leftTitle: 'Most people', leftIcon: 'clock', leftText: ['Try every trick', 'No clear priority'],
-      rightTitle: 'Pros', rightIcon: 'target', rightText: ['Master one rule', 'Build a simple routine'],
-      compareCaptions: 'Most people try everything. Pros master one rule.',
-      fixHeadline: 'Three habits that separate them',
-      fixItems: ['Pick one clear priority', angleLine, 'Make it a routine'],
-      fixCaptions: 'Pick one priority. ' + angleLine + '. Then make it a routine.',
-      quoteLines: [{text: '"Same tools."', tone: 'white', size: 66}, {text: '"Different habits."', tone: 'green', size: 74}],
-      quoteCaptions: 'Same tools. Different habits.',
-      itemsHeadline: 'Choose. Practice. Review.',
-      items: [{icon: 'target', label: 'Choose', value: 'One focus', tone: 'gold'}, {icon: 'book', label: 'Practice', value: 'Deliberately', tone: 'green'}, {icon: 'chart', label: 'Review', value: 'Each week', tone: 'blue'}],
-      itemsCaptions: 'Choose one focus. Practice deliberately. Review each week.',
-      progressLabel: 'Focus streak', progressValueLabel: 'Day 7',
-      progressCaptions: 'A focused routine beats random effort every time.',
-      quizHeadline: 'Which approach wins?',
-      quizA: 'Copy everything at once', quizB: 'Master one clear rule',
-      quizCaptions: 'Which approach wins? Copy everything, or master one clear rule?',
-      beforeAfterHeadline: 'Random vs. focused',
-      beforeText: ['Too many tricks', 'Scattered effort', 'Slow progress'],
-      afterText: ['One priority', 'Focused routine', 'Clear progress'],
-      beforeAfterCaptions: 'Random effort spreads thin. One focus builds momentum.',
-    },
-  };
-  const v = variants[blueprint] || variants.system;
   const scenes = [
     {
       kicker: parts.topicTitle.toUpperCase(),
@@ -2841,66 +2727,79 @@ function buildNicheEpisode(b, niche) {
       captions: words(`${ideaText}. Here's what most ${parts.audienceLower} get wrong.`),
     },
     {
-      headline: v.compareHeadline,
+      headline: 'Most people vs. a better approach',
       accent: 'gold',
       duration: 4.5,
       visual: visual.compare(
         {
-          title: v.leftTitle,
-          icon: v.leftIcon,
-          text: v.leftText,
+          title: 'Most people',
+          icon: 'clock',
+          text: ['Guess their way through', 'Skip the fundamentals'],
           tone: 'red',
         },
         {
-          title: v.rightTitle,
-          icon: v.rightIcon,
-          text: v.rightText,
+          title: 'A better approach',
+          icon: 'target',
+          text: ['Learn one clear idea', 'Repeat it on purpose'],
           tone: 'green',
         },
         'sparkles',
       ),
-      captions: words(v.compareCaptions),
+      captions: words('Most people guess. The better way is simpler.'),
     },
     {
-      kicker: 'THE FIX',
-      headline: v.fixHeadline,
+      kicker: 'THE APPROACH',
+      headline: 'A simple approach that works',
       accent: 'white',
       duration: 5,
       visual: {
         type: 'checklist',
         header: `Your ${parts.topicTitle} checklist`,
         items: [
-          {text: v.fixItems[0], tone: 'green'},
-          {text: v.fixItems[1], tone: 'blue'},
-          {text: v.fixItems[2], tone: 'green'},
+          {text: 'Start with one clear idea', tone: 'green'},
+          {text: angleLine, tone: 'blue'},
+          {text: 'Review, adjust, repeat', tone: 'green'},
         ],
       },
-      captions: words(v.fixCaptions),
+      captions: words(`Start with one clear idea. ${angleLine}. Then review and repeat.`),
     },
     {
       headline: 'Keep it simple',
       accent: 'gold',
       duration: 4.5,
-      visual: visual.quote(v.quoteLines, `— ${parts.topicLower} made simple`),
-      captions: words(v.quoteCaptions),
+      visual: visual.quote(
+        [
+          {text: '"Keep it simple."', tone: 'white', size: 66},
+          {text: '"Make it repeatable."', tone: 'green', size: 74},
+        ],
+        `— ${parts.topicLower} made simple`,
+      ),
+      captions: words('Keep it simple. Make it repeatable.'),
     },
     {
       kicker: 'THE ROUTINE',
-      headline: v.itemsHeadline,
+      headline: 'Learn. Apply. Review.',
       accent: 'white',
       duration: 5,
-      visual: visual.items(v.items, {columns: 3}),
-      captions: words(v.itemsCaptions),
+      visual: visual.items(
+        [
+          {icon: 'target', label: 'Learn', value: 'One idea', tone: 'gold'},
+          {icon: 'book', label: 'Apply', value: 'Today', tone: 'green'},
+          {icon: 'chart', label: 'Review', value: 'What works', tone: 'blue'},
+        ],
+        {columns: 3},
+      ),
+      captions: words('Learn one idea. Apply it today. Review what works.'),
     },
     {
-      headline: 'Small practice adds up',
+      headline: 'Small steps add up',
       accent: 'green',
       duration: 5,
       visual: {
         type: 'progress',
-        label: v.progressLabel,
+        label: 'Daily practice',
         value: 0.75,
-        valueLabel: v.progressValueLabel,
+        valueLabel: 'Day 7',
         tone: 'green',
         days: [
           {label: 'Mon', active: true},
@@ -2912,43 +2811,43 @@ function buildNicheEpisode(b, niche) {
           {label: 'Sun', active: true},
         ],
       },
-      captions: words(v.progressCaptions),
+      captions: words('Small steps every day add up faster than you think.'),
     },
     {
       kicker: 'QUICK QUIZ',
-      headline: v.quizHeadline,
+      headline: 'Which approach helps most?',
       accent: 'white',
       duration: 5,
       visual: {
         type: 'choice',
         revealDelay: 1.6,
         options: [
-          {key: 'A', text: v.quizA, tone: 'red'},
-          {key: 'B', text: v.quizB, correct: true},
+          {key: 'A', text: 'Try everything at once', tone: 'red'},
+          {key: 'B', text: 'Start with one clear step', correct: true},
         ],
       },
-      captions: words(v.quizCaptions),
+      captions: words('Which approach helps most? Try everything, or start with one step?'),
     },
     {
-      headline: v.beforeAfterHeadline,
+      headline: 'Before vs. after',
       accent: 'white',
       duration: 5,
       visual: visual.compare(
         {
           title: 'Before',
           icon: 'clock',
-          text: v.beforeText,
+          text: ['Guessing', 'No plan', 'Random results'],
           tone: 'red',
         },
         {
           title: 'After',
           icon: 'target',
-          text: v.afterText,
+          text: ['One clear idea', 'A simple routine', 'Visible progress'],
           tone: 'green',
         },
         'sparkles',
       ),
-      captions: words(v.beforeAfterCaptions),
+      captions: words('Before: guessing. After: one clear idea and a simple routine.'),
     },
     {
       kicker: 'THE TAKEAWAY',
@@ -2978,6 +2877,38 @@ function buildNicheEpisode(b, niche) {
     },
   ];
   return episodeEnvelope(b, scenes, [parts.topicTitle, 'How To', 'Beginner Tips'], ideaText);
+}
+
+function strongNicheHeadline(niche) {
+  const parts = nicheTopicParts(niche);
+  return clampText(`Stop guessing — 3 ${parts.topicTitle} fixes for you`, 64);
+}
+
+/** One-click deterministic upgrade: stronger hook, more specifics, direct address. */
+function improveNicheEpisode(episode, b, niche) {
+  const parts = nicheTopicParts(niche);
+  const ideaText = cleanDisplayIdea(b.idea);
+  const takeaway = nicheTakeaway(b, niche, parts);
+  const scenes = (episode.scenes || []).map((scene) => ({
+    ...scene,
+    captions: Array.isArray(scene.captions) ? [...scene.captions] : [],
+  }));
+  const captionText = (scene) =>
+    clean((scene.captions || []).map((c) => (typeof c === 'string' ? c : c?.text || '')).join(' '));
+  const setCaption = (index, text) => {
+    if (scenes[index]) scenes[index].captions = words(text);
+  };
+  if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche);
+  setCaption(0, `${ideaText}. Here's what you miss.`);
+  setCaption(1, `${captionText(scenes[1] || {})} You can fix it in 3 steps.`);
+  if (scenes[2]) setCaption(2, `Here are 3 steps for you. ${captionText(scenes[2])}`);
+  setCaption(3, `${captionText(scenes[3] || {})} Try 7 days — you will see change.`);
+  setCaption(4, `${captionText(scenes[4] || {})} Skip step 2? You can start today.`);
+  setCaption(5, `${captionText(scenes[5] || {})} 7 days changes your results.`);
+  setCaption(6, `${captionText(scenes[6] || {})} Pick 1 answer for you.`);
+  setCaption(7, `${captionText(scenes[7] || {})} You will see 3 differences.`);
+  setCaption(8, `${takeaway}. Use these 3 steps.`);
+  return {...episode, scenes};
 }
 
 /** Compose title ideas, hooks and the long copy-paste niche prompt. */
@@ -3390,14 +3321,22 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
 }
 
 /** One-call helper used by the web API. */
-export function generate(rawBrief, researchContext = null) {
+export function generate(rawBrief, researchContext = null, options = {}) {
   const brief = normalizeBrief(rawBrief);
   const nicheContext =
     extractNicheContext(researchContext) || fallbackNicheForBrief(brief);
   const useNicheEpisode = brief.format !== 'ranking';
-  const episode = useNicheEpisode
+  const improve = options && options.improve === true;
+  if (improve && useNicheEpisode) {
+    brief.headline = strongNicheHeadline(nicheContext);
+  }
+  const baseEpisode = useNicheEpisode
     ? buildNicheEpisode(brief, nicheContext)
     : buildEpisode(brief);
+  const episode =
+    improve && useNicheEpisode
+      ? improveNicheEpisode(baseEpisode, brief, nicheContext)
+      : baseEpisode;
   const p =
     brief.format === 'ranking'
       ? buildRankingPrompt(brief, researchContext, episode)
@@ -3417,9 +3356,7 @@ export function generate(rawBrief, researchContext = null) {
     tags: p.tags,
     meta: {
       format: p.format,
-      formatLabel: useNicheEpisode
-        ? {contrast: 'Comparison', mistake: 'Mistake → Fix', system: '3-step system', myth: 'Myth vs. Truth'}[p.format] || FORMATS[p.format].label
-        : FORMATS[p.format].label,
+      formatLabel: useNicheEpisode ? '' : FORMATS[p.format].label,
       topic: useNicheEpisode ? 'niche' : brief.topic,
       topicLabel: useNicheEpisode
         ? `${nicheContext.name} · ${nicheContext.audience}`

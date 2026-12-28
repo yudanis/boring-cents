@@ -266,8 +266,6 @@ export function buildLocalIdeas(rawNiche = {}, {refresh = 0, count = 8} = {}) {
       id: `${template.key}-${variant}-${i}`,
       title: clampTitle(built.title),
       hook: clampLine(built.hook),
-      format: template.format,
-      formatLabel: template.label,
       angle: clampLine(built.angle, 190),
       whyItWorks: clampLine(built.whyItWorks, 160),
       researchQuery: `${parts.topicLower} ${built.researchQuery}`.trim(),
@@ -285,8 +283,8 @@ export function buildAiIdeasPrompt(rawNiche = {}) {
     'You are a YouTube Shorts idea strategist who invents specific, scroll-stopping video ideas.',
     'Generate fresh ideas that fit the exact niche and audience supplied.',
     'Return ONLY valid JSON with this exact shape:',
-    '{"ideas":[{"title":string (max 68 chars, no clickbait lies), "hook":string (spoken first line, max 110 chars), "format":"contrast"|"mistake"|"system"|"myth", "angle":string (1 sentence on the content), "whyItWorks":string (1 short sentence), "researchQuery":string (short search query), "tags":string[] (2-3 short tags)}]}',
-    'Give exactly 8 distinct ideas. Use concrete wording from the niche. No markdown, no extra keys, no numbering.',
+    '{"ideas":[{"title":string (max 68 chars, no clickbait lies), "hook":string (spoken first line, max 110 chars), "angle":string (1 sentence on the content and best format/structure to use), "whyItWorks":string (1 short sentence), "researchQuery":string (short search query), "tags":string[] (2-3 short tags)}]}',
+    'Give exactly 8 distinct ideas. Use concrete wording from the niche. Let each idea choose its own best format and structure — do not force the same template. No markdown, no extra keys, no numbering.',
   ].join('\n');
   const userPrompt = `NICHE\n${JSON.stringify(niche, null, 2)}\n\nGenerate 8 video ideas in this niche.`;
   return {systemPrompt, userPrompt};
@@ -297,24 +295,15 @@ export function normalizeAiIdeas(rawIdeas = [], rawNiche = {}) {
   const niche = normalizeNicheInput(rawNiche);
   const parts = nicheParts(niche);
   const list = Array.isArray(rawIdeas) ? rawIdeas : [];
-  const labels = {
-    contrast: 'Pros vs. beginners',
-    mistake: 'Mistake → Fix',
-    system: '3-step system',
-    myth: 'Myth vs. Truth',
-  };
   const out = [];
   for (const [index, item] of list.entries()) {
     if (!item || typeof item !== 'object') continue;
     const title = clampTitle(item.title);
     if (!title) continue;
-    const format = FORMAT_VALUES.has(item.format) ? item.format : 'system';
     out.push({
       id: `ai-${Date.now()}-${index}`,
       title,
       hook: clampLine(item.hook || `Here is the truth about ${parts.topicLower}.`),
-      format,
-      formatLabel: labels[format],
       angle: clampLine(item.angle || `A practical take on ${parts.topicLower}.`, 190),
       whyItWorks: clampLine(item.whyItWorks || 'Specific hook + clear payoff.', 160),
       researchQuery: clean(item.researchQuery) || parts.topicLower,

@@ -520,7 +520,7 @@ function renderNicheIdeas() {
     .map(
       (idea, index) => `<article class="idea-card">
         <div class="idea-top">
-          <span class="pill subtle">${esc(idea.formatLabel || idea.format || 'Idea')}</span>
+          <span class="pill subtle">${esc(activeNiche()?.name || 'Video idea')}</span>
           <span class="idea-source-note">Idea ${index + 1}</span>
         </div>
         <h3>${esc(idea.title)}</h3>
@@ -2060,6 +2060,43 @@ async function loadLatestGenerated() {
   }
 }
 
+async function handleImprovePlan() {
+  if (!state.generated) {
+    toast('Generate a video plan first');
+    return;
+  }
+  const idea = currentIdeaInput() || state.generated.brief?.idea || '';
+  if (!idea) {
+    toast('Write a video idea first');
+    return;
+  }
+  const btn = $('#improvePlanBtn');
+  const brief = collectBrief();
+  brief.idea = idea;
+  saveBrief();
+  setLoading(btn, true, 'Improving…');
+  try {
+    const researchContext =
+      buildResearchContext() || state.generated.researchContext || null;
+    const result = await api('/api/generate', {
+      method: 'POST',
+      body: {brief, researchContext, improve: true},
+    });
+    state.generated = result;
+    if (result.brief?.headline && $('#cHeadline')) {
+      $('#cHeadline').value = result.brief.headline;
+    }
+    saveBrief();
+    renderGenerated(result);
+    updateRenderView();
+    toast(`Plan improved — attention score ${result.attention?.score ?? '—'}/100`);
+  } catch (error) {
+    toast(error.message || 'Could not improve the plan');
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
 async function handleGenerateSubmit(event) {
   event.preventDefault();
   const btn = $('#generateBtn');
@@ -2274,6 +2311,7 @@ function renderGenerated(result) {
       ? `${meta.estimatedSeconds ?? '—'}s · background beat (no voiceover)`
       : `~${meta.estimatedSeconds ?? '—'}s voiced`;
   $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}`;
+
 
   const scenes = result.episode?.scenes || [];
   $('#sceneList').innerHTML = scenes
@@ -2546,7 +2584,7 @@ function updateRenderView() {
   const count = ep.scenes?.length ?? 0;
   const estimate = meta.estimatedSeconds ?? Math.round(count * 3.5);
   const noVoice = ep.settings?.voiceoverEngine === 'none';
-  $('#renderPlanMeta').textContent = `${count} scene${count === 1 ? '' : 's'} · ${estimate}s · ${meta.formatLabel || 'Boring Cents template'}${noVoice ? ' · background beat (no voiceover)' : ' voiced'}`;
+  $('#renderPlanMeta').textContent = `${count} scene${count === 1 ? '' : 's'} · ${estimate}s${noVoice ? ' · background beat (no voiceover)' : ' voiced'}`;
   const voiceControls = $('#voiceControls');
   if (voiceControls) voiceControls.classList.toggle('hidden', noVoice);
   const outputHint = $('#renderOutputHint');
@@ -2912,6 +2950,7 @@ function bindEvents() {
     }
     requestAiReview('plan', gatherPlanReviewContext(), $('#aiPlanReview'), $('#aiPlanBtn'));
   });
+  $('#improvePlanBtn')?.addEventListener('click', handleImprovePlan);
   $('#aiVideoBtn')?.addEventListener('click', () => {
     if (!state.lastVideoCheckJob) {
       toast('Render a video first');

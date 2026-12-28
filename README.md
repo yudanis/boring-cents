@@ -28,9 +28,9 @@ Use a different port if needed: `npm run app -- --port=3211`.
 
 Treat each niche as a **project**. Create a project by entering a **project niche name** (e.g. `chess openings for beginners`), **who it is for**, and an optional **angle** (e.g. `simple rules and one deadly trap`). Projects are saved on this machine in `.data/niches.json`, and you can create as many as you like and switch between them anytime from the **Project** selector in the top bar or the **Your projects** list. Starter niche chips fill the form and create a niche in one click.
 
-After creating or clicking a saved niche, the app generates **8 video idea cards** tailored to it. Each card has a title, opening hook, story format, angle, why it works, and two actions:
+After creating or clicking a saved niche, the app generates **8 video idea cards** tailored to it. Each card has a title, opening hook, content angle, why it works, and two actions:
 
-- **Use this idea →** — fills the Generate tab's idea, hook headline and story format, then refreshes the niche prompt and video plan.
+- **Use this idea →** — fills the Generate tab's idea and hook headline, then refreshes the video prompt and plan.
 - **Find inspiration** — jumps to Research and searches the niche query.
 
 Buttons above the ideas: **New ideas ↻** (built-in idea refresh), **AI ideas ✦** (appears only when an AI key is connected, with automatic fallback to built-in ideas), and **See what works ↗** (runs Research for the niche). The active niche is shown in the Generate tab and is passed into the prompt, description and tags.
@@ -84,9 +84,10 @@ Clicking **Generate video plan** returns:
 - A copy-pasteable **video prompt** for any AI writer or video tool, built from the active niche and inspiration sources.
 - **5 title ideas**, opening hooks, a **YouTube description**, and **tags** with one-click copy.
 - An **Attention scorecard** with a built-in viral-potential check and an optional AI review button.
-- A **scene-by-scene video plan** (10–14 scenes depending on format) with headlines, visual types and word-for-word captions, ready to render.
+- A **scene-by-scene video plan** with headlines, varied visual types and word-for-word captions, ready to render.
+- An **Improve plan ✨** button on the attention card that raises weak attention scores with a stronger hook, specifics and direct viewer address.
 
-The generator uses a generic, no-fabrication niche blueprint for every non-ranking format, so chess, cooking, fitness, money habits and other niches all use the same clear flow. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
+The generator uses a general, no-fabrication niche flow, while the prompt tells any AI to choose and improve the video format itself for the specific idea — there are no fixed format labels or forced templates. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
 
 ### 4 · Render tab
 
