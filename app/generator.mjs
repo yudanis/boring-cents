@@ -2702,153 +2702,408 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
   };
 }
 
-/** A general, no-fabrication episode that lets the idea lead the structure. */
+/** Pull practical, niche-specific talking points without inventing facts or stats. */
+function buildContextPack(b, niche, parts, ideaText) {
+  const blob = `${parts.topicLower} ${ideaText} ${niche.angle || ''}`.toLowerCase();
+  const countMatch = String(ideaText).match(/\b([2-9]|10)\b/);
+  const wantedCount = countMatch ? Math.min(5, Math.max(2, Number(countMatch[1]))) : 3;
+  let pack;
+  if (/\bchess|gambit|endgame|checkmate|opening|tactics\b/.test(blob)) {
+    pack = {
+      domain: 'chess',
+      icon: 'trophy',
+      subject: 'Chess Openings',
+      mistakes: [
+        'Memorizing moves before understanding the plan',
+        'Ignoring the center and king safety',
+        'Playing a new opening every game',
+        'Skipping the review after a game',
+        'Copying long lines you cannot explain',
+      ],
+      steps: [
+        'Pick one opening for White and one for Black',
+        'Learn the first 6 moves and the main idea',
+        'Review one game and note where you left the plan',
+      ],
+      rule: 'Develop your pieces, protect your king, then attack',
+      trap: 'One careless move can lose a piece before move ten',
+      quizQuestion: 'What improves your openings fastest?',
+      quizA: 'Memorize every line',
+      quizB: 'Learn one plan and review your games',
+    };
+  } else if (/\b(cook|cooking|recipe|kitchen|baking|bake|meal|food|chef)\b/.test(blob)) {
+    pack = {
+      domain: 'cooking',
+      icon: 'flame',
+      subject: 'Home Cooking',
+      mistakes: [
+        'Starting to cook before reading the recipe',
+        'Heating the pan too low',
+        'Not tasting until the very end',
+        'Changing too many things at once',
+        'Crowding the pan so food steams',
+      ],
+      steps: [
+        'Read the recipe once before you start',
+        'Prep every ingredient before turning on the heat',
+        'Taste, season, and adjust before serving',
+      ],
+      rule: 'Prep first, then cook with steady heat',
+      trap: 'A crowded pan steams instead of browning',
+      quizQuestion: 'What improves a recipe fastest?',
+      quizA: 'Change five things at once',
+      quizB: 'Prep first and taste as you go',
+    };
+  } else if (/\b(fitness|workout|exercise|gym|training|muscle|running|yoga|stretch)\b/.test(blob)) {
+    pack = {
+      domain: 'fitness',
+      icon: 'heart',
+      subject: 'Beginner Fitness',
+      mistakes: [
+        'Skipping the warm-up',
+        'Adding weight before mastering form',
+        'Training hard every day with no rest',
+        'Changing the whole routine every week',
+        'Chasing soreness instead of progress',
+      ],
+      steps: [
+        'Learn one basic movement first',
+        'Practice it 3 times a week',
+        'Add rest and track your progress',
+      ],
+      rule: 'Master form first, then add difficulty',
+      trap: 'Too much too soon is how injuries start',
+      quizQuestion: 'What builds progress fastest?',
+      quizA: 'Train hard every single day',
+      quizB: 'Use good form and planned rest',
+    };
+  } else if (/\b(money|finance|financial|budget|saving|save|invest|wealth|debt|credit|income|paycheck)\b/.test(blob)) {
+    pack = {
+      domain: 'money',
+      icon: 'wallet',
+      subject: 'Money Habits',
+      mistakes: [
+        'Spending before saving',
+        'Skipping the emergency fund',
+        'Keeping up with expensive habits',
+        'Ignoring small recurring charges',
+        'Waiting for the perfect moment to start',
+      ],
+      steps: [
+        'Save a small amount first',
+        'Automate the transfer on payday',
+        'Review your spending each week',
+      ],
+      rule: 'Pay yourself first, then spend what is left',
+      trap: 'Small leaks add up quietly every month',
+      quizQuestion: 'Which habit builds savings fastest?',
+      quizA: 'Save whatever is left at month end',
+      quizB: 'Save automatically on payday',
+    };
+  } else if (/\b(cod(e|ing)|programming|python|javascript|developer|software|web)\b/.test(blob)) {
+    pack = {
+      domain: 'coding',
+      icon: 'target',
+      subject: 'Coding Basics',
+      mistakes: [
+        'Copying code without understanding it',
+        'Skipping the fundamentals',
+        'Building too many projects at once',
+        'Not debugging step by step',
+        'Never reading error messages',
+      ],
+      steps: [
+        'Pick one small project',
+        'Build it one step at a time',
+        'Review, test, and refactor',
+      ],
+      rule: 'Small working steps beat giant rewrites',
+      trap: 'Code you cannot explain will break later',
+      quizQuestion: 'What improves coding fastest?',
+      quizA: 'Copy a big template',
+      quizB: 'Build one small project step by step',
+    };
+  } else {
+    const topicLower = parts.topicLower;
+    pack = {
+      domain: 'general',
+      icon: 'target',
+      subject: parts.topicTitle,
+      mistakes: [
+        `Trying too many ${topicLower} tips at once`,
+        `Skipping the ${topicLower} basics`,
+        'Copying others without understanding why it works',
+        'Not reviewing what went wrong',
+        'Changing the plan every day',
+      ],
+      steps: [
+        `Pick one ${topicLower} rule to focus on`,
+        `Practice it for 7 days`,
+        'Review what worked and adjust',
+      ],
+      rule: `Keep ${topicLower} simple and repeatable`,
+      trap: `Rushing ${topicLower} before the basics feel automatic`,
+      quizQuestion: `What improves your ${topicLower} fastest?`,
+      quizA: 'Try every tip at once',
+      quizB: 'Master one rule, then review',
+    };
+  }
+  return {
+    ...pack,
+    count: Math.min(wantedCount, pack.mistakes.length),
+  };
+}
+
+/** A contextual, no-fabrication episode built from the niche, audience and idea. */
 function buildNicheEpisode(b, niche) {
   const parts = nicheTopicParts(niche);
   const ideaText = cleanDisplayIdea(b.idea);
+  const ideaLower = ideaText.toLowerCase();
   const hookHeadline = b.headline || clampText(ideaText, 46);
-  const angle = clean(niche.angle);
   const takeaway = nicheTakeaway(b, niche, parts);
   const takeParts = takeawayLines(takeaway);
   const cta = nicheCta(b, parts);
   const outroNarration = nicheOutro(b, parts);
-  const angleLine = cap(angle ? clampText(angle, 70) : `Start with one simple step.`);
+  const pack = buildContextPack(b, niche, parts, ideaText);
+  const stripEnd = (value) => clean(value).replace(/[.!?]+$/, '');
+  const lower = (value) => {
+    const t = stripEnd(value);
+    return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  };
+  const ideaType = /\bmyth|truth|secret|really|lie\b/.test(ideaLower)
+    ? 'myth'
+    : /\bvs\.?|versus|compare|difference|better than\b/.test(ideaLower)
+      ? 'compare'
+      : /\btrap\b/.test(ideaLower)
+        ? 'trap'
+        : /\bmistake|avoid|stop|wrong|don'?t|never\b/.test(ideaLower)
+          ? 'mistake'
+          : /\bhow|start|guide|beginner|basic|rule|step|system|checklist\b/.test(ideaLower)
+            ? 'howto'
+            : 'tips';
+
+  const sceneCompare = (headline, leftTitle, leftText, rightTitle, rightText, bottomIcon, caption) => ({
+    headline,
+    accent: 'gold',
+    duration: 4.5,
+    visual: visual.compare(
+      {title: leftTitle, icon: pack.icon, text: leftText, tone: 'red'},
+      {title: rightTitle, icon: 'target', text: rightText, tone: 'green'},
+      bottomIcon,
+    ),
+    captions: words(caption),
+  });
+  const sceneChecklist = (kicker, headline, header, items, caption) => ({
+    kicker,
+    headline,
+    accent: 'white',
+    duration: 5,
+    visual: {
+      type: 'checklist',
+      header,
+      items: items.map((text, index) => ({
+        text,
+        tone: index === 1 ? 'blue' : index === 0 ? 'green' : 'green',
+      })),
+    },
+    captions: words(caption),
+  });
+  const sceneItems = (kicker, headline, items, caption) => ({
+    kicker,
+    headline,
+    accent: 'white',
+    duration: 5,
+    visual: visual.items(items, {columns: 3}),
+    captions: words(caption),
+  });
+  const sceneQuote = (headline, line1, line2, sub, caption) => ({
+    headline,
+    accent: 'gold',
+    duration: 4.5,
+    visual: visual.quote(
+      [
+        {text: line1, tone: 'white', size: 62},
+        {text: line2, tone: 'green', size: 70},
+      ],
+      sub,
+    ),
+    captions: words(caption),
+  });
+  const sceneProgress = (headline, caption) => ({
+    headline,
+    accent: 'green',
+    duration: 5,
+    visual: {
+      type: 'progress',
+      label: 'Practice streak',
+      value: 0.75,
+      valueLabel: 'Day 7',
+      tone: 'green',
+      days: [
+        {label: 'Mon', active: true},
+        {label: 'Tue', active: true},
+        {label: 'Wed', active: true},
+        {label: 'Thu', active: true},
+        {label: 'Fri', active: true},
+        {label: 'Sat', active: true},
+        {label: 'Sun', active: true},
+      ],
+    },
+    captions: words(caption),
+  });
+  const sceneQuiz = () => ({
+    kicker: 'QUICK CHECK',
+    headline: pack.quizQuestion,
+    accent: 'white',
+    duration: 5,
+    visual: {
+      type: 'choice',
+      revealDelay: 1.6,
+      options: [
+        {key: 'A', text: pack.quizA, tone: 'red'},
+        {key: 'B', text: pack.quizB, correct: true},
+      ],
+    },
+    captions: words(`${pack.quizQuestion} ${pack.quizA}, or ${lower(pack.quizB)}?`),
+  });
+
+  const hookScene = {
+    kicker: parts.topicTitle.toUpperCase(),
+    headline: hookHeadline,
+    accent: 'white',
+    duration: 5,
+    visual: visual.icon(pack.icon, {
+      label: `${pack.subject} made simple`,
+      glow: 'green',
+      size: 400,
+    }),
+    captions: words(`${ideaText}. Here's what most ${parts.audienceLower} miss.`),
+  };
+  const trapQuote = sceneQuote(
+    'The trap to avoid',
+    `"${stripEnd(pack.trap)}."`,
+    `"${stripEnd(pack.rule)}."`,
+    `— ${parts.topicLower} made simple`,
+    `${stripEnd(pack.trap)}. ${stripEnd(pack.rule)}.`,
+  );
+  const stepChecklist = sceneChecklist(
+    'THE PLAN',
+    clampText(pack.steps[0], 42),
+    `Your ${pack.subject} plan`,
+    pack.steps,
+    `${stripEnd(pack.steps[0])}. ${stripEnd(pack.steps[1])}. ${stripEnd(pack.steps[2])}.`,
+  );
+  const mistakeChecklist = sceneChecklist(
+    'STOP DOING THIS',
+    `${pack.count} mistakes to drop`,
+    'What to stop',
+    pack.mistakes.slice(0, pack.count),
+    `First mistake: ${lower(pack.mistakes[0])}. Second: ${lower(pack.mistakes[1])}.`,
+  );
+  const stepItems = sceneItems(
+    'DO THIS INSTEAD',
+    `${pack.count} habits that work`,
+    [
+      {icon: pack.icon, label: 'Start', value: 'Day 1', tone: 'gold'},
+      {icon: 'book', label: 'Practice', value: '7 days', tone: 'green'},
+      {icon: 'chart', label: 'Review', value: 'Each week', tone: 'blue'},
+    ],
+    `${stripEnd(pack.steps[0])}. ${stripEnd(pack.steps[1])}.`,
+  );
+  const practiceProgress = sceneProgress(
+    'Practice for 7 days',
+    `${stripEnd(pack.steps[1])}. Small steps every day add up.`,
+  );
+  const compareScene = sceneCompare(
+    'The trap vs. the better habit',
+    'Common trap',
+    pack.mistakes.slice(0, 2),
+    'Better habit',
+    pack.steps.slice(0, 2),
+    pack.icon,
+    `Most ${parts.audienceLower} stumble here: ${lower(pack.mistakes[0])}. Better: ${lower(pack.steps[0])}.`,
+  );
+
+  let middle;
+  if (ideaType === 'myth') {
+    middle = [
+      sceneCompare(
+        'Myth vs. what actually works',
+        'The myth',
+        pack.mistakes.slice(0, 2),
+        'The truth',
+        pack.steps.slice(0, 2),
+        pack.icon,
+        `The myth says ${lower(pack.mistakes[0])}. The truth: ${lower(pack.steps[0])}.`,
+      ),
+      trapQuote,
+      stepItems,
+      sceneQuiz(),
+      practiceProgress,
+    ];
+  } else if (ideaType === 'compare') {
+    middle = [
+      sceneCompare(
+        'Two approaches, two results',
+        'Approach A',
+        pack.mistakes.slice(0, 2),
+        'Approach B',
+        pack.steps.slice(0, 2),
+        pack.icon,
+        `Approach A stumbles here: ${lower(pack.mistakes[0])}. Approach B starts with ${lower(pack.steps[0])}.`,
+      ),
+      trapQuote,
+      stepChecklist,
+      sceneQuiz(),
+      practiceProgress,
+    ];
+  } else if (ideaType === 'trap') {
+    middle = [
+      trapQuote,
+      sceneCompare(
+        'The trap vs. the fix',
+        'The trap',
+        pack.mistakes.slice(0, 2),
+        'The fix',
+        pack.steps.slice(0, 2),
+        pack.icon,
+        `Watch for ${lower(pack.trap)}. The fix starts with ${lower(pack.steps[0])}.`,
+      ),
+      stepChecklist,
+      sceneQuiz(),
+    ];
+  } else if (ideaType === 'howto') {
+    middle = [
+      stepChecklist,
+      compareScene,
+      trapQuote,
+      stepItems,
+      sceneQuiz(),
+      practiceProgress,
+    ];
+  } else if (ideaType === 'mistake') {
+    middle = [
+      compareScene,
+      mistakeChecklist,
+      stepItems,
+      trapQuote,
+      sceneQuiz(),
+      practiceProgress,
+    ];
+  } else {
+    middle = [
+      compareScene,
+      stepChecklist,
+      trapQuote,
+      stepItems,
+      sceneQuiz(),
+      practiceProgress,
+    ];
+  }
+
   const scenes = [
-    {
-      kicker: parts.topicTitle.toUpperCase(),
-      headline: hookHeadline,
-      accent: 'white',
-      duration: 5,
-      visual: visual.icon('sparkles', {
-        label: `${parts.topicTitle} made simple`,
-        glow: 'green',
-        size: 400,
-      }),
-      captions: words(`${ideaText}. Here's what most ${parts.audienceLower} get wrong.`),
-    },
-    {
-      headline: 'Most people vs. a better approach',
-      accent: 'gold',
-      duration: 4.5,
-      visual: visual.compare(
-        {
-          title: 'Most people',
-          icon: 'clock',
-          text: ['Guess their way through', 'Skip the fundamentals'],
-          tone: 'red',
-        },
-        {
-          title: 'A better approach',
-          icon: 'target',
-          text: ['Learn one clear idea', 'Repeat it on purpose'],
-          tone: 'green',
-        },
-        'sparkles',
-      ),
-      captions: words('Most people guess. The better way is simpler.'),
-    },
-    {
-      kicker: 'THE APPROACH',
-      headline: 'A simple approach that works',
-      accent: 'white',
-      duration: 5,
-      visual: {
-        type: 'checklist',
-        header: `Your ${parts.topicTitle} checklist`,
-        items: [
-          {text: 'Start with one clear idea', tone: 'green'},
-          {text: angleLine, tone: 'blue'},
-          {text: 'Review, adjust, repeat', tone: 'green'},
-        ],
-      },
-      captions: words(`Start with one clear idea. ${angleLine}. Then review and repeat.`),
-    },
-    {
-      headline: 'Keep it simple',
-      accent: 'gold',
-      duration: 4.5,
-      visual: visual.quote(
-        [
-          {text: '"Keep it simple."', tone: 'white', size: 66},
-          {text: '"Make it repeatable."', tone: 'green', size: 74},
-        ],
-        `— ${parts.topicLower} made simple`,
-      ),
-      captions: words('Keep it simple. Make it repeatable.'),
-    },
-    {
-      kicker: 'THE ROUTINE',
-      headline: 'Learn. Apply. Review.',
-      accent: 'white',
-      duration: 5,
-      visual: visual.items(
-        [
-          {icon: 'target', label: 'Learn', value: 'One idea', tone: 'gold'},
-          {icon: 'book', label: 'Apply', value: 'Today', tone: 'green'},
-          {icon: 'chart', label: 'Review', value: 'What works', tone: 'blue'},
-        ],
-        {columns: 3},
-      ),
-      captions: words('Learn one idea. Apply it today. Review what works.'),
-    },
-    {
-      headline: 'Small steps add up',
-      accent: 'green',
-      duration: 5,
-      visual: {
-        type: 'progress',
-        label: 'Daily practice',
-        value: 0.75,
-        valueLabel: 'Day 7',
-        tone: 'green',
-        days: [
-          {label: 'Mon', active: true},
-          {label: 'Tue', active: true},
-          {label: 'Wed', active: true},
-          {label: 'Thu', active: true},
-          {label: 'Fri', active: true},
-          {label: 'Sat', active: true},
-          {label: 'Sun', active: true},
-        ],
-      },
-      captions: words('Small steps every day add up faster than you think.'),
-    },
-    {
-      kicker: 'QUICK QUIZ',
-      headline: 'Which approach helps most?',
-      accent: 'white',
-      duration: 5,
-      visual: {
-        type: 'choice',
-        revealDelay: 1.6,
-        options: [
-          {key: 'A', text: 'Try everything at once', tone: 'red'},
-          {key: 'B', text: 'Start with one clear step', correct: true},
-        ],
-      },
-      captions: words('Which approach helps most? Try everything, or start with one step?'),
-    },
-    {
-      headline: 'Before vs. after',
-      accent: 'white',
-      duration: 5,
-      visual: visual.compare(
-        {
-          title: 'Before',
-          icon: 'clock',
-          text: ['Guessing', 'No plan', 'Random results'],
-          tone: 'red',
-        },
-        {
-          title: 'After',
-          icon: 'target',
-          text: ['One clear idea', 'A simple routine', 'Visible progress'],
-          tone: 'green',
-        },
-        'sparkles',
-      ),
-      captions: words('Before: guessing. After: one clear idea and a simple routine.'),
-    },
+    hookScene,
+    ...middle,
     {
       kicker: 'THE TAKEAWAY',
       headline: '',
@@ -2859,7 +3114,7 @@ function buildNicheEpisode(b, niche) {
           {text: takeParts.line1, tone: 'white', size: 88},
           {text: takeParts.line2, tone: 'green', size: 96},
         ],
-        `${parts.topicTitle} made simple.`,
+        `${pack.subject} made simple.`,
       ),
       captions: words(takeaway),
     },
@@ -2870,13 +3125,13 @@ function buildNicheEpisode(b, niche) {
       visual: {
         type: 'outro',
         handle: BRAND.handle,
-        topics: [parts.topicTitle, 'How To', 'Beginner Tips'],
+        topics: [parts.topicTitle, pack.subject, 'Beginner Tips'],
         followText: cta,
       },
       captions: words(outroNarration),
     },
   ];
-  return episodeEnvelope(b, scenes, [parts.topicTitle, 'How To', 'Beginner Tips'], ideaText);
+  return episodeEnvelope(b, scenes, [parts.topicTitle, pack.subject, 'Beginner Tips'], ideaText);
 }
 
 function strongNicheHeadline(niche) {
@@ -2899,15 +3154,26 @@ function improveNicheEpisode(episode, b, niche) {
     if (scenes[index]) scenes[index].captions = words(text);
   };
   if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche);
-  setCaption(0, `${ideaText}. Here's what you miss.`);
-  setCaption(1, `${captionText(scenes[1] || {})} You can fix it in 3 steps.`);
-  if (scenes[2]) setCaption(2, `Here are 3 steps for you. ${captionText(scenes[2])}`);
-  setCaption(3, `${captionText(scenes[3] || {})} Try 7 days — you will see change.`);
-  setCaption(4, `${captionText(scenes[4] || {})} Skip step 2? You can start today.`);
-  setCaption(5, `${captionText(scenes[5] || {})} 7 days changes your results.`);
-  setCaption(6, `${captionText(scenes[6] || {})} Pick 1 answer for you.`);
-  setCaption(7, `${captionText(scenes[7] || {})} You will see 3 differences.`);
-  setCaption(8, `${takeaway}. Use these 3 steps.`);
+  const contentLimit = Math.max(1, scenes.length - 1);
+  for (let i = 0; i < contentLimit; i += 1) {
+    if (i === 0) {
+      setCaption(0, `${ideaText}. Here's what you miss.`);
+      continue;
+    }
+    let extra = '';
+    if (i === 1) extra = ' You can fix it in 3 steps.';
+    else if (i === 2) extra = ' Here are 3 steps for you.';
+    else if (i === 3) extra = ' Try 7 days — you will see change.';
+    else if (i === 4) extra = ' Skip step 2? You can start today.';
+    else if (i === 5) extra = ' 7 days changes your results.';
+    else if (i === 6) extra = ' Pick 1 answer for you.';
+    else if (i === 7) extra = ' You will see 3 differences.';
+    else if (i === 8) extra = ' Use these 3 steps in your routine.';
+    if (extra) setCaption(i, `${captionText(scenes[i])}${extra}`.trim());
+  }
+  // Make the takeaway scene (before outro) and outro prefix consistent.
+  const takeawayIndex = scenes.length - 2;
+  if (takeawayIndex > 0) setCaption(takeawayIndex, `${takeaway}. Use these 3 steps.`);
   return {...episode, scenes};
 }
 
