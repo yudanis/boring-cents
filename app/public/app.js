@@ -459,6 +459,16 @@ function hideNicheIdeasNotice() {
   notice.innerHTML = '';
 }
 
+function hideNicheIdeas() {
+  state.nicheIdeas = [];
+  state.nicheIdeasSource = '';
+  hideNicheIdeasNotice();
+  const section = $('#nicheIdeasSection');
+  if (section) section.classList.add('hidden');
+  const grid = $('#nicheIdeas');
+  if (grid) grid.innerHTML = '';
+}
+
 function renderNicheIdeas() {
   const section = $('#nicheIdeasSection');
   const grid = $('#nicheIdeas');
@@ -605,6 +615,9 @@ async function pickNiche(id) {
   saveActiveNicheId();
   state.nicheIdeas = [];
   state.nicheIdeasSource = '';
+  $('#nName').value = niche.name || '';
+  $('#nAudience').value = niche.audience || '';
+  $('#nAngle').value = niche.angle || '';
   hideAlert($('#nicheError'));
   hideNicheIdeasNotice();
   renderNiches();
@@ -2752,6 +2765,10 @@ function bindEvents() {
 
   /* Niche */
   $('#nicheForm').addEventListener('submit', handleNicheSubmit);
+  $('#nName')?.addEventListener('input', () => {
+    /* Hide old niche idea cards while the creator is typing a different niche. */
+    hideNicheIdeas();
+  });
   $('#starterNiches').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-starter-niche]');
     if (!btn) return;
@@ -3058,12 +3075,10 @@ async function init() {
   $('#generateOutput')?.classList.add('hidden');
   $('#generateEmpty')?.classList.remove('hidden');
 
-  if (activeNiche()) {
-    renderNicheIdeas();
-    await loadNicheIdeas(activeNiche(), {refresh: 0});
-  }
+  /* Niche ideas load only after creating or clicking a niche — not on page load. */
+  hideNicheIdeas();
 
-  /* Keep the saved niche prompt + video plan in sync with the selected inspiration. */
+  /* Keep the saved niche+video plan in sync with the selected inspiration. */
   let needsInspirationPlanResync = false;
   try {
     needsInspirationPlanResync = localStorage.getItem('bc.inspirationSync.v1') !== 'v4';
