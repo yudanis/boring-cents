@@ -85,7 +85,7 @@ Clicking **Generate video plan** returns:
 - **5 title ideas**, opening hooks, a **YouTube description**, and **tags** with one-click copy.
 - A **scene-by-scene video plan** with headlines, varied visual types and word-for-word captions, ready to render.
 - An **Attention scorecard** below the plan that scores it across 7 checks (hook, curiosity, pacing, visual variety, specifics, viewer address, payoff), plus an optional AI review button.
-- An **Improve plan ✨** button on the attention card that revises the video plan itself (stronger hook, more specifics, direct viewer address) and then re-scores the revised plan.
+- An **Improve plan ✨** button on the attention card that revises the video plan itself (stronger hook, more specifics, direct viewer address) and re-scores it. Clicking it again applies the next revision pass — tightening pacing, rotating the hook and rewording captions each time.
 
 The generator builds each plan from the active niche, audience, angle and idea — with context packs for chess, cooking, fitness, money, coding and a general fallback. Scene counts, order, headlines, visuals and captions change with the idea, and the prompt tells any AI to choose and improve the video format itself — there are no fixed format labels or forced templates. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
 

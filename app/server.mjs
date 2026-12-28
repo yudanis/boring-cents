@@ -1308,10 +1308,13 @@ const server = createServer(async (req, res) => {
             ? body.researchContext
             : null;
         try {
-          const result = generate(brief, researchContext, {improve: body.improve === true});
+          const improve = body.improve === true;
+          const improveLevel = Math.max(1, Math.trunc(Number(body.improveLevel) || 1));
+          const result = generate(brief, researchContext, {improve, improveLevel});
           const saved = {
             ...result,
-            improved: body.improve === true,
+            improved: improve,
+            improveLevel: improve ? improveLevel : 0,
             researchContext,
             generatedAt: new Date().toISOString(),
           };

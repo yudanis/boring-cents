@@ -3134,16 +3134,30 @@ function buildNicheEpisode(b, niche) {
   return episodeEnvelope(b, scenes, [parts.topicTitle, pack.subject, 'Beginner Tips'], ideaText);
 }
 
-function strongNicheHeadline(niche) {
+function strongNicheHeadline(niche, level = 1) {
   const parts = nicheTopicParts(niche);
-  return clampText(`Stop guessing — 3 ${parts.topicTitle} fixes for you`, 64);
+  const variants = [
+    `Stop guessing — 3 ${parts.topicTitle} fixes for you`,
+    `Which 3 ${parts.topicTitle} fixes actually work for you?`,
+    `Stop guessing: what are the 3 best ${parts.topicTitle} fixes?`,
+    `Stop guessing: why do 3 ${parts.topicTitle} fixes work for you?`,
+  ];
+  const index = Math.min(Math.max(0, Math.trunc(Number(level) || 1) - 1), variants.length - 1);
+  return clampText(variants[index], 68);
 }
 
-/** One-click deterministic upgrade: stronger hook, more specifics, direct address. */
-function improveNicheEpisode(episode, b, niche) {
+/** Iterative upgrades: each click revises the plan further and re-scores it. */
+function improveNicheEpisode(episode, b, niche, level = 1) {
   const parts = nicheTopicParts(niche);
   const ideaText = cleanDisplayIdea(b.idea);
   const takeaway = nicheTakeaway(b, niche, parts);
+  const pack = buildContextPack(b, niche, parts, ideaText);
+  const stripEnd = (value) => clean(value).replace(/[.!?]+$/, '');
+  const lower = (value) => {
+    const t = stripEnd(value);
+    return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+  };
+  const pass = Math.max(1, Math.trunc(Number(level) || 1));
   const scenes = (episode.scenes || []).map((scene) => ({
     ...scene,
     captions: Array.isArray(scene.captions) ? [...scene.captions] : [],
@@ -3153,27 +3167,110 @@ function improveNicheEpisode(episode, b, niche) {
   const setCaption = (index, text) => {
     if (scenes[index]) scenes[index].captions = words(text);
   };
-  if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche);
-  const contentLimit = Math.max(1, scenes.length - 1);
-  for (let i = 0; i < contentLimit; i += 1) {
+
+  if (pass === 1) {
+    if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche, 1);
+    const contentLimit = Math.max(1, scenes.length - 1);
+    for (let i = 0; i < contentLimit; i += 1) {
+      if (i === 0) {
+        setCaption(0, `${ideaText}. Here's what you miss.`);
+        continue;
+      }
+      let extra = '';
+      if (i === 1) extra = ' You can fix it in 3 steps.';
+      else if (i === 2) extra = ' Here are 3 steps for you.';
+      else if (i === 3) extra = ' Try 7 days — you will see change.';
+      else if (i === 4) extra = ' Skip step 2? You can start today.';
+      else if (i === 5) extra = ' 7 days changes your results.';
+      else if (i === 6) extra = ' Pick 1 answer for you.';
+      else if (i === 7) extra = ' You will see 3 differences.';
+      else if (i === 8) extra = ' Use these 3 steps in your routine.';
+      if (extra) setCaption(i, `${captionText(scenes[i])}${extra}`.trim());
+    }
+    const takeawayIndex = scenes.length - 2;
+    if (takeawayIndex > 0) setCaption(takeawayIndex, `${takeaway}. Use these 3 steps.`);
+    return {...episode, scenes};
+  }
+
+  /* Pass 2+: concise contextual rewrite, add a recap beat, and tighten pacing. */
+  if (scenes[0]) scenes[0].headline = strongNicheHeadline(niche, pass);
+  const recapNeeded = scenes.length < 10;
+  if (recapNeeded) {
+    const recapScene = {
+      kicker: 'QUICK RECAP',
+      headline: 'Your quick recap',
+      accent: 'gold',
+      duration: 4.5,
+      visual: {
+        type: 'checklist',
+        header: 'Recap',
+        items: pack.steps.map((text) => ({text, tone: 'green'})),
+      },
+      captions: words(
+        pass % 2 === 0
+          ? `Here's your quick recap: 3 steps you can use today.`
+          : `Here is a fast recap: 3 steps for your next session.`,
+      ),
+    };
+    scenes.splice(Math.max(1, scenes.length - 2), 0, recapScene);
+  }
+  const alt = pass % 2 === 1;
+  const compareLine = alt
+    ? `Stop 1 mistake first. Here's your fix: ${lower(pack.steps[0])}.`
+    : `Skip ${lower(pack.mistakes[0])}. Here's your fix: ${lower(pack.steps[0])}.`;
+  const mistakeLine = alt
+    ? `Here are 3 fixes for you: stop ${lower(pack.mistakes[0])}.`
+    : `Drop 3 mistakes — stop ${lower(pack.mistakes[0])} for you.`;
+  const planLine = alt
+    ? `Here's your 3-step plan: ${lower(pack.steps[0])}. You can start today.`
+    : `You can start today with this 3-step plan: ${lower(pack.steps[0])}.`;
+  const habitsLine = alt
+    ? `Here are 3 habits you can start today: ${lower(pack.steps[0])}.`
+    : `Here are 3 things you can do this week: ${lower(pack.steps[0])}.`;
+  const trapLine = alt
+    ? `Here's the trap to watch for: ${lower(pack.trap)}. You can avoid it.`
+    : `Here's how you avoid this trap: ${lower(pack.trap)}.`;
+  const quizLine = alt
+    ? `${pack.quizQuestion} Pick 1 answer for you.`
+    : `${pack.quizQuestion} Choose 1 answer for you.`;
+  const progressLine = alt
+    ? `7 days changes your results — here's why it works for you.`
+    : `Here's why 7 days matters: practice daily and you'll see changes.`;
+  const takeawayLine = alt
+    ? `${takeaway}. Use these 3 steps in your routine.`
+    : `${takeaway}. Try these 3 steps in your next session.`;
+
+  const takeawayIndex = scenes.length - 2;
+  for (let i = 0; i < scenes.length; i += 1) {
+    const scene = scenes[i];
+    if (i === scenes.length - 1) continue;
     if (i === 0) {
-      setCaption(0, `${ideaText}. Here's what you miss.`);
+      setCaption(
+        i,
+        alt
+          ? `${ideaText}. Here's what you miss in 3 minutes.`
+          : `${ideaText}. Here is what you miss in 3 minutes.`,
+      );
       continue;
     }
-    let extra = '';
-    if (i === 1) extra = ' You can fix it in 3 steps.';
-    else if (i === 2) extra = ' Here are 3 steps for you.';
-    else if (i === 3) extra = ' Try 7 days — you will see change.';
-    else if (i === 4) extra = ' Skip step 2? You can start today.';
-    else if (i === 5) extra = ' 7 days changes your results.';
-    else if (i === 6) extra = ' Pick 1 answer for you.';
-    else if (i === 7) extra = ' You will see 3 differences.';
-    else if (i === 8) extra = ' Use these 3 steps in your routine.';
-    if (extra) setCaption(i, `${captionText(scenes[i])}${extra}`.trim());
+    if (i === takeawayIndex) {
+      setCaption(i, takeawayLine);
+      continue;
+    }
+    if (scene.kicker === 'QUICK RECAP') continue;
+    const type = scene.visual?.type || '';
+    const headlineLc = clean(scene.headline).toLowerCase();
+    let line = '';
+    if (type === 'compare') line = compareLine;
+    else if (type === 'checklist') {
+      line = /mistake|stop|drop|avoid/.test(headlineLc) ? mistakeLine : planLine;
+    } else if (type === 'items') line = habitsLine;
+    else if (type === 'quote') line = trapLine;
+    else if (type === 'choice') line = quizLine;
+    else if (type === 'progress') line = progressLine;
+    else line = alt ? planLine : habitsLine;
+    setCaption(i, line);
   }
-  // Make the takeaway scene (before outro) and outro prefix consistent.
-  const takeawayIndex = scenes.length - 2;
-  if (takeawayIndex > 0) setCaption(takeawayIndex, `${takeaway}. Use these 3 steps.`);
   return {...episode, scenes};
 }
 
@@ -3593,15 +3690,16 @@ export function generate(rawBrief, researchContext = null, options = {}) {
     extractNicheContext(researchContext) || fallbackNicheForBrief(brief);
   const useNicheEpisode = brief.format !== 'ranking';
   const improve = options && options.improve === true;
+  const improveLevel = improve ? Math.max(1, Math.trunc(Number(options.improveLevel) || 1)) : 0;
   if (improve && useNicheEpisode) {
-    brief.headline = strongNicheHeadline(nicheContext);
+    brief.headline = strongNicheHeadline(nicheContext, improveLevel);
   }
   const baseEpisode = useNicheEpisode
     ? buildNicheEpisode(brief, nicheContext)
     : buildEpisode(brief);
   const episode =
     improve && useNicheEpisode
-      ? improveNicheEpisode(baseEpisode, brief, nicheContext)
+      ? improveNicheEpisode(baseEpisode, brief, nicheContext, improveLevel)
       : baseEpisode;
   const p =
     brief.format === 'ranking'
@@ -3615,6 +3713,7 @@ export function generate(rawBrief, researchContext = null, options = {}) {
     brief,
     episode,
     attention,
+    improveLevel,
     prompt: p.prompt,
     titles: p.titles,
     hooks: p.hooks,

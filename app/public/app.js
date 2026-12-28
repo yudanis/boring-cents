@@ -2074,13 +2074,15 @@ async function handleImprovePlan() {
   const brief = collectBrief();
   brief.idea = idea;
   saveBrief();
+  const previousLevel = Number(state.generated?.improveLevel || 0);
+  const nextLevel = previousLevel + 1;
   setLoading(btn, true, 'Improving…');
   try {
     const researchContext =
       buildResearchContext() || state.generated.researchContext || null;
     const result = await api('/api/generate', {
       method: 'POST',
-      body: {brief, researchContext, improve: true},
+      body: {brief, researchContext, improve: true, improveLevel: nextLevel},
     });
     state.generated = result;
     if (result.brief?.headline && $('#cHeadline')) {
@@ -2089,7 +2091,9 @@ async function handleImprovePlan() {
     saveBrief();
     renderGenerated(result);
     updateRenderView();
-    toast(`Video plan revised — attention score ${result.attention?.score ?? '—'}/100`);
+    toast(
+      `Video plan revised (pass ${result.improveLevel || nextLevel}) — attention score ${result.attention?.score ?? '—'}/100`,
+    );
   } catch (error) {
     toast(error.message || 'Could not improve the plan');
   } finally {
@@ -2310,7 +2314,8 @@ function renderGenerated(result) {
     meta.format === 'ranking'
       ? `${meta.estimatedSeconds ?? '—'}s · background beat (no voiceover)`
       : `~${meta.estimatedSeconds ?? '—'}s voiced`;
-  $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}${result.improved ? ' · revised' : ''}`;
+  const revisionLevel = Number(result.improveLevel || 0);
+  $('#planMeta').textContent = `${sceneWord} · ${durationLabel}${topicSuffix}${revisionLevel ? ` · revised ${revisionLevel}×` : ''}`;
 
 
   const scenes = result.episode?.scenes || [];
