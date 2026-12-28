@@ -3248,8 +3248,8 @@ function improveNicheEpisode(episode, b, niche, level = 1) {
       setCaption(
         i,
         alt
-          ? `${ideaText}. Here's what you miss in 3 minutes.`
-          : `${ideaText}. Here is what you miss in 3 minutes.`,
+          ? `${ideaText}. Here's what you miss in under a minute.`
+          : `${ideaText}. Here is what you miss in under a minute.`,
       );
       continue;
     }
