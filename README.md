@@ -1,10 +1,11 @@
 # Boring Cents — simple video studio
 
-A simple local web app for the **Boring Cents** YouTube channel (`@boringcents`, money habits for adults):
+A simple local web app for creating short-form videos in any niche:
 
-1. **Research** — find videos with viral potential in your niche using the official YouTube Data API v3.
-2. **Generate** — turn an idea (or a research pick) into a reusable **niche prompt**, title/hook ideas, and a complete 18-scene money-habits story. Template-based, **no AI key needed**.
-3. **Render** — one click turns the story into a voiced, captioned 1080×1920 MP4 (Kokoro neural voiceover + Remotion engine behind the scenes).
+1. **Niche** — create a niche (name, audience, optional angle) and get ready-to-shoot **video ideas** for it. Built-in idea generator, **no AI key needed**; optional AI ideas if you connect a provider.
+2. **Research** — optionally find videos with viral potential in that niche using the official YouTube Data API v3, plus books and quotes.
+3. **Generate** — turn a niche idea (or a research pick) into a reusable **niche prompt**, title/hook ideas, and a complete scene-by-scene video story. Non-money niches use a clean generic template; money-habit niches keep the original 18-scene Boring Cents blueprint.
+4. **Render** — one click turns the story into a voiced, captioned 1080×1920 MP4 (Kokoro neural voiceover + Remotion engine behind the scenes).
 
 Everything runs on your computer. No accounts, no cloud build, no API key exposed to the browser.
 
@@ -23,7 +24,18 @@ Use a different port if needed: `npm run app -- --port=3211`.
 > **Node 18+ is required** (built and tested with Node 22.11). On this machine Node lives in nvm:
 > `export PATH="$HOME/.nvm/versions/node/v22.11.0/bin:$PATH"`
 
-### 1 · Research tab
+### 1 · Niche tab
+
+Create a niche by entering a **niche name** (e.g. `chess openings for beginners`), **who it is for**, and an optional **angle** (e.g. `simple rules and one deadly trap`). Niches are saved on this machine in `.data/niches.json` so you can switch between them anytime. Starter niche chips fill the form and create a niche in one click.
+
+After creating or clicking a saved niche, the app generates **8 video idea cards** tailored to it. Each card has a title, opening hook, story format, angle, why it works, and two actions:
+
+- **Use this idea →** — fills the Generate tab's idea, hook headline and story format, then refreshes the niche prompt and video plan.
+- **Find inspiration** — jumps to Research and searches the niche query.
+
+Buttons above the ideas: **New ideas ↻** (built-in idea refresh), **AI ideas ✦** (appears only when an AI key is connected, with automatic fallback to built-in ideas), and **See what works ↗** (runs Research for the niche). The active niche is shown in the Generate tab and is passed into the prompt, description and tags.
+
+### 2 · Research tab
 
 Use the source tabs at the top of the search form to research **YouTube videos**, **Books**, or **Online quotes** — and select as many sources as you like.
 
@@ -58,7 +70,7 @@ Your key is stored only on this machine in `.data/settings.json` (git-ignored) a
 - **Quota**: `search.list` costs 100 units, the detail calls 1 each — about 102 units per search, or ~204 when the broader follow-up search also runs. The free daily quota is 10,000 units (~45–95 runs depending on fallbacks) and resets at midnight Pacific Time. No billing account is needed.
 - **Without a key** the Research tab shows a clearly-labelled **sample dataset** so you can try the whole workflow first. It is not live YouTube data.
 
-### 2 · Generate tab
+### 3 · Generate tab
 
 Fill in the idea (comes pre-filled from Research if you picked a video), pick a **story format** and optionally open **Story details** to customise the item, prices, stat, goal, takeaway, CTA and outro narration.
 
@@ -92,7 +104,7 @@ You get:
 - **5 title ideas** (click to copy), opening hooks, a ready **YouTube description**, and **tags** with one-click copy buttons.
 - An 18-scene **video plan** — every scene shows its headline, visual type and word-for-word narration, ready to render.
 
-### 3 · Render tab
+### 4 · Render tab
 
 Pick a Kokoro voice (`Bella`, `Heart`, `Sarah`, `Michael`, `Fenrir`, `George`, `Emma`) and pace, then click **Render video**. Defaults are tuned for retention: **Bella — bright, energetic female (US)** at **Lively 1.05×**. Progress is shown live with logs; renders take roughly 1–2 minutes.
 
@@ -124,9 +136,9 @@ The app checks attention/viral potential at each step:
 
 | What | Where |
 | --- | --- |
-| App server + APIs | `app/server.mjs`, `app/research.mjs`, `app/generator.mjs` |
+| App server + APIs | `app/server.mjs`, `app/niches.mjs`, `app/research.mjs`, `app/generator.mjs` |
 | Browser app (vanilla HTML/CSS/JS, no build step) | `app/public/` |
-| Saved API key, latest research/generated plan, render metadata | `.data/` (git-ignored) |
+| Saved API key, niches, latest research/generated plan, render metadata | `.data/` (git-ignored) |
 | Finished MP4s + thumbnails | `out/renders/` (`.mp4` and matching `.jpg`) |
 | Temporary render jobs / WAVs | `.data/jobs/<id>/` and `public/audio/web/<id>/` (WAVs auto-deleted after render) |
 | Boring Cents branded sample render (legacy kids/parents example) | `out/daily-motive-sample.mp4` |
@@ -223,7 +235,7 @@ The helper scripts launch the local Remotion CLI through `process.execPath`, so 
 
 | Command | What it does |
 | --- | --- |
-| `npm run app` | Starts the simple Boring Cents studio → http://localhost:3210 (Research → Generate → Render). |
+| `npm run app` | Starts the simple Boring Cents studio → http://localhost:3210 (Niche → Research → Generate → Render). |
 | `npm run studio` | Opens the full Remotion Studio on port 3100 with `src/data/episode.narrated.json` (audio + retimed scenes) when it exists; falls back to the source script. Flags: `npm run studio -- --port=3200`. |
 | `npm run studio:source` | Opens Studio with the silent source `src/data/episode.json`. |
 | `npm run setup:tts` | One-time setup for local Kokoro neural TTS (`.venv-tts/` + `models/kokoro/`). |

@@ -2506,10 +2506,386 @@ export function analyzeTitleHooks(title) {
   return TITLE_HOOK_TESTS.filter((h) => h.test(text)).map((h) => h.label);
 }
 
+function extractNicheContext(researchContext) {
+  const raw =
+    researchContext?.niche && typeof researchContext.niche === 'object'
+      ? researchContext.niche
+      : null;
+  if (!raw) return null;
+  const name = clean(raw.name).slice(0, 60);
+  if (!name) return null;
+  return {
+    name,
+    audience: clean(raw.audience).slice(0, 80) || 'beginners',
+    angle: clean(raw.angle).slice(0, 200),
+  };
+}
+
+function isMoneyNiche(name) {
+  return /\b(money|finance|financial|budget\w*|saving|save|invest\w*|wealth|debt|credit|income|retire\w*|paycheck|frugal|spend\w*|cash)\b/i.test(
+    String(name || ''),
+  );
+}
+
+function nicheTopicParts(niche) {
+  const fullName = clean(niche?.name);
+  const match = /\s+for\s+(.+)$/i.exec(fullName);
+  const topic = (match ? fullName.slice(0, match.index) : fullName).trim() || fullName;
+  const audience = clean(niche?.audience) || (match ? match[1].trim() : '') || 'beginners';
+  return {
+    topic,
+    topicTitle: titleCase(topic),
+    topicLower: topic.toLowerCase(),
+    audience,
+    audienceLower: audience.toLowerCase(),
+  };
+}
+
+const MONEY_TAKEAWAYS = [
+  'Save first. Spend second.',
+  'Buy the car, not the payment.',
+  'Small habits make saving automatic.',
+  'Change the money script, change the result.',
+  'Never give up on your money goals.',
+];
+
+function nicheTakeaway(b, niche, parts) {
+  const angle = clean(niche.angle);
+  return cap(
+    !MONEY_TAKEAWAYS.includes(b.takeaway) && b.takeaway
+      ? b.takeaway
+      : angle || `Master the basics of ${parts.topicLower}, one step at a time.`,
+  );
+}
+
+function nicheCta(b, parts) {
+  return /money|car|paycheck|saving/i.test(b.cta || '') || !b.cta
+    ? `Follow for more ${parts.topicLower} tips`
+    : b.cta;
+}
+
+function nicheOutro(b, parts) {
+  return /money|car|paycheck|saving/i.test(b.outroNarration || '') || !b.outroNarration
+    ? `Follow for more simple ${parts.topicLower} tips.`
+    : b.outroNarration;
+}
+
+function buildNichePrompt(b, niche, researchContext = null) {
+  const parts = nicheTopicParts(niche);
+  const takeaway = nicheTakeaway(b, niche, parts);
+  const cta = nicheCta(b, parts);
+  const ideaText = cleanDisplayIdea(b.idea);
+  const formatLabels = {
+    contrast: 'two-mindset comparison',
+    mistake: 'mistake → fix',
+    system: '3-step system',
+    myth: 'myth vs. truth',
+  };
+  const fmtLabel = formatLabels[b.format] || FORMATS[b.format]?.label || 'short lesson';
+  const titleIdea = cap(cleanSentence(ideaText));
+  const titlePool = [
+    titleIdea,
+    `${parts.topicTitle} for ${titleCase(parts.audience)}: Start Here`,
+    `Stop Making These ${parts.topicTitle} Mistakes`,
+    `${parts.topicTitle}: What Actually Works`,
+    `The ${parts.topicTitle} Tip Nobody Told You`,
+    `A Simple ${parts.topicTitle} Habit That Sticks`,
+  ];
+  const seen = new Set();
+  const titles = titlePool
+    .map((t) => clampText(clean(t), 68).replace(/…$/, ''))
+    .filter((t) => {
+      const k = t.toLowerCase();
+      if (!t || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 5);
+  const hooks = [
+    `${ideaText} — here is the fast version.`,
+    `Most ${parts.audienceLower} miss this about ${parts.topicLower}.`,
+    'Stop guessing. Use one simple system.',
+    `One small change makes ${parts.topicLower} click.`,
+  ];
+  const tags = [
+    niche.name.toLowerCase(),
+    parts.topicLower,
+    `${parts.topicLower} for beginners`,
+    `${parts.topicLower} tips`,
+    parts.audienceLower,
+    'how to',
+    'beginner guide',
+    'tips and tricks',
+    'short video',
+    'boring cents',
+  ];
+  const uniqueTags = [];
+  for (const tag of tags) {
+    const value = clean(tag).toLowerCase();
+    if (value && !uniqueTags.includes(value)) uniqueTags.push(value);
+  }
+  const hashtag = (value) =>
+    String(value || '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 30);
+  const hashtags = [
+    `#${hashtag(parts.topicTitle) || 'Shorts'}`,
+    '#Shorts',
+    '#HowTo',
+    '#BeginnerTips',
+    '#BoringCents',
+  ].join(' ');
+  const description = `${titleIdea} — a quick ${parts.topicLower} lesson for ${parts.audienceLower}.\n\n${cta}: ${BRAND.handle}\n\n${hashtags}`;
+  const researchBits = [];
+  if (researchContext) {
+    const insights = Array.isArray(researchContext.insights) ? researchContext.insights : [];
+    if (insights.length) researchBits.push(`- What is working in this niche: ${insights.slice(0, 3).join(' ')}`);
+    const keywords = Array.isArray(researchContext.keywords) ? researchContext.keywords : [];
+    if (keywords.length) researchBits.push(`- Recurring niche words: ${keywords.slice(0, 8).join(', ')}.`);
+    const sources = Array.isArray(researchContext.inspirations) ? researchContext.inspirations : [];
+    if (sources.length) {
+      researchBits.push(
+        `- Inspiration sources: ${sources
+          .slice(0, 4)
+          .map((s) => `“${clean(s.title || s.text || s.name)}”`)
+          .join(', ')}.`,
+      );
+    }
+  }
+  const prompt = `You are the writer and visual director for ${BRAND.name} (${BRAND.handle}), a faceless YouTube Shorts channel.
+
+BRAND & NICHE
+- Channel style: ${BRAND.name} — simple, direct, visual lessons with bold on-screen text.
+- Niche: ${niche.name}
+- Audience: ${niche.audience}
+${niche.angle ? `- Creator angle: ${niche.angle}\n` : ''}- Format: vertical 9:16, 35–60 seconds, spoken narration + word-by-word captions.
+- Visual style: dark charcoal background, bold top headline with a small kicker label, one large animated infographic or icon in the centre, subtle green/gold glow, persistent bottom watermark "${BRAND.name} ${BRAND.handle}", then a host-card outro with a follow button and an end splash.
+
+THIS VIDEO
+- Idea / topic: ${ideaText}
+- Hook headline (on screen): ${b.headline || clampText(ideaText, 46)}
+- Story format: ${fmtLabel}
+- Takeaway: ${takeaway}
+- Outro button: ${cta}
+${researchBits.length ? `\nNICHE RESEARCH SIGNAL\n${researchBits.join('\n')}\n` : ''}
+SCRIPT RULES (RETENTION-FIRST)
+1. First 3 words = pattern interrupt: a bold claim, a number, a contradiction, or the question the viewer is already asking. No "welcome", no slow intro, no "in this video".
+2. Open a curiosity loop in scene 1 and pay it off in the final third.
+3. Every caption is 1–4 words and matches the spoken narration word-for-word; total narration 80–140 words.
+4. One idea per scene. Move from hook → problem → 3-step fix → payoff → takeaway → follow CTA.
+5. Re-hook at the midpoint with a surprising line or a "here is the part most people miss" moment.
+6. Write for the ear: second person ("you"), contrast ("most people… you…"), short punchy sentences, concrete wording. One breath per sentence.
+7. Do not invent fake studies, statistics or claims. If an example is illustrative, say so on screen.
+8. End with the takeaway "${takeaway}" and the CTA "${cta}". Before the CTA, call back the opening hook.
+
+DELIVERABLE
+Write the final video as 10–14 scenes. For each scene give:
+- kicker (optional) and headline (max 6 words)
+- visual type + props (choose from icon, checklist, compare, choice, progress, quote, items, outro)
+- caption words in spoken order
+- a one-line voiceover delivery note
+
+Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (<7 words), a 3-line description with hashtags, and 8–12 relevant tags for the ${niche.name} audience.`;
+  return {
+    prompt,
+    titles,
+    hooks,
+    description,
+    tags: uniqueTags,
+    headline: b.headline || clampText(ideaText, 46),
+    format: FORMATS[b.format]?.id || 'system',
+    inspiredBy:
+      researchContext?.inspirations?.[0]?.title ||
+      researchContext?.selectedVideo?.title ||
+      null,
+  };
+}
+
+/** A generic, no-fabrication episode for any non-money niche. */
+function buildNicheEpisode(b, niche) {
+  const parts = nicheTopicParts(niche);
+  const ideaText = cleanDisplayIdea(b.idea);
+  const hookHeadline = b.headline || clampText(ideaText, 46);
+  const angle = clean(niche.angle);
+  const takeaway = nicheTakeaway(b, niche, parts);
+  const takeParts = takeawayLines(takeaway);
+  const cta = nicheCta(b, parts);
+  const outroNarration = nicheOutro(b, parts);
+  const angleLine = cap(angle ? clampText(angle, 70) : `Start with one simple step.`);
+  const scenes = [
+    {
+      kicker: parts.topicTitle.toUpperCase(),
+      headline: hookHeadline,
+      accent: 'white',
+      duration: 5,
+      visual: visual.icon('sparkles', {
+        label: `${parts.topicTitle} made simple`,
+        glow: 'green',
+        size: 400,
+      }),
+      captions: words(`${ideaText}. Here's what most ${parts.audienceLower} get wrong.`),
+    },
+    {
+      headline: 'Most people rush the basics',
+      accent: 'gold',
+      duration: 4.5,
+      visual: visual.compare(
+        {
+          title: 'Most people',
+          icon: 'clock',
+          text: ['Guess their way through', 'Skip the fundamentals'],
+          tone: 'red',
+        },
+        {
+          title: 'What works',
+          icon: 'target',
+          text: ['Learn one clear rule', 'Repeat it on purpose'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Most people guess. The better way is simpler.'),
+    },
+    {
+      kicker: 'THE FIX',
+      headline: 'Three steps that stick',
+      accent: 'white',
+      duration: 5,
+      visual: {
+        type: 'checklist',
+        header: `Your ${parts.topicTitle} checklist`,
+        items: [
+          {text: 'Start with one clear rule', tone: 'green'},
+          {text: angleLine, tone: 'blue'},
+          {text: 'Review, adjust, repeat', tone: 'green'},
+        ],
+      },
+      captions: words(`Start with one clear rule. ${angleLine}. Then review and repeat.`),
+    },
+    {
+      headline: 'Keep it simple',
+      accent: 'gold',
+      duration: 4.5,
+      visual: visual.quote(
+        [
+          {text: '"One step at a time."', tone: 'white', size: 66},
+          {text: '"Then do it again."', tone: 'green', size: 74},
+        ],
+        `— ${parts.topicLower} made simple`,
+      ),
+      captions: words('One step at a time. Then do it again.'),
+    },
+    {
+      kicker: 'THE ROUTINE',
+      headline: 'Plan. Practice. Review.',
+      accent: 'white',
+      duration: 5,
+      visual: visual.items(
+        [
+          {icon: 'target', label: 'Plan', value: 'One goal', tone: 'gold'},
+          {icon: 'book', label: 'Practice', value: 'Every day', tone: 'green'},
+          {icon: 'chart', label: 'Review', value: 'What worked', tone: 'blue'},
+        ],
+        {columns: 3},
+      ),
+      captions: words('Plan one goal. Practice every day. Review what worked.'),
+    },
+    {
+      headline: 'Small practice adds up',
+      accent: 'green',
+      duration: 5,
+      visual: {
+        type: 'progress',
+        label: 'Daily practice',
+        value: 0.75,
+        valueLabel: 'Day 7',
+        tone: 'green',
+        days: [
+          {label: 'Mon', active: true},
+          {label: 'Tue', active: true},
+          {label: 'Wed', active: true},
+          {label: 'Thu', active: true},
+          {label: 'Fri', active: true},
+          {label: 'Sat', active: true},
+          {label: 'Sun', active: true},
+        ],
+      },
+      captions: words('Small practice every day adds up faster than you think.'),
+    },
+    {
+      kicker: 'QUICK QUIZ',
+      headline: 'What should you do first?',
+      accent: 'white',
+      duration: 5,
+      visual: {
+        type: 'choice',
+        revealDelay: 1.6,
+        options: [
+          {key: 'A', text: 'Try everything at once', tone: 'red'},
+          {key: 'B', text: 'Start with one clear step', correct: true},
+        ],
+      },
+      captions: words('What should you do first? Try everything, or start with one step?'),
+    },
+    {
+      headline: 'Before vs. after',
+      accent: 'white',
+      duration: 5,
+      visual: visual.compare(
+        {
+          title: 'Before',
+          icon: 'clock',
+          text: ['Guessing', 'No plan', 'Random results'],
+          tone: 'red',
+        },
+        {
+          title: 'After',
+          icon: 'target',
+          text: ['One clear rule', 'A simple routine', 'Visible progress'],
+          tone: 'green',
+        },
+        'sparkles',
+      ),
+      captions: words('Before: guessing. After: one clear rule and a simple routine.'),
+    },
+    {
+      kicker: 'THE TAKEAWAY',
+      headline: '',
+      accent: 'green',
+      duration: 4.5,
+      visual: visual.quote(
+        [
+          {text: takeParts.line1, tone: 'white', size: 88},
+          {text: takeParts.line2, tone: 'green', size: 96},
+        ],
+        `${parts.topicTitle} made simple.`,
+      ),
+      captions: words(takeaway),
+    },
+    {
+      headline: '',
+      accent: 'green',
+      duration: 7,
+      visual: {
+        type: 'outro',
+        handle: BRAND.handle,
+        topics: [parts.topicTitle, 'How To', 'Beginner Tips'],
+        followText: cta,
+      },
+      captions: words(outroNarration),
+    },
+  ];
+  return episodeEnvelope(b, scenes, [parts.topicTitle, 'How To', 'Beginner Tips'], ideaText);
+}
+
 /** Compose title ideas, hooks and the long copy-paste niche prompt. */
 export function buildPrompt(briefInput, researchContext = null) {
   const b = normalizeBrief(briefInput);
   if (b.format === 'ranking') return buildRankingPrompt(b, researchContext);
+  const nicheContext = extractNicheContext(researchContext);
+  if (nicheContext && !isMoneyNiche(nicheContext.name)) {
+    return buildNichePrompt(b, nicheContext, researchContext);
+  }
   const fmt = FORMATS[b.format];
   const car = b.topic === 'car';
   const habits = b.topic === 'habits';
@@ -2788,7 +3164,9 @@ export function buildPrompt(briefInput, researchContext = null) {
 - Three-step method: ${b.steps.map((s, i) => `(${i + 1}) ${s}`).join(' ')}
 - Savings goal: ${moneyGoal} ${b.goalItem}; save ${money(b.saveAmount)}, savings bonus ${money(b.bonusAmount)}; goal reached in ${b.outcomeMonths} months`;
 
-  const prompt = `You are the writer and visual director for ${BRAND.name} (${BRAND.handle}), a faceless YouTube Shorts channel that helps adults build money habits that stick.
+  const selectedNiche = extractNicheContext(researchContext);
+  const hasSelectedNiche = Boolean(selectedNiche?.name);
+  const prompt = `You are the writer and visual director for ${BRAND.name} (${BRAND.handle}), a faceless YouTube Shorts channel${hasSelectedNiche ? '' : ' that helps adults build money habits that stick'}.
 
 BRAND & NICHE
 - Channel: ${BRAND.name} — "Money habits, boringly simple."
@@ -2796,7 +3174,7 @@ BRAND & NICHE
 - Core belief: money habits are built through small automatic systems — not willpower.
 - Format: vertical 9:16, 45–65 seconds, spoken narration + single-word captions.
 - Visual style: dark charcoal background, bold top headline with a small kicker label, one large animated infographic or icon in the centre (receipt, bars, jars, comparison cards, quote cards, balance scale, quiz), subtle green/gold glow, persistent bottom watermark "${BRAND.name} ${BRAND.handle}", then a host-card outro with a green Subscribe button and an end splash.
-
+${hasSelectedNiche ? `\nSELECTED NICHE (creator's workspace)\n- Niche: ${selectedNiche.name}\n- Audience: ${selectedNiche.audience || 'beginners'}\n${selectedNiche.angle ? `- Creator angle: ${selectedNiche.angle}\n` : ''}- Focus this video on the selected niche while keeping the Boring Cents pacing and visual style above.\n` : ''}
 THIS VIDEO
 - Idea / topic: ${ideaText}
 - Hook headline (on screen): ${headline}
@@ -2903,13 +3281,25 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
               'boring cents',
             ];
 
+  if (hasSelectedNiche) {
+    const nicheTag = selectedNiche.name.toLowerCase();
+    if (!tags.some((t) => clean(t).toLowerCase() === nicheTag)) tags.unshift(nicheTag);
+  }
+
   return {prompt, titles, hooks, description, tags, headline, format: fmt.id, inspiredBy: primaryInspiration?.title || primaryInspiration?.text || null};
 }
 
 /** One-call helper used by the web API. */
 export function generate(rawBrief, researchContext = null) {
   const brief = normalizeBrief(rawBrief);
-  const episode = buildEpisode(brief);
+  const nicheContext = extractNicheContext(researchContext);
+  const useNicheEpisode =
+    Boolean(nicheContext?.name) &&
+    brief.format !== 'ranking' &&
+    !isMoneyNiche(nicheContext.name);
+  const episode = useNicheEpisode
+    ? buildNicheEpisode(brief, nicheContext)
+    : buildEpisode(brief);
   const p =
     brief.format === 'ranking'
       ? buildRankingPrompt(brief, researchContext, episode)
@@ -2929,10 +3319,13 @@ export function generate(rawBrief, researchContext = null) {
     tags: p.tags,
     meta: {
       format: p.format,
-      formatLabel: FORMATS[p.format].label,
-      topic: brief.topic,
-      topicLabel:
-        brief.format === 'ranking'
+      formatLabel: useNicheEpisode
+        ? {contrast: 'Comparison', mistake: 'Mistake → Fix', system: '3-step system', myth: 'Myth vs. Truth'}[p.format] || FORMATS[p.format].label
+        : FORMATS[p.format].label,
+      topic: useNicheEpisode ? 'niche' : brief.topic,
+      topicLabel: useNicheEpisode
+        ? `${nicheContext.name} · ${nicheContext.audience}`
+        : brief.format === 'ranking'
           ? 'Ranking race · bar chart'
           : TOPIC_PRESETS[brief.topic]?.label || 'General money habit',
       inspiredBy: p.inspiredBy,

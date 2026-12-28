@@ -7,29 +7,32 @@
     <title>Boring Cents — Simple Video Studio</title>
     <meta
       name="description"
-      content="Research viral money-habits videos, generate a niche prompt and script, and render a Boring Cents short — all in one simple local app."
+      content="Create a niche, get video ideas, research what works, generate a niche prompt and script, and render a vertical short — all in one simple local app."
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <header class="topbar">
-      <button class="brand" type="button" data-nav="research" aria-label="Boring Cents home">
+      <button class="brand" type="button" data-nav="niche" aria-label="Boring Cents home">
         <span class="coin-mark" aria-hidden="true">¢</span>
         <span class="brand-text">
           <strong>Boring Cents</strong>
-          <small>Money habits, boringly simple.</small>
+          <small>Your niche, one video at a time.</small>
         </span>
       </button>
 
       <nav class="workflow" aria-label="Workflow">
-        <button class="workflow-step active" type="button" data-view="research">
-          <span class="num">1</span><span>Research</span>
+        <button class="workflow-step active" type="button" data-view="niche">
+          <span class="num">1</span><span>Niche</span>
+        </button>
+        <button class="workflow-step" type="button" data-view="research">
+          <span class="num">2</span><span>Research</span>
         </button>
         <button class="workflow-step" type="button" data-view="create">
-          <span class="num">2</span><span>Generate</span>
+          <span class="num">3</span><span>Generate</span>
         </button>
         <button class="workflow-step" type="button" data-view="render">
-          <span class="num">3</span><span>Render</span>
+          <span class="num">4</span><span>Render</span>
         </button>
       </nav>
 
@@ -41,11 +44,122 @@
 
     <main>
       <!-- ============================================================ -->
-      <!-- 1 · RESEARCH                                                 -->
+      <!-- 1 · NICHE                                                    -->
       <!-- ============================================================ -->
-      <section id="view-research" class="view active" aria-labelledby="researchTitle">
+      <section id="view-niche" class="view active" aria-labelledby="nicheTitle">
         <div class="view-head">
-          <p class="eyebrow">Step 1 · Research</p>
+          <p class="eyebrow">Step 1 · Niche</p>
+          <h1 id="nicheTitle">Create your niche. Get video ideas.</h1>
+          <p class="lede">
+            Tell the app what your channel is about and who it’s for. It suggests ready-to-shoot
+            <strong>video ideas in that niche</strong> — pick one and turn it into a script.
+          </p>
+        </div>
+
+        <div class="niche-layout">
+          <form id="nicheForm" class="card niche-form">
+            <div class="card-head">
+              <div>
+                <h3>Create a niche</h3>
+                <p class="hint">Saved on this computer so you can switch between niches anytime.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="nName">Niche name</label>
+              <input
+                id="nName"
+                type="text"
+                maxlength="60"
+                placeholder="e.g. chess openings for beginners"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="nAudience">Who is it for?</label>
+                <input
+                  id="nAudience"
+                  type="text"
+                  maxlength="80"
+                  placeholder="e.g. adult beginners"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="field">
+                <label for="nAngle">Your angle <span class="optional">optional</span></label>
+                <input
+                  id="nAngle"
+                  type="text"
+                  maxlength="200"
+                  placeholder="e.g. simple rules, no jargon"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button id="nicheBtn" class="btn primary" type="submit">
+                <span class="btn-label">Create niche &amp; get ideas</span>
+              </button>
+            </div>
+            <div class="starter-niches">
+              <span class="mini-label">Need a starting point?</span>
+              <div id="starterNiches" class="suggestion-chips"></div>
+            </div>
+          </form>
+
+          <div class="card niche-saved-card">
+            <div class="card-head">
+              <div>
+                <h3>Your niches</h3>
+                <p class="hint">Click a niche to load its video ideas.</p>
+              </div>
+            </div>
+            <div id="nicheList" class="niche-list"></div>
+          </div>
+        </div>
+
+        <div id="nicheError" class="alert error hidden" role="alert"></div>
+
+        <div id="nicheIdeasSection" class="niche-ideas-section hidden">
+          <div class="list-head">
+            <div>
+              <p class="eyebrow">Video ideas</p>
+              <h2 id="nicheIdeasTitle">Ideas for your niche</h2>
+              <p id="nicheIdeasMeta" class="hint"></p>
+            </div>
+            <div class="niche-ideas-actions">
+              <button id="nicheResearchBtn" class="btn ghost small" type="button">
+                See what works ↗
+              </button>
+              <button id="refreshIdeasBtn" class="btn ghost small" type="button">
+                New ideas ↻
+              </button>
+              <button id="aiIdeasBtn" class="btn ghost small hidden" type="button">
+                AI ideas ✦
+              </button>
+            </div>
+          </div>
+          <div id="nicheIdeasLoading" class="loading-card hidden" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <strong>Finding ideas in this niche…</strong>
+              <p id="nicheIdeasLoadingHint" class="hint">
+                Built-in idea generator — no API key needed.
+              </p>
+            </div>
+          </div>
+          <div id="nicheIdeasNotice" class="notice hidden"></div>
+          <div id="nicheIdeas" class="idea-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2 · RESEARCH                                                 -->
+      <!-- ============================================================ -->
+      <section id="view-research" class="view" aria-labelledby="researchTitle">
+        <div class="view-head">
+          <p class="eyebrow">Step 2 · Research · optional</p>
           <h1 id="researchTitle">Find what’s working — videos, books &amp; quotes</h1>
           <p class="lede">
             Search <strong>YouTube outlier videos</strong>, <strong>books</strong>, and
@@ -258,11 +372,11 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- 2 · GENERATE                                                 -->
+      <!-- 3 · GENERATE                                                 -->
       <!-- ============================================================ -->
       <section id="view-create" class="view" aria-labelledby="createTitle">
         <div class="view-head">
-          <p class="eyebrow">Step 2 · Generate</p>
+          <p class="eyebrow">Step 3 · Generate</p>
           <h1 id="createTitle">Turn an idea into a ready-to-render plan</h1>
           <p class="lede">
             No AI key needed. Write your angle — or pull one from Research — and get a reusable
@@ -273,6 +387,15 @@
 
         <div class="create-grid">
           <form id="createForm" class="card form-card">
+            <div id="activeNicheBar" class="active-niche hidden">
+              <div>
+                <span class="mini-label">Active niche</span>
+                <strong id="activeNicheName"></strong>
+                <span id="activeNicheMeta" class="hint"></span>
+              </div>
+              <button class="link" type="button" data-view="niche">Change niche</button>
+            </div>
+
             <div class="field" id="ideaField">
               <label for="cIdea">Video idea / niche angle</label>
               <textarea
@@ -282,7 +405,10 @@
                 placeholder="Why your paycheck disappears by Friday"
                 required
               >Why your paycheck disappears by Friday</textarea>
-              <p class="hint">One clear promise — this becomes the episode title and prompt topic.</p>
+              <p class="hint">
+                One clear promise — pick an idea in Niche or write your own. This becomes the
+                episode title and prompt topic.
+              </p>
             </div>
 
             <div class="field-row">
@@ -733,11 +859,11 @@ East Germany,DE,#9b7fc7,0,1,2,4,4,4,4,4,4</textarea>
       </section>
 
       <!-- ============================================================ -->
-      <!-- 3 · RENDER                                                   -->
+      <!-- 4 · RENDER                                                   -->
       <!-- ============================================================ -->
       <section id="view-render" class="view" aria-labelledby="renderTitle">
         <div class="view-head">
-          <p class="eyebrow">Step 3 · Render</p>
+          <p class="eyebrow">Step 4 · Render</p>
           <h1 id="renderTitle">Pick a voice. Get your MP4.</h1>
           <p class="lede">
             Voiceover, word-by-word captions, scene timings and the final 9:16 video are produced

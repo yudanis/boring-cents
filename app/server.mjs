@@ -27,6 +27,12 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BRAND, FORMATS, generate, suggestBriefDetails} from './generator.mjs';
 import {
+  buildAiIdeasPrompt,
+  buildLocalIdeas,
+  normalizeAiIdeas,
+  normalizeNicheInput,
+} from './niches.mjs';
+import {
   getNicheSuggestions,
   runDemoResearch,
   runYouTubeResearch,
@@ -61,6 +67,7 @@ const settingsPath = path.join(dataDir, 'settings.json');
 const researchPath = path.join(dataDir, 'research.json');
 const generatedPath = path.join(dataDir, 'last-generated.json');
 const rendersMetaPath = path.join(dataDir, 'renders.json');
+const nichesPath = path.join(dataDir, 'niches.json');
 
 const portArg = process.argv.find((a) => a.startsWith('--port='));
 const port = Number(portArg?.slice('--port='.length) ?? process.env.PORT ?? 3210);
@@ -83,6 +90,13 @@ const readSettings = () => {
   const s = readJson(settingsPath, {});
   return s && typeof s === 'object' ? s : {};
 };
+const readNiches = () => {
+  const list = readJson(nichesPath, []);
+  return Array.isArray(list)
+    ? list.filter((n) => n && typeof n === 'object' && String(n.name ?? '').trim())
+    : [];
+};
+const saveNiches = (list) => writeJson(nichesPath, list);
 const maskKey = (key) => {
   if (!key) return '';
   const k = String(key);
@@ -906,6 +920,112 @@ const server = createServer(async (req, res) => {
 
     /* --- API ----------------------------------------------------- */
     if (pathname.startsWith('/api/')) {
+      /* --- niches -------------------------------------------------- */
+      if (pathname === '/api/niches' && method === 'GET') {
+        return json(res, 200, {niches: readNiches()});
+      }
+
+      if (pathname === '/api/niches' && method === 'POST') {
+        const body = await readBody(req);
+        const input = normalizeNicheInput(body.niche && typeof body.niche === 'object' ? body.niche : body);
+        if (!input.name) {
+          return json(res, 400, {error: 'Give your niche a name first — e.g. “chess openings”.'});
+        }
+        const niches = readNiches();
+        const incomingId = String(body.id ?? '').trim();
+        const sameName = niches.find(
+          (n) => String(n.name ?? '').toLowerCase() === input.name.toLowerCase(),
+        );
+        const existing = incomingId ? niches.find((n) => n.id === incomingId) : sameName;
+        const now = new Date().toISOString();
+        let niche;
+        if (existing) {
+          niche = {...existing, ...input, updatedAt: now};
+          const index = niches.findIndex((n) => n.id === existing.id);
+          niches[index] = niche;
+        } else {
+          const base = slugify(input.name) || 'niche';
+          let id = base;
+          let suffix = 2;
+          while (niches.some((n) => n.id === id)) {
+            id = `${base}-${suffix}`;
+            suffix += 1;
+          }
+          niche = {id, ...input, createdAt: now, updatedAt: now};
+          niches.unshift(niche);
+        }
+        saveNiches(niches);
+        return json(res, 200, {niche, niches});
+      }
+
+      const nicheMatch = /^\/api\/niches\/([a-zA-Z0-9-]+)$/.exec(pathname);
+      if (nicheMatch && method === 'DELETE') {
+        const niches = readNiches().filter((n) => n.id !== nicheMatch[1]);
+        saveNiches(niches);
+        return json(res, 200, {niches});
+      }
+
+      if (pathname === '/api/niches/ideas' && method === 'POST') {
+        const body = await readBody(req);
+        const input = normalizeNicheInput(
+          body.niche && typeof body.niche === 'object' ? body.niche : body,
+        );
+        if (!input.name) {
+          return json(res, 400, {error: 'Create or pick a niche first.'});
+        }
+        const refresh = Math.max(0, Math.trunc(Number(body.refresh) || 0));
+        const localIdeas = () => buildLocalIdeas(input, {refresh, count: 8});
+        if (body.useAi === true) {
+          const settings = readSettings();
+          const ai = settings.ai;
+          if (!ai?.provider || !ai?.apiKey) {
+            return json(res, 400, {
+              error: 'Add an AI API key in Setup first (OpenAI, Gemini or OpenRouter).',
+              code: 'no-ai-key',
+            });
+          }
+          try {
+            const prompts = buildAiIdeasPrompt(input);
+            const raw = await callAiProvider(ai.provider, ai.apiKey, prompts.systemPrompt, prompts.userPrompt);
+            const parsed = parseAiJson(raw);
+            const ideas = normalizeAiIdeas(parsed?.ideas, input);
+            if (ideas.length >= 4) {
+              return json(res, 200, {
+                niche: input,
+                ideas,
+                source: 'ai',
+                provider: ai.provider,
+                refresh,
+              });
+            }
+            return json(res, 200, {
+              niche: input,
+              ideas: localIdeas(),
+              source: 'local',
+              warning: 'AI returned too few usable ideas — showing built-in ideas instead.',
+              refresh,
+            });
+          } catch (error) {
+            const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+            return json(res, 200, {
+              niche: input,
+              ideas: localIdeas(),
+              source: 'local',
+              warning: timeout
+                ? 'AI idea generation timed out — showing built-in ideas instead.'
+                : `AI idea generation failed (${error?.message || 'unknown error'}) — showing built-in ideas instead.`,
+              refresh,
+            });
+          }
+        }
+        return json(res, 200, {
+          niche: input,
+          ideas: localIdeas(),
+          source: 'local',
+          refresh,
+        });
+      }
+
       if (pathname === '/api/status' && method === 'GET') {
         return json(res, 200, getStatus());
       }

@@ -42,9 +42,22 @@ const DEFAULT_FORMATS = [
   {id: 'myth', label: 'Myth vs. Truth', hint: 'Bust a common money belief adults hold.'},
 ];
 
+const STARTER_NICHES = [
+  {name: 'chess openings for beginners', audience: 'adult beginners', angle: 'simple rules and one deadly trap'},
+  {name: 'money habits for adults', audience: 'working adults', angle: 'small automatic systems, no spreadsheets'},
+  {name: 'home cooking for busy adults', audience: 'busy beginners', angle: '15-minute meals with simple ingredients'},
+  {name: 'beginner fitness at home', audience: 'complete beginners', angle: 'short routines, no gym'},
+];
+
 const state = {
   status: null,
   formats: DEFAULT_FORMATS,
+  niches: [],
+  activeNicheId: null,
+  nicheIdeas: [],
+  nicheIdeasSource: '',
+  nicheIdeasRefresh: 0,
+  nicheIdeaBusy: false,
   research: null,
   bookResearch: null,
   quoteResearch: null,
@@ -67,6 +80,7 @@ const state = {
 };
 
 const LS = {
+  activeNiche: 'bc.activeNiche.v1',
   brief: 'bc.brief.v2',
   preset: 'bc.preset.v1',
   personal: 'bc.personal.v1',
@@ -209,7 +223,7 @@ function hideAlert(el) {
 /* ------------------------------------------------------------------ */
 
 function showView(view, {scroll = true} = {}) {
-  if (!['research', 'create', 'render'].includes(view)) return;
+  if (!['niche', 'research', 'create', 'render'].includes(view)) return;
   state.view = view;
   $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${view}`));
   $$('.workflow-step').forEach((btn) =>
@@ -251,6 +265,7 @@ async function refreshStatus() {
   populateFormats();
   updateFormatHint();
   updateRenderWarnings();
+  updateNicheAiButton();
 }
 
 function openSettings() {
@@ -381,6 +396,351 @@ async function initSettingsEvents() {
       showAlert($('#aiSettingsError'), error.message);
     }
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Niche workspace                                                     */
+/* ------------------------------------------------------------------ */
+
+const activeNiche = () =>
+  state.niches.find((niche) => niche.id === state.activeNicheId) || null;
+
+/** Small niche context passed into the generator prompt. */
+function nicheSummary(niche = activeNiche()) {
+  if (!niche?.name) return null;
+  return {
+    name: niche.name,
+    audience: niche.audience || 'beginners',
+    angle: niche.angle || '',
+  };
+}
+
+function saveActiveNicheId() {
+  try {
+    if (state.activeNicheId) localStorage.setItem(LS.activeNiche, state.activeNicheId);
+    else localStorage.removeItem(LS.activeNiche);
+  } catch {
+    /* ignore */
+  }
+}
+
+function restoreActiveNicheId() {
+  try {
+    return localStorage.getItem(LS.activeNiche) || '';
+  } catch {
+    return '';
+  }
+}
+
+function updateNicheAiButton() {
+  const btn = $('#aiIdeasBtn');
+  if (!btn) return;
+  const ready = Boolean(state.status?.aiConfigured && activeNiche());
+  btn.classList.toggle('hidden', !ready);
+  if (ready) {
+    const labels = {openai: 'OpenAI', gemini: 'Gemini', openrouter: 'OpenRouter'};
+    btn.textContent = `AI ideas · ${labels[state.status.aiProvider] || 'AI'} ✦`;
+  }
+}
+
+function updateActiveNicheUI() {
+  const niche = activeNiche();
+  const bar = $('#activeNicheBar');
+  if (bar) {
+    bar.classList.toggle('hidden', !niche);
+    if (niche) {
+      $('#activeNicheName').textContent = niche.name;
+      const bits = [niche.audience || 'beginners'];
+      if (niche.angle) bits.push(niche.angle);
+      $('#activeNicheMeta').textContent = bits.join(' · ');
+    }
+  }
+  updateNicheAiButton();
+}
+
+function syncResearchQueryFromNiche() {
+  const niche = activeNiche();
+  if (!niche) return;
+  const queryEl = $('#rQuery');
+  if (queryEl) queryEl.value = niche.name;
+  state.sourceQueries.video = niche.name;
+}
+
+function renderStarterNiches() {
+  const wrap = $('#starterNiches');
+  if (!wrap) return;
+  wrap.innerHTML = STARTER_NICHES.map(
+    (item, index) =>
+      `<button class="suggestion-chip" type="button" data-starter-niche="${index}" title="${esc(item.audience)} · ${esc(item.angle)}">${esc(item.name)}</button>`,
+  ).join('');
+}
+
+function renderNiches() {
+  const wrap = $('#nicheList');
+  if (!wrap) return;
+  if (!state.niches.length) {
+    wrap.innerHTML =
+      '<p class="niche-empty">No niches yet. Create one above — or click a starter niche to see ideas instantly.</p>';
+    return;
+  }
+  wrap.innerHTML = state.niches
+    .map((niche) => {
+      const active = niche.id === state.activeNicheId;
+      const meta = [niche.audience || 'beginners', niche.angle].filter(Boolean).join(' · ');
+      return `<div class="niche-item${active ? ' active' : ''}">
+        <button class="niche-pick" type="button" data-pick-niche="${esc(niche.id)}">
+          <strong>${esc(niche.name)}</strong>
+          <span>${esc(meta)}</span>
+        </button>
+        <button class="niche-delete" type="button" data-delete-niche="${esc(niche.id)}" title="Delete niche" aria-label="Delete niche ${esc(niche.name)}">×</button>
+      </div>`;
+    })
+    .join('');
+}
+
+function hideNicheIdeasNotice() {
+  const notice = $('#nicheIdeasNotice');
+  if (!notice) return;
+  notice.classList.add('hidden');
+  notice.innerHTML = '';
+}
+
+function renderNicheIdeas() {
+  const section = $('#nicheIdeasSection');
+  const grid = $('#nicheIdeas');
+  if (!section || !grid) return;
+  const niche = activeNiche();
+  if (!niche) {
+    section.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+  section.classList.remove('hidden');
+  $('#nicheIdeasTitle').textContent = `Video ideas for ${niche.name}`;
+  const sourceLabel =
+    state.nicheIdeasSource === 'ai' ? 'AI-generated' : 'built-in idea generator';
+  const metaBits = [niche.audience || 'beginners', state.nicheIdeas.length ? `${state.nicheIdeas.length} ideas` : '', sourceLabel];
+  if (niche.angle) metaBits.push(`angle: ${niche.angle}`);
+  $('#nicheIdeasMeta').textContent = metaBits.filter(Boolean).join(' · ');
+
+  if (state.nicheIdeas.length === 0) {
+    grid.innerHTML =
+      '<div class="card"><p class="hint">No ideas yet. Click “New ideas” to generate suggestions for this niche.</p></div>';
+    return;
+  }
+  grid.innerHTML = state.nicheIdeas
+    .map(
+      (idea, index) => `<article class="idea-card">
+        <div class="idea-top">
+          <span class="pill subtle">${esc(idea.formatLabel || idea.format || 'Idea')}</span>
+          <span class="idea-source-note">Idea ${index + 1}</span>
+        </div>
+        <h3>${esc(idea.title)}</h3>
+        <p class="idea-hook">“${esc(idea.hook)}”</p>
+        <p class="idea-angle">${esc(idea.angle || '')}</p>
+        <p class="idea-why"><strong>Why it works:</strong> ${esc(idea.whyItWorks || '')}</p>
+        <div class="idea-actions">
+          <button class="btn primary small" type="button" data-use-idea="${index}">Use this idea →</button>
+          <button class="btn ghost small" type="button" data-research-idea="${index}">Find inspiration</button>
+        </div>
+      </article>`,
+    )
+    .join('');
+}
+
+async function loadNicheIdeas(niche, {refresh = 0, useAi = false} = {}) {
+  if (!niche) return;
+  if (state.nicheIdeaBusy) return;
+  state.nicheIdeaBusy = true;
+  hideAlert($('#nicheError'));
+  hideNicheIdeasNotice();
+  const loading = $('#nicheIdeasLoading');
+  const refreshBtn = $('#refreshIdeasBtn');
+  const aiBtn = $('#aiIdeasBtn');
+  const loadingHint = $('#nicheIdeasLoadingHint');
+  if (loadingHint) {
+    loadingHint.textContent = useAi
+      ? 'Asking your connected AI provider for fresh niche ideas…'
+      : 'Built-in idea generator — no API key needed.';
+  }
+  loading?.classList.remove('hidden');
+  if (refreshBtn) refreshBtn.disabled = true;
+  if (aiBtn) aiBtn.disabled = true;
+  try {
+    const data = await api('/api/niches/ideas', {
+      method: 'POST',
+      body: {niche: nicheSummary(niche), refresh, useAi},
+    });
+    if (state.activeNicheId !== niche.id) return;
+    state.nicheIdeas = Array.isArray(data?.ideas) ? data.ideas : [];
+    state.nicheIdeasSource = data?.source || 'local';
+    state.nicheIdeasRefresh = refresh;
+    const notice = $('#nicheIdeasNotice');
+    if (notice && data?.warning) {
+      notice.textContent = data.warning;
+      notice.className = 'notice';
+      notice.classList.remove('hidden');
+    }
+    renderNicheIdeas();
+  } catch (error) {
+    if (state.activeNicheId === niche.id) {
+      state.nicheIdeas = [];
+      state.nicheIdeasSource = '';
+      renderNicheIdeas();
+    }
+    showAlert($('#nicheError'), error.message || 'Could not load niche ideas.');
+  } finally {
+    state.nicheIdeaBusy = false;
+    loading?.classList.add('hidden');
+    if (refreshBtn) refreshBtn.disabled = false;
+    if (aiBtn) aiBtn.disabled = false;
+    updateNicheAiButton();
+  }
+}
+
+async function handleNicheSubmit(event) {
+  event.preventDefault();
+  const errorEl = $('#nicheError');
+  hideAlert(errorEl);
+  const name = $('#nName').value.trim();
+  if (!name) {
+    showAlert(errorEl, 'Give your niche a name first — e.g. “chess openings”.');
+    $('#nName').focus();
+    return;
+  }
+  const nicheInput = {
+    name,
+    audience: $('#nAudience').value.trim(),
+    angle: $('#nAngle').value.trim(),
+  };
+  const btn = $('#nicheBtn');
+  const label = $('.btn-label', btn);
+  const idleLabel = label?.textContent || 'Create niche & get ideas';
+  if (btn) btn.disabled = true;
+  if (label) label.textContent = 'Creating niche…';
+  try {
+    const data = await api('/api/niches', {method: 'POST', body: {niche: nicheInput}});
+    state.niches = Array.isArray(data?.niches) ? data.niches : [];
+    const niche = data?.niche;
+    if (niche) {
+      state.activeNicheId = niche.id;
+      saveActiveNicheId();
+      state.nicheIdeas = [];
+      state.nicheIdeasSource = '';
+    }
+    renderNiches();
+    updateActiveNicheUI();
+    syncResearchQueryFromNiche();
+    renderNicheIdeas();
+    if (niche) {
+      await loadNicheIdeas(niche, {refresh: 0});
+      toast(`Niche “${niche.name}” ready — ${state.nicheIdeas.length} video ideas`);
+    }
+  } catch (error) {
+    showAlert(errorEl, error.message || 'Could not create the niche.');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (label) label.textContent = idleLabel;
+  }
+}
+
+async function pickNiche(id) {
+  const niche = state.niches.find((item) => item.id === id);
+  if (!niche) return;
+  state.activeNicheId = niche.id;
+  saveActiveNicheId();
+  state.nicheIdeas = [];
+  state.nicheIdeasSource = '';
+  hideAlert($('#nicheError'));
+  hideNicheIdeasNotice();
+  renderNiches();
+  updateActiveNicheUI();
+  syncResearchQueryFromNiche();
+  renderNicheIdeas();
+  await loadNicheIdeas(niche, {refresh: 0});
+}
+
+async function deleteNiche(id) {
+  const niche = state.niches.find((item) => item.id === id);
+  if (!niche) return;
+  if (!window.confirm(`Delete the niche “${niche.name}”?`)) return;
+  hideAlert($('#nicheError'));
+  try {
+    const data = await api(`/api/niches/${encodeURIComponent(id)}`, {method: 'DELETE'});
+    state.niches = Array.isArray(data?.niches) ? data.niches : [];
+    if (state.activeNicheId === id) {
+      state.activeNicheId = state.niches[0]?.id || null;
+      saveActiveNicheId();
+      state.nicheIdeas = [];
+      state.nicheIdeasSource = '';
+      hideNicheIdeasNotice();
+      renderNicheIdeas();
+      updateActiveNicheUI();
+      if (state.activeNicheId) {
+        syncResearchQueryFromNiche();
+        await loadNicheIdeas(activeNiche(), {refresh: 0});
+      }
+    }
+    renderNiches();
+    toast('Niche deleted');
+  } catch (error) {
+    showAlert($('#nicheError'), error.message || 'Could not delete the niche.');
+  }
+}
+
+async function useNicheIdea(index) {
+  const idea = state.nicheIdeas[Number(index)];
+  if (!idea) return;
+  const ideaEl = $('#cIdea');
+  if (ideaEl) ideaEl.value = String(idea.title || '').slice(0, 160);
+  const headlineEl = $('#cHeadline');
+  if (headlineEl) headlineEl.value = String(idea.hook || '').slice(0, 70);
+  const formatSelect = $('#cFormat');
+  if (formatSelect && [...formatSelect.options].some((o) => o.value === idea.format)) {
+    formatSelect.value = idea.format;
+  }
+  updateFormatHint();
+  saveBrief();
+  showView('create');
+  try {
+    await syncPresetFromIdea({force: false});
+  } catch {
+    /* ignore */
+  }
+  await refreshPromptFromInspiration();
+  toast(`Idea loaded — ${idea.title}`);
+}
+
+function researchNiche(query) {
+  const q = String(query || '').trim();
+  if (!q) return;
+  setResearchSource('video');
+  const queryEl = $('#rQuery');
+  if (queryEl) queryEl.value = q;
+  state.sourceQueries.video = q;
+  showView('research');
+  if (typeof $('#researchForm').requestSubmit === 'function') {
+    $('#researchForm').requestSubmit();
+  } else {
+    handleResearchSubmit(new Event('submit'));
+  }
+}
+
+async function loadNiches() {
+  try {
+    const data = await api('/api/niches');
+    state.niches = Array.isArray(data?.niches) ? data.niches : [];
+  } catch {
+    state.niches = [];
+  }
+  const saved = restoreActiveNicheId();
+  state.activeNicheId = state.niches.some((item) => item.id === saved)
+    ? saved
+    : state.niches[0]?.id || null;
+  saveActiveNicheId();
+  renderStarterNiches();
+  renderNiches();
+  updateActiveNicheUI();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1673,7 +2033,8 @@ function buildResearchContext() {
   if ($('#cFormat')?.value === 'ranking') return null;
   const personalInspiration = collectPersonalInspiration();
   const inspirations = state.inspirations;
-  if (!state.research && inspirations.length === 0 && !personalInspiration) return null;
+  const niche = nicheSummary();
+  if (!state.research && inspirations.length === 0 && !personalInspiration && !niche) return null;
   const firstVideo = inspirations.find((item) => item.type === 'video') || null;
   return {
     inspirations,
@@ -1683,6 +2044,7 @@ function buildResearchContext() {
     keywords: state.research?.keywords ?? [],
     demo: state.research?.demo ?? null,
     personalInspiration,
+    ...(niche ? {niche} : {}),
   };
 }
 
@@ -2479,6 +2841,61 @@ function bindEvents() {
     if (viewBtn) showView(viewBtn.dataset.view);
   });
 
+  /* Niche */
+  $('#nicheForm').addEventListener('submit', handleNicheSubmit);
+  $('#starterNiches').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-starter-niche]');
+    if (!btn) return;
+    const item = STARTER_NICHES[Number(btn.dataset.starterNiche)];
+    if (!item) return;
+    $('#nName').value = item.name;
+    $('#nAudience').value = item.audience;
+    $('#nAngle').value = item.angle;
+    if (typeof $('#nicheForm').requestSubmit === 'function') {
+      $('#nicheForm').requestSubmit();
+    } else {
+      handleNicheSubmit(new Event('submit'));
+    }
+  });
+  $('#nicheList').addEventListener('click', (event) => {
+    const deleteBtn = event.target.closest('[data-delete-niche]');
+    if (deleteBtn) {
+      deleteNiche(deleteBtn.dataset.deleteNiche);
+      return;
+    }
+    const pickBtn = event.target.closest('[data-pick-niche]');
+    if (pickBtn) pickNiche(pickBtn.dataset.pickNiche);
+  });
+  $('#nicheIdeas').addEventListener('click', (event) => {
+    const useBtn = event.target.closest('[data-use-idea]');
+    if (useBtn) {
+      useNicheIdea(useBtn.dataset.useIdea);
+      return;
+    }
+    const researchBtn = event.target.closest('[data-research-idea]');
+    if (researchBtn) {
+      const idea = state.nicheIdeas[Number(researchBtn.dataset.researchIdea)];
+      if (idea) researchNiche(idea.researchQuery || activeNiche()?.name || '');
+    }
+  });
+  $('#refreshIdeasBtn')?.addEventListener('click', () => {
+    const niche = activeNiche();
+    if (niche) loadNicheIdeas(niche, {refresh: state.nicheIdeasRefresh + 1});
+  });
+  $('#aiIdeasBtn')?.addEventListener('click', () => {
+    const niche = activeNiche();
+    if (!niche) return;
+    if (!state.status?.aiConfigured) {
+      toast('Add an AI key in Setup to generate AI ideas');
+      return;
+    }
+    loadNicheIdeas(niche, {refresh: state.nicheIdeasRefresh + 1, useAi: true});
+  });
+  $('#nicheResearchBtn')?.addEventListener('click', () => {
+    const niche = activeNiche();
+    if (niche) researchNiche(niche.name);
+  });
+
   /* Research */
   $('#researchForm').addEventListener('submit', handleResearchSubmit);
   document.querySelectorAll('.source-tab').forEach((btn) => {
@@ -2694,7 +3111,8 @@ async function init() {
 
   loadAppliedPreset();
   await refreshStatus();
-  await Promise.all([loadSuggestions(), loadRankingTopics()]);
+  await Promise.all([loadSuggestions(), loadRankingTopics(), loadNiches()]);
+  syncResearchQueryFromNiche();
   state.rankingDefaults = {
     title: $('#rankTitle')?.defaultValue || '',
     csv: $('#rankCsv')?.defaultValue || '',
@@ -2725,6 +3143,11 @@ async function init() {
   if (rendersRes.status === 'fulfilled') {
     state.renders = rendersRes.value.renders || [];
     renderRenders();
+  }
+
+  if (activeNiche()) {
+    renderNicheIdeas();
+    await loadNicheIdeas(activeNiche(), {refresh: 0});
   }
 
   /* Keep the saved niche prompt + video plan in sync with the selected inspiration. */
@@ -2771,7 +3194,7 @@ async function init() {
     showView('render', {scroll: false});
     pollJob(state.activeJobId);
   } else {
-    showView('research', {scroll: false});
+    showView('niche', {scroll: false});
   }
 }
 
