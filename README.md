@@ -1,13 +1,12 @@
 # Boring Cents — simple video studio
 
-A simple local web app for creating short-form videos in any niche:
+A simple local web app to create short vertical videos in any niche:
 
-1. **Projects** — create a project per niche (name, audience, optional angle), switch projects anytime, and get ready-to-shoot **video ideas** for the active project. Built-in idea generator, **no AI key needed**; optional AI ideas if you connect a provider.
-2. **Research** — optionally find videos with viral potential in that niche using the official YouTube Data API v3, plus books and quotes.
-3. **Generate** — turn a niche idea (or a research pick) into a reusable **video prompt**, title/hook ideas, and a complete scene-by-scene video plan. The form is generic across niches — no money-habit-specific fields.
-4. **Render** — one click turns the story into a voiced, captioned 1080×1920 MP4 (Kokoro neural voiceover + Remotion engine behind the scenes).
+1. **Projects** — create a niche project, switch between projects anytime, and get video ideas for it.
+2. **Create** — turn an idea into a contextual video plan, pick a length, improve the plan, and get titles, description and tags.
+3. **Render** — one click turns the plan into a voiced, captioned 1080×1920 MP4 (Kokoro voiceover + Remotion).
 
-Everything runs on your computer. No accounts, no cloud build, no API key exposed to the browser.
+Everything runs locally on your computer. No build step, no accounts.
 
 ---
 
@@ -15,121 +14,71 @@ Everything runs on your computer. No accounts, no cloud build, no API key expose
 
 ```bash
 npm install               # first time only
-npm run setup:tts         # first time only — local Kokoro neural voice (already done on this machine)
+npm run setup:tts         # first time only — local Kokoro neural voice
 npm run app               # → open http://localhost:3210
 ```
 
-Use a different port if needed: `npm run app -- --port=3211`.
+Use another port if needed: `npm run app -- --port=3211`.
 
-> **Node 18+ is required** (built and tested with Node 22.11). On this machine Node lives in nvm:
+> **Node 18+ is required** (tested with Node 22.11). On this machine via nvm:
 > `export PATH="$HOME/.nvm/versions/node/v22.11.0/bin:$PATH"`
+
+## How the app works
 
 ### 1 · Projects tab
 
-Treat each niche as a **project**. Create a project by entering a **project niche name** (e.g. `chess openings for beginners`), **who it is for**, and an optional **angle** (e.g. `simple rules and one deadly trap`). Projects are saved on this machine in `.data/niches.json`, and you can create as many as you like and switch between them anytime from the **Project** selector in the top bar or the **Your projects** list. Starter niche chips fill the form and create a niche in one click.
+A project is one niche: a **niche name**, **audience** and optional **angle**.
 
-After creating or clicking a saved niche, the app generates **8 video idea cards** tailored to it. Each card has a title, opening hook, content angle, why it works, and two actions:
+- Create as many projects as you want — saved in `.data/niches.json`.
+- Switch projects from the top-bar **Project** selector or the project list.
+- Selecting a project loads **8 video idea cards** tailored to that niche.
+- **Use this idea →** fills the Create tab and generates a plan automatically.
+- **New ideas ↻** refreshes the built-in idea suggestions.
+- Quick-start chips create common starter projects in one click.
 
-- **Use this idea →** — fills the Generate tab's idea and hook headline, then refreshes the video prompt and plan.
-- **Find inspiration** — jumps to Research and searches the niche query.
+### 2 · Create tab
 
-Buttons above the ideas: **New ideas ↻** (built-in idea refresh), **AI ideas ✦** (appears only when an AI key is connected, with automatic fallback to built-in ideas), and **See what works ↗** (runs Research for the niche). The active niche is shown in the Generate tab and is passed into the prompt, description and tags.
-
-### 2 · Research tab
-
-Use the source tabs at the top of the search form to research **YouTube videos**, **Books**, or **Online quotes** — and select as many sources as you like.
-
-**Need a niche idea?** The curated suggestion chips under the search form show 10 ready-to-search niches/topics for the active source (money-habit video niches by default, plus book and quote topics when you switch tabs). Click any chip to fill the query and run the search in one click; use **Shuffle ↻** to cycle through more ideas. Suggestions load from `GET /api/suggestions` and need no API key.
-
-**YouTube videos**
-- Enter a niche keyword (default: `money habits for adults`), timeframe (default last 12 months), region, sort order, and minimum views (default 10K+).
-- The app calls YouTube Data API v3 (`search.list` → `videos.list` → `channels.list`) and scores each video:
-  **viral score** = 35% reach (log views) + 30% outlier (`views ÷ channel's average views`, with a 5K-view floor) + 20% engagement (`likes + comments ÷ views`, confidence-weighted under 5K views) + 15% recency. Videos under the minimum views are hidden; if nothing passes, the filter is relaxed and the page says so. On a thin result set the app also runs a broader keyword search (e.g. `money habits for adults` → `money habits`) and merges the results. Videos are ranked, and the page summarizes what winning titles do (numbers, questions, "vs", naming the viewer, short titles, hooks, length, recurring words).
-
-**Books** (Open Library) and **Online quotes** (Wikiquote)
-- Switch to the **Books** tab to search by title, author or topic (e.g. `atomic habits`, `money mindset`, `investing`). Results show title, author, year, subjects and cover, with an Open Library link. No API key is needed.
-- Switch to the **Online quotes** tab to search topics, authors or phrases (e.g. `compound interest`, `saving money`, `Warren Buffett`). Results show quote/idea excerpts and their Wikiquote source page. No API key is needed.
-- Book and quote searches use the same `rQuery` field; the form hides the YouTube-only filters while you're on those tabs.
-
-**Multi-select inspiration**
-- Every video, book and quote card has **Add to inspiration +** (turns into **Added ✓**). The selection bar below the search form lists everything you've picked across all three source tabs; remove one with **×** or clear everything.
-- Click **Use N as inspiration →** to jump to Generate. The first selected source drives the original idea-field rewrite and topic preset, while all selected videos, books and quotes are included in the niche prompt:
-  - `INSPIRED VIDEOS → AUTO-ADAPTED DIRECTION` — each reference video, its hook formula, title keywords, and a no-copying rule (generated titles are filtered so none exactly matches any selected video)
-  - `INSPIRED BOOKS → ORIGINAL ANGLE` — title, author, year, themes, with instructions to turn principles into Boring Cents' own lesson without long excerpts or invented attribution
-  - `INSPIRED QUOTES → ORIGINAL ANGLE` — quote/idea + Wikiquote source page, with paraphrase/short-quote/no-misattribution rules
-- The selection persists in the browser, and the Generate view shows the selected sources as removable chips. Adding or removing sources automatically refreshes the niche prompt.
-
-**Connect live YouTube data (free):**
-
-1. Open [Google Cloud Console → YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and click **Enable**.
-2. Go to **Credentials → Create credentials → API key**, copy the key.
-3. In the app click **API key** (top right), paste the key, **Save key**.
-
-Your key is stored only on this machine in `.data/settings.json` (git-ignored) and is only sent to Google from the local server. The UI only ever shows a masked hint.
-
-- **Quota**: `search.list` costs 100 units, the detail calls 1 each — about 102 units per search, or ~204 when the broader follow-up search also runs. The free daily quota is 10,000 units (~45–95 runs depending on fallbacks) and resets at midnight Pacific Time. No billing account is needed.
-- **Without a key** the Research tab shows a clearly-labelled **sample dataset** so you can try the whole workflow first. It is not live YouTube data.
-
-### 3 · Generate tab
-
-The Generate tab is a simple, general video-plan form that works for any niche:
-
-- **Video idea** — comes from a niche idea card, Research inspiration, or your own words.
-- **Hook headline** — optional on-screen headline; auto-derived from the idea if left blank.
-- **Video length** — choose **30 / 45 / 60 / 90 seconds**; the plan adds or trims contextual scenes and narration to fit the target.
-- **Optional script details** — optional **Key takeaway** and **Ending call-to-action**; left blank, they default from the niche angle and niche name.
-- The **Active niche** bar shows the current niche and links back to Step 1 to change it.
+- **Video idea** — comes from a project idea or your own words.
+- **Hook headline** — optional; auto-derived from the idea.
+- **Video length** — 30 / 45 / 60 / 90 seconds. The plan adds or trims contextual scenes to fit.
+- **Optional details** — key takeaway and ending CTA.
 
 Clicking **Generate video plan** returns:
 
-- A copy-pasteable **video prompt** for any AI writer or video tool, built from the active niche and inspiration sources.
-- **5 title ideas**, opening hooks, a **YouTube description**, and **tags** with one-click copy.
-- A **scene-by-scene video plan** with headlines, varied visual types and word-for-word captions, ready to render.
-- An **Attention scorecard** below the plan that scores it across 7 checks (hook, curiosity, pacing, visual variety, specifics, viewer address, payoff), plus an optional AI review button.
-- An **Improve plan ✨** button on the attention card that revises the video plan itself (stronger hook, more specifics, direct viewer address) and re-scores it. Clicking it again applies the next revision pass — tightening pacing, rotating the hook and rewording captions each time.
+- A **contextual video plan** built from the project niche, audience, angle and idea. Scene count, structure, headlines and visuals change per idea, with context packs for chess, cooking, fitness, money, coding and a general fallback. Prompt instructions allow an AI writer to choose and improve the format itself.
+- An **Attention scorecard** below the plan scoring 7 checks: hook, curiosity, pacing, visual variety, specifics, viewer address and payoff.
+- **Improve plan ✨** — revises the plan (stronger hook, specifics, viewer address, tighter pacing) and re-scores it. Clicking again applies further revision passes with rotating hooks and wording.
+- **Title & description** — 5 title options, YouTube description and tags with copy buttons.
 
-The generator builds each plan from the active niche, audience, angle and idea — with context packs for chess, cooking, fitness, money, coding and a general fallback. Scene counts, order, headlines, visuals and captions change with the idea, and the prompt tells any AI to choose and improve the video format itself — there are no fixed format labels or forced templates. Research inspiration sources can still be added in Step 2 and are included in the prompt. The older money-habit story-detail presets and ranking-race UI are no longer shown in the Generate form.
+The Generate tab is generic across niches: no fixed format labels, no money-habit-specific fields, no ranking-race or research UI.
 
-### 4 · Render tab
+### 3 · Render tab
 
-Pick a Kokoro voice (`Bella`, `Heart`, `Sarah`, `Michael`, `Fenrir`, `George`, `Emma`) and pace, then click **Render video**. Defaults are tuned for retention: **Bella — bright, energetic female (US)** at **Lively 1.05×**. Progress is shown live with logs; renders take roughly 1–2 minutes.
+Pick a voice and pace, then click **Render video**.
 
-Voice delivery is polished automatically: each clip gets presence EQ, gentle compression and a limiter, scene lead/tail silence is kept tight, and short scenes cut faster so there's no dead air. The stories are written retention-first: a pattern-interrupt hook in the first 3 words, an open curiosity loop, a midpoint re-hook, forward pulls at scene ends, a callback before the CTA, and speed bumps in the pacing. Disable voice polish with `node scripts/narrate.mjs --no-enhance`.
+The server:
 
-Behind the scenes the server:
+1. Writes the plan to `.data/jobs/<id>/episode.json`.
+2. Narrates scenes with Kokoro (`scripts/narrate.mjs --engine kokoro`) and retimes them from the audio.
+3. Renders the MP4 with Remotion (`scripts/render.mjs`) to `out/renders/<slug>-<id>.mp4`.
+4. Creates a thumbnail JPG next to the MP4.
+5. Streams the result in the app and adds it to **Recent renders**.
 
-1. Writes your generated story to `.data/jobs/<id>/episode.json`.
-2. Runs `scripts/narrate.mjs --engine kokoro` → WAVs go to `public/audio/web/<id>/`, scenes are retimed from the real audio lengths.
-3. Runs `scripts/render.mjs` (Remotion) → final MP4 in `out/renders/<slug>-<id>.mp4`, then removes the temporary WAV folder.
-4. Renders a **thumbnail JPG** — a clean still of the hook scene (no karaoke captions) saved next to the MP4 as `out/renders/<slug>-<id>.jpg`, with an ffmpeg frame grab as fallback.
-5. Adds the video to **Recent renders** (with its thumbnail) and streams it with HTTP range support.
-
-When the render finishes, the **Upload kit** under the video shows the thumbnail with **Download JPG**, plus the video title, description, and tags with one-click copy buttons. The same description and tags are always available in the Generate tab under **YouTube description**.
-
-Only one render runs at a time. If Kokoro is missing, the Render tab tells you to run `npm run setup:tts` once.
-
-### Viral potential checks (built-in + optional AI)
-
-The app checks attention/viral potential at each step:
-
-1. **Inspiration — Research:** YouTube cards keep their viral score and now also show a **Hook potential** score; Books and Quotes show hook potential too. It looks for questions, numbers/prices, contrast/tension, curiosity and direct viewer address.
-2. **Video plan — Generate:** an **Attention scorecard** scores each plan out of 100 (grade A+ to D) across 7 checks — Hook · first 3 seconds, Curiosity & open loops, Pacing & length, Visual variety, Concrete numbers & specifics, Speaks to the viewer, and Payoff & Subscribe CTA — with a specific fix for every weak metric.
-3. **Rendered video — Render:** after the MP4 finishes, a **Viral potential check** scores the actual rendered timeline (duration & speech pace, scene timing / dead air, hook, specifics, visual variety, viewer address, payoff & CTA). The score is also saved with each recent render.
-
-**Optional AI review:** open **API key** (top right) → **AI review key**, choose **OpenAI**, **Google Gemini**, or **OpenRouter**, paste a key and save. AI review buttons then appear in Research (inspiration), the Generate attention card (plan), and the Render result (video); they send the selected sources / plan / rendered-video script + timing + built-in metrics to the AI and return a score, verdict, strengths, risks, fixes and title ideas. Models default to `gpt-4o-mini` (OpenAI / OpenRouter) or `gemini-2.5-flash` (Gemini) and can be overridden with `OPENAI_MODEL`, `OPENROUTER_MODEL`, `GEMINI_MODEL`. The AI key is stored only in `.data/settings.json`; AI review is optional and may incur provider token costs. Built-in checks always run free and local. These scores are heuristics — no tool can guarantee virality.
+Finished files live in `out/renders/`. Render metadata is saved in `.data/renders.json`.
 
 ### Local data & files
 
 | What | Where |
 | --- | --- |
-| App server + APIs | `app/server.mjs`, `app/niches.mjs`, `app/research.mjs`, `app/generator.mjs` |
+| App server + APIs | `app/server.mjs` |
+| Projects + idea suggestions | `app/niches.mjs` |
+| Script/plan generator | `app/generator.mjs` |
+| Attention scoring | `app/viral.mjs` |
 | Browser app (vanilla HTML/CSS/JS, no build step) | `app/public/` |
-| Saved API key, niches, latest research/generated plan, render metadata | `.data/` (git-ignored) |
-| Finished MP4s + thumbnails | `out/renders/` (`.mp4` and matching `.jpg`) |
-| Temporary render jobs / WAVs | `.data/jobs/<id>/` and `public/audio/web/<id>/` (WAVs auto-deleted after render) |
-| Boring Cents branded sample render (legacy kids/parents example) | `out/daily-motive-sample.mp4` |
+| Saved projects, latest generated plan, render metadata | `.data/` (git-ignored) |
+| Finished MP4s + thumbnails | `out/renders/` |
 
-The app is local-only by default (`127.0.0.1`). Set `HOST=0.0.0.0` or `PORT` in the environment if you really need to change that.
+The app is local-only by default (`127.0.0.1`). Set `HOST=0.0.0.0` or `PORT` in the environment if needed.
 
 ---
 

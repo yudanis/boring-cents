@@ -25,23 +25,14 @@ import {
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {BRAND, FORMATS, generate, suggestBriefDetails} from './generator.mjs';
+import {generate} from './generator.mjs';
 import {
   buildAiIdeasPrompt,
   buildLocalIdeas,
   normalizeAiIdeas,
   normalizeNicheInput,
 } from './niches.mjs';
-import {
-  getNicheSuggestions,
-  runDemoResearch,
-  runYouTubeResearch,
-  searchBooks,
-  searchQuotes,
-} from './research.mjs';
 import {analyzeRenderedVideo} from './viral.mjs';
-import {fetchWorldBankRanking, RANKING_TOPICS, searchWorldBankTopic} from './worldbank.mjs';
-import {fetchOlympicGoldRanking} from './olympics.mjs';
 
 if (Number(process.versions.node.split('.')[0]) < 18) {
   console.error(
@@ -64,7 +55,6 @@ for (const dir of [dataDir, jobsDir, rendersDir, audioJobsDir]) {
 }
 
 const settingsPath = path.join(dataDir, 'settings.json');
-const researchPath = path.join(dataDir, 'research.json');
 const generatedPath = path.join(dataDir, 'last-generated.json');
 const rendersMetaPath = path.join(dataDir, 'renders.json');
 const nichesPath = path.join(dataDir, 'niches.json');
@@ -170,24 +160,12 @@ function paths() {
 }
 
 function getStatus() {
-  const settings = readSettings();
-  const p = paths();
   const active = [...jobs.values()].find((j) =>
     ['queued', 'narrating', 'rendering'].includes(j.status),
   );
+  const p = paths();
   return {
-    brand: BRAND,
-    formats: ['system', 'mistake', 'myth', 'contrast']
-      .map((id) => FORMATS[id])
-      .filter(Boolean)
-      .map((f) => ({id: f.id, label: f.label, hint: f.hint})),
-    hasApiKey: Boolean(settings.apiKey),
-    apiKeyHint: maskKey(settings.apiKey),
-    aiConfigured: Boolean(settings.ai?.provider && settings.ai?.apiKey),
-    aiProvider: settings.ai?.provider || '',
-    aiKeyHint: maskKey(settings.ai?.apiKey),
-    modelReady:
-      existsSync(p.python) && existsSync(p.model) && existsSync(p.voices),
+    modelReady: existsSync(p.python) && existsSync(p.model) && existsSync(p.voices),
     rendererReady: existsSync(p.cli),
     activeRenderId: active?.id ?? null,
   };
@@ -196,26 +174,6 @@ function getStatus() {
 /* ------------------------------------------------------------------ */
 /* Optional AI review (OpenAI / Google Gemini / OpenRouter)            */
 /* ------------------------------------------------------------------ */
-
-const AI_PROVIDERS = ['openai', 'gemini', 'openrouter'];
-
-function sanitizeForAi(value, depth = 0) {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string') return value.slice(0, 8000);
-  if (typeof value === 'number' || typeof value === 'boolean') return value;
-  if (depth >= 4) return '';
-  if (Array.isArray(value)) {
-    return value.slice(0, 40).map((item) => sanitizeForAi(item, depth + 1));
-  }
-  if (typeof value === 'object') {
-    const out = {};
-    for (const [key, val] of Object.entries(value).slice(0, 40)) {
-      out[key] = sanitizeForAi(val, depth + 1);
-    }
-    return out;
-  }
-  return '';
-}
 
 function parseAiJson(raw) {
   let text = String(raw ?? '').trim();
@@ -235,19 +193,6 @@ function parseAiJson(raw) {
       titleIdeas: [],
     };
   }
-}
-
-function normalizeAiReview(obj) {
-  const arr = (v) => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean).slice(0, 10) : []);
-  const scoreNum = Number(obj?.score);
-  return {
-    score: Number.isFinite(scoreNum) ? Math.min(100, Math.max(0, Math.round(scoreNum))) : null,
-    verdict: String(obj?.verdict ?? '').slice(0, 1200),
-    strengths: arr(obj?.strengths),
-    risks: arr(obj?.risks),
-    fixes: arr(obj?.fixes),
-    titleIdeas: arr(obj?.titleIdeas),
-  };
 }
 
 async function callAiProvider(provider, apiKey, systemPrompt, userPrompt) {
@@ -308,24 +253,6 @@ async function callAiProvider(provider, apiKey, systemPrompt, userPrompt) {
     );
   }
   return data?.choices?.[0]?.message?.content || '';
-}
-
-async function runAiReview(stage, context, ai) {
-  const stageNames = {
-    inspiration: 'INSPIRATION SOURCE',
-    plan: 'VIDEO PLAN / SCRIPT',
-    video: 'RENDERED VIDEO CHECK',
-  };
-  const systemPrompt = [
-    'You are a ruthless YouTube Shorts retention and virality strategist for a money-habits channel aimed at adults.',
-    'Evaluate the supplied content honestly for scroll-stopping attention and retention.',
-    'Return ONLY valid JSON with this exact shape:',
-    '{"score": number 0-100, "verdict": string (one or two punchy sentences), "strengths": string[], "risks": string[], "fixes": string[] (specific rewrite actions), "titleIdeas": string[]}',
-    'Keep every item short and concrete. No markdown, no extra keys, no long essays.',
-  ].join('\n');
-  const userPrompt = `STAGE: ${stageNames[stage] || stage}\nReview the following and predict viral potential / viewer retention.\n\n${JSON.stringify(context, null, 2)}`;
-  const raw = await callAiProvider(ai.provider, ai.apiKey, systemPrompt, userPrompt);
-  return normalizeAiReview(parseAiJson(raw));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1033,273 +960,6 @@ const server = createServer(async (req, res) => {
         return json(res, 200, getStatus());
       }
 
-      if (pathname === '/api/suggestions' && method === 'GET') {
-        return json(res, 200, getNicheSuggestions());
-      }
-
-      if (pathname === '/api/settings' && method === 'POST') {
-        const body = await readBody(req);
-        const settings = readSettings();
-        if (body.apiKey === '' || body.apiKey === null) {
-          delete settings.apiKey;
-        } else if (typeof body.apiKey === 'string') {
-          const key = body.apiKey.trim();
-          if (key.length < 10) {
-            return json(res, 400, {error: 'That API key looks too short. Paste the full key from Google Cloud Console.'});
-          }
-          settings.apiKey = key;
-        }
-        writeJson(settingsPath, settings);
-        return json(res, 200, getStatus());
-      }
-
-      if (pathname === '/api/settings/ai' && method === 'POST') {
-        const body = await readBody(req);
-        const settings = readSettings();
-        const provider = String(body.provider ?? '').trim().toLowerCase();
-        if (body.apiKey === '' || body.apiKey === null) {
-          delete settings.ai;
-        } else {
-          if (!AI_PROVIDERS.includes(provider)) {
-            return json(res, 400, {error: 'Choose an AI provider: OpenAI, Google Gemini or OpenRouter.'});
-          }
-          const key = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
-          if (key.length < 10) {
-            return json(res, 400, {error: 'That AI API key looks too short. Paste the full key.'});
-          }
-          settings.ai = {provider, apiKey: key};
-        }
-        writeJson(settingsPath, settings);
-        return json(res, 200, getStatus());
-      }
-
-      if (pathname === '/api/ai/review' && method === 'POST') {
-        const body = await readBody(req, 2_000_000);
-        const stage = String(body.stage ?? '').trim();
-        if (!['inspiration', 'plan', 'video'].includes(stage)) {
-          return json(res, 400, {error: 'Unknown review stage.'});
-        }
-        const settings = readSettings();
-        const ai = settings.ai;
-        if (!ai?.provider || !ai?.apiKey) {
-          return json(res, 400, {
-            error: 'Add an AI review API key in Setup first (OpenAI, Gemini or OpenRouter).',
-            code: 'no-ai-key',
-          });
-        }
-        try {
-          const review = await runAiReview(stage, sanitizeForAi(body.context || {}), ai);
-          return json(res, 200, {stage, provider: ai.provider, review});
-        } catch (error) {
-          const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-          return json(res, 502, {
-            error: timeout
-              ? 'The AI review timed out. Try again in a moment.'
-              : error?.message || 'AI review failed.',
-          });
-        }
-      }
-
-      if (pathname === '/api/ranking/topics' && method === 'GET') {
-        return json(res, 200, {
-          topics: RANKING_TOPICS.map((topic) => ({
-            id: topic.id,
-            label: topic.label,
-            hint: topic.hint,
-          })),
-        });
-      }
-
-      if (pathname === '/api/ranking/topic' && method === 'POST') {
-        const body = await readBody(req);
-        const topic = RANKING_TOPICS.find((t) => t.id === String(body.id ?? ''));
-        if (!topic) return json(res, 404, {error: 'Unknown ranking topic.'});
-        try {
-          const result =
-            topic.source === 'olympics'
-              ? await fetchOlympicGoldRanking({season: topic.season})
-              : await fetchWorldBankRanking({
-                  countries: topic.countries,
-                  indicator: topic.indicator,
-                  startYear: topic.startYear,
-                  endYear: topic.endYear,
-                  yearCount: topic.yearCount,
-                  titleOverride: `${topic.label} (${topic.startYear}–${topic.endYear})`,
-                });
-          return json(res, 200, {
-            ...result,
-            topic: {id: topic.id, label: topic.label, hint: topic.hint},
-            request:
-              topic.source === 'olympics'
-                ? null
-                : {
-                    indicator: topic.indicator,
-                    countries: topic.countries,
-                    startYear: topic.startYear,
-                    endYear: topic.endYear,
-                    yearCount: topic.yearCount,
-                    customIndicator: '',
-                  },
-          });
-        } catch (error) {
-          return json(res, 502, {
-            error:
-              error?.friendly ||
-              error?.message ||
-              'Could not fetch World Bank data for this topic. Try another topic or check your connection.',
-          });
-        }
-      }
-
-      if (pathname === '/api/ranking/topic-search' && method === 'POST') {
-        const body = await readBody(req);
-        try {
-          const topicText = String(body.topic ?? '');
-          if (/\bolympi|\bgold medals?\b/i.test(topicText)) {
-            const wantsAll = /summer\s*(?:and|\+|&)\s*winter|winter\s*(?:and|\+|&)\s*summer|all[- ]time|all olymp/i.test(
-              topicText,
-            );
-            const wantsWinter = /winter/i.test(topicText) && !/\bsummer\b/i.test(topicText);
-            const season = wantsAll ? 'all' : wantsWinter ? 'winter' : 'summer';
-            const result = await fetchOlympicGoldRanking({season});
-            return json(res, 200, {
-              ...result,
-              topic: {
-                id: `olympic-gold-${season}`,
-                label: topicText,
-                hint: `Matched: ${result.indicator.label}`,
-              },
-              matchedIndicator: result.indicator,
-              matches: [result.indicator],
-              request: null,
-            });
-          }
-          const found = await searchWorldBankTopic(body.topic);
-          const result = await fetchWorldBankRanking({
-            countries: found.countries,
-            indicator: found.indicator.code,
-            startYear: found.startYear,
-            endYear: found.endYear,
-            yearCount: found.yearCount,
-          });
-          return json(res, 200, {
-            ...result,
-            topic: {
-              id: 'custom',
-              label: found.topic,
-              hint: `Matched: ${found.indicator.label}`,
-            },
-            matchedIndicator: found.indicator,
-            matches: found.matches,
-            request: {
-              indicator: found.indicator.code,
-              customIndicator: found.indicator.code,
-              countries: found.countries,
-              startYear: found.startYear,
-              endYear: found.endYear,
-              yearCount: found.yearCount,
-            },
-          });
-        } catch (error) {
-          return json(res, 502, {
-            error:
-              error?.friendly ||
-              error?.message ||
-              'Could not find World Bank data for that topic. Try another phrasing or paste your own CSV.',
-          });
-        }
-      }
-
-      if (pathname === '/api/ranking/worldbank' && method === 'POST') {
-        const body = await readBody(req);
-        try {
-          const result = await fetchWorldBankRanking({
-            countries: body.countries,
-            indicator: body.indicator,
-            customIndicator: body.customIndicator,
-            startYear: body.startYear,
-            endYear: body.endYear,
-            yearCount: body.yearCount,
-          });
-          return json(res, 200, result);
-        } catch (error) {
-          return json(res, 502, {
-            error:
-              error?.friendly ||
-              error?.message ||
-              'Could not fetch World Bank data. Try another indicator or year range.',
-          });
-        }
-      }
-
-      if (pathname === '/api/preset' && method === 'POST') {
-        const body = await readBody(req);
-        return json(res, 200, suggestBriefDetails(String(body.idea ?? '')));
-      }
-
-      if (pathname === '/api/research' && method === 'POST') {
-        const body = await readBody(req);
-        const query = String(body.query ?? '').trim();
-        if (!query) return json(res, 400, {error: 'Enter a niche or keyword to research.'});
-        const opts = {
-          query,
-          timeframeDays: Number(body.timeframeDays) || 0,
-          regionCode: String(body.regionCode ?? '').toUpperCase(),
-          order: String(body.order ?? 'viewCount'),
-          shortsOnly: body.shortsOnly !== false,
-          minViews: Number(body.minViews) || 0,
-          maxResults: Number(body.maxResults) || 50,
-        };
-        const settings = readSettings();
-        let result;
-        if (!settings.apiKey) {
-          // No key yet: return clearly-labelled sample data.
-          result = runDemoResearch(opts);
-          result.demoReason = 'no-key';
-        } else {
-          try {
-            result = await runYouTubeResearch(opts, settings.apiKey);
-          } catch (error) {
-            return json(res, 502, {
-              error: error?.friendly || error?.message || 'YouTube research failed.',
-              code: error?.code || 'error',
-            });
-          }
-        }
-        writeJson(researchPath, result);
-        return json(res, 200, result);
-      }
-
-      if (pathname === '/api/research/books' && method === 'POST') {
-        const body = await readBody(req);
-        const query = String(body.query ?? '').trim();
-        if (!query) return json(res, 400, {error: 'Enter a book title, author or topic to search.'});
-        try {
-          const result = await searchBooks(query);
-          writeJson(path.join(dataDir, 'research-books.json'), result);
-          return json(res, 200, result);
-        } catch (error) {
-          return json(res, 502, {error: error?.friendly || error?.message || 'Book search failed.'});
-        }
-      }
-
-      if (pathname === '/api/research/quotes' && method === 'POST') {
-        const body = await readBody(req);
-        const query = String(body.query ?? '').trim();
-        if (!query) return json(res, 400, {error: 'Enter a topic, author or phrase to search quotes.'});
-        try {
-          const result = await searchQuotes(query);
-          writeJson(path.join(dataDir, 'research-quotes.json'), result);
-          return json(res, 200, result);
-        } catch (error) {
-          return json(res, 502, {error: error?.friendly || error?.message || 'Quote search failed.'});
-        }
-      }
-
-      if (pathname === '/api/research/latest' && method === 'GET') {
-        return json(res, 200, {result: readJson(researchPath, null)});
-      }
-
       if (pathname === '/api/generate' && method === 'POST') {
         const body = await readBody(req);
         const brief = body.brief && typeof body.brief === 'object' ? body.brief : {};
@@ -1323,10 +983,6 @@ const server = createServer(async (req, res) => {
         } catch (error) {
           return json(res, 400, {error: error?.message || 'Could not generate the script.'});
         }
-      }
-
-      if (pathname === '/api/generated/latest' && method === 'GET') {
-        return json(res, 200, {result: readJson(generatedPath, null)});
       }
 
       if (pathname === '/api/render' && method === 'POST') {
@@ -1406,7 +1062,6 @@ server.listen(port, host, () => {
   console.log('');
   console.log('  Boring Cents — simple video studio');
   console.log(`  Open:       http://localhost:${port}`);
-  console.log(`  Research:   ${st.hasApiKey ? `YouTube Data API key saved (${st.apiKeyHint})` : 'no API key yet — sample data will be shown'}`);
   console.log(`  Voice:      ${st.modelReady ? 'Kokoro neural TTS ready' : 'not set up — run `npm run setup:tts` once'}`);
   console.log(`  Renderer:   ${st.rendererReady ? 'Remotion ready' : 'not installed — run `npm install`'}`);
   console.log('');
