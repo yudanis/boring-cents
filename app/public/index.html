@@ -66,11 +66,34 @@
               <label for="bPrompt">What video should I build?</label>
               <textarea
                 id="bPrompt"
-                rows="4"
-                maxlength="240"
-                placeholder="e.g. Build me an Alien Gambit video tutorial"
+                rows="14"
+                maxlength="12000"
+                placeholder="e.g. Build me an Alien Gambit video tutorial — include the opening moves, key ideas, and the trap you want to show"
                 required
               ></textarea>
+            </div>
+
+            <div class="field">
+              <label for="bInspiration">Inspiration video <span class="optional">optional</span></label>
+              <div class="input-row">
+                <input
+                  id="bInspiration"
+                  type="text"
+                  maxlength="500"
+                  placeholder="Paste a YouTube URL or type a video title"
+                  autocomplete="off"
+                />
+                <button id="loadInspirationBtn" class="btn ghost small" type="button">Load</button>
+              </div>
+              <p id="inspirationMeta" class="hint">Load a reference video to borrow its angle and style — never to copy it.</p>
+              <div id="inspirationPreview" class="inspiration-preview hidden"></div>
+              <input
+                id="bInspirationNote"
+                type="text"
+                maxlength="300"
+                placeholder="Optional: what should we borrow? e.g. same hook style, same structure, beginner friendly"
+                autocomplete="off"
+              />
             </div>
 
             <div class="field-row">

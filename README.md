@@ -28,9 +28,11 @@ Use another port if needed: `npm run app -- --port=3211`.
 ## How it works
 
 - **Build page** — one prompt box, video length (30 / 45 / 60 / 90 seconds) and voice. Clicking **Build video** runs script generation, narration and render automatically in one flow. There is no separate video-plan screen.
-- **Saved prompts** — click **Save prompt** to store the prompt with its length and voice in `.data/prompts.json`. The Saved prompts list lets you load a saved prompt back into the form or remove it anytime.
+- **Inspiration video (optional)** — paste a YouTube URL or type a video title, click **Load**, and add an optional note about what to borrow. The app fetches title/author/thumbnail/description (no API key needed), uses the inspiration for context and tags, and never copies its title or script.
+- **Saved prompts** — click **Save prompt** to store the prompt with its length, voice and inspiration in `.data/prompts.json`. The Saved prompts list lets you load a saved prompt back into the form or remove it anytime.
 - **Projects page** — optional niche projects (name, audience, angle) saved in `.data/niches.json`. Selecting a project loads 8 idea prompts; **Build this idea →** sends it straight to the Build page and starts building.
 - **Template generation** — scenes are built contextually from the prompt/project niche, audience, angle and target length, with context packs for chess, cooking, fitness, money, coding and a general fallback.
+- **Chess tutorials from a prompt** — if the prompt includes a chess move list and move explanations, the app parses it with vendored `python-chess` and builds a real animated chessboard scene for every legal ply, with notation badges, last-move highlights and narration from the prompt's explanations.
 - **Render pipeline** — narration via `scripts/narrate.mjs` (Kokoro) and video via `scripts/render.mjs` (Remotion). Outputs go to `out/renders/`; metadata is saved in `.data/renders.json` and shown in Recent videos.
 
 ### Files

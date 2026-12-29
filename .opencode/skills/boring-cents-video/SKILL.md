@@ -1,6 +1,6 @@
 ---
 name: Boring Cents Video
-description: Create a high-retention Boring Cents vertical video end-to-end — chess Short, beginner chess tutorial, money-habits episode, or ranking race. Use whenever asked to make, script, narrate, render, thumbnail, package, or QA a Boring Cents / @boringcents video. Covers the hook-first script formula, chess single-ply animation rules, Kokoro narration and frame timing, QA stills, full render, audio check, thumbnail, render-library entry, and git push.
+description: Create a high-retention Boring Cents vertical video end-to-end — chess Short, beginner chess tutorial, money-habits episode, or ranking race. Use whenever asked to make, script, narrate, render, thumbnail, package, or QA a Boring Cents / @boringcents video. Covers the hook-first script formula, chess single-ply animation rules, Kokoro narration and frame timing, QA stills, full render, audio check, thumbnail, and render-library entry. Git commit/push happens only when the user explicitly asks.
 ---
 
 # Boring Cents Video
@@ -160,16 +160,16 @@ Then verify:
 
 Expected: 1080×1920, 30/1 fps, h264 + aac stereo, duration matches script total, mean ≈ −22 dB, peak ≈ −3 to −4 dB.
 
-### 9. Thumbnail, library entry, commit, push
+### 9. Thumbnail, library entry, and (only when asked) commit/push
 
 - Thumbnail: use the hook still, convert to JPG quality 2 at 1080×1920:
   ```bash
   /opt/homebrew/bin/ffmpeg -y -loglevel error -i <hook-still.png> -q:v 2 out/renders/<slug>.jpg
   ```
 - Prepend an entry to `.data/renders.json` (git-ignored) with `fileName`, `title`, `description`, `tags`, `size`, `durationSec`, `thumbnailFileName`, `createdAt` (UTC ISO), `videoCheck: null`. Use the cleaned title without `#Shorts` in the title field, and include hashtags at the end of the description.
-- Commit only tracked source files/audio: `src/data/<slug>*.json`, `src/data/<slug>.pgn`, `public/audio/<slug>/*.wav`. Do **not** commit `out/` or `.data/`.
-- Push `origin main` after a clean `git status`.
-- Final reply must include: title, ready-to-paste description, tags, asset paths, duration/size, audio levels, commit hash, and the one thing the viewer is asked to do (comment prompt / follow CTA).
+- **Do not auto-commit or auto-push.** Only run `git add` / `git commit` / `git push` when the user explicitly asks. Otherwise leave changes uncommitted and report the changed files.
+- When asked to commit, include only tracked source files/audio: `src/data/<slug>*.json`, `src/data/<slug>.pgn`, `public/audio/<slug>/*.wav`. Do **not** commit `out/` or `.data/`.
+- Final reply must include: title, ready-to-paste description, tags, asset paths, duration/size, audio levels, and the one thing the viewer is asked to do (comment prompt / follow CTA). Include the commit hash only if a commit was requested and made.
 
 ## References
 

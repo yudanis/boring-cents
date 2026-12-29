@@ -35,6 +35,7 @@ const state = {
   ideasRefresh: 0,
   ideasBusy: false,
   prompts: [],
+  inspiration: null,
   renders: [],
   activeJobId: null,
   pollTimer: null,
@@ -478,6 +479,71 @@ function savePrefs() {
   }
 }
 
+function clearInspirationPreview() {
+  state.inspiration = null;
+  const preview = $('#inspirationPreview');
+  if (preview) {
+    preview.classList.add('hidden');
+    preview.innerHTML = '';
+  }
+  const meta = $('#inspirationMeta');
+  if (meta) {
+    meta.textContent =
+      'Load a reference video to borrow its angle and style — never to copy it.';
+  }
+}
+
+function renderInspirationPreview(item) {
+  if (!item || (!item.title && !item.thumbnailUrl)) {
+    clearInspirationPreview();
+    return;
+  }
+  state.inspiration = item;
+  const preview = $('#inspirationPreview');
+  if (!preview) return;
+  const thumb = item.thumbnailUrl
+    ? `<img src="${esc(item.thumbnailUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+    : '';
+  const sub = [item.author, item.description ? item.description.slice(0, 130) : '']
+    .filter(Boolean)
+    .join(' · ');
+  preview.innerHTML = `${thumb}<div><strong>${esc(item.title || 'Reference video')}</strong>${
+    sub ? `<span>${esc(sub)}</span>` : ''
+  }</div>`;
+  preview.classList.remove('hidden');
+  const meta = $('#inspirationMeta');
+  if (meta) {
+    meta.textContent = item.title
+      ? `Loaded inspiration: ${item.title}${item.author ? ` — ${item.author}` : ''}`
+      : 'Inspiration loaded';
+  }
+}
+
+async function loadInspiration({quiet = false} = {}) {
+  const input = $('#bInspiration');
+  const raw = input?.value.trim() || '';
+  if (!raw) {
+    if (!quiet) toast('Paste a YouTube URL or video title first');
+    clearInspirationPreview();
+    return null;
+  }
+  const btn = $('#loadInspirationBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const data = await api('/api/inspiration', {method: 'POST', body: {url: raw}});
+    const insp = data.inspiration || {};
+    renderInspirationPreview(insp);
+    if (!quiet) toast(insp.title ? `Inspiration loaded: ${insp.title}` : 'Inspiration loaded');
+    return insp;
+  } catch (error) {
+    if (!quiet) toast(error.message || 'Could not load the inspiration video');
+    clearInspirationPreview();
+    return null;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 function renderSavedPrompts() {
   const list = $('#savedPromptList');
   if (!list) return;
@@ -546,6 +612,21 @@ async function saveCurrentPrompt() {
           text,
           duration: Number($('#bDuration').value) || 60,
           voice: $('#bVoice').value || 'af_bella',
+          inspiration: (() => {
+            const rawInsp = $('#bInspiration').value.trim();
+            const note = $('#bInspirationNote').value.trim();
+            const base = state.inspiration || (rawInsp
+              ? {
+                  url: /^https?:\/\//i.test(rawInsp) ? rawInsp : '',
+                  title: /^https?:\/\//i.test(rawInsp) ? '' : rawInsp,
+                  author: '',
+                  thumbnailUrl: '',
+                  description: '',
+                  keywords: [],
+                }
+              : null);
+            return base ? {...base, note} : null;
+          })(),
         },
       },
     });
@@ -570,6 +651,18 @@ function useSavedPrompt(id) {
   }
   if (voiceEl && [...voiceEl.options].some((o) => o.value === prompt.voice)) {
     voiceEl.value = prompt.voice;
+  }
+  const insp = prompt.inspiration && typeof prompt.inspiration === 'object' ? prompt.inspiration : null;
+  const inspInput = $('#bInspiration');
+  const inspNote = $('#bInspirationNote');
+  if (insp && (insp.url || insp.title)) {
+    if (inspInput) inspInput.value = insp.url || insp.title;
+    if (inspNote) inspNote.value = insp.note || '';
+    renderInspirationPreview(insp);
+  } else {
+    if (inspInput) inspInput.value = '';
+    if (inspNote) inspNote.value = '';
+    clearInspirationPreview();
   }
   savePrefs();
   toast('Saved prompt loaded');
@@ -660,12 +753,33 @@ async function startBuild() {
   hideAlert($('#buildError'));
   hideAlert($('#jobError'));
   const raw = $('#bPrompt').value.trim();
-  if (!raw) {
+  const inspInput = $('#bInspiration').value.trim();
+  let inspiration = state.inspiration;
+  if (inspInput && !inspiration) {
+    inspiration = await loadInspiration({quiet: true});
+  }
+  const sourceText = raw || inspiration?.title || inspInput;
+  if (!sourceText) {
     toast('Describe the video you want first');
     $('#bPrompt').focus();
     return;
   }
-  const prompt = cleanPrompt(raw);
+  let promptText = sourceText;
+  if (inspiration?.title && (!raw || /\b(similar|like this|same video|copy this)\b/i.test(raw))) {
+    promptText = inspiration.title;
+  }
+  const prompt = cleanPrompt(promptText);
+  if (!$('#bPrompt').value.trim()) $('#bPrompt').value = prompt;
+  const inspirationContext = inspiration
+    ? {
+        url: inspiration.url || '',
+        title: inspiration.title || '',
+        author: inspiration.author || '',
+        description: inspiration.description || '',
+        keywords: Array.isArray(inspiration.keywords) ? inspiration.keywords : [],
+        note: $('#bInspirationNote').value.trim(),
+      }
+    : null;
   const duration = Number($('#bDuration').value) || 60;
   const voice = $('#bVoice').value || 'af_bella';
   savePrefs();
@@ -682,7 +796,10 @@ async function startBuild() {
       method: 'POST',
       body: {
         brief: {idea: prompt, duration},
-        researchContext: {niche: projectSummary()},
+        researchContext: {
+          niche: projectSummary(),
+          ...(inspirationContext ? {inspiration: inspirationContext} : {}),
+        },
         improve: true,
         improveLevel: 2,
       },
@@ -881,6 +998,10 @@ function bindEvents() {
   $('#bVoice')?.addEventListener('change', savePrefs);
   $('#bDuration')?.addEventListener('change', savePrefs);
   $('#savePromptBtn')?.addEventListener('click', saveCurrentPrompt);
+  $('#loadInspirationBtn')?.addEventListener('click', () => loadInspiration());
+  $('#bInspiration')?.addEventListener('input', () => {
+    if (state.inspiration) clearInspirationPreview();
+  });
   $('#savedPromptList')?.addEventListener('click', (event) => {
     const useBtn = event.target.closest('[data-use-saved-prompt]');
     if (useBtn) {

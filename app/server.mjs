@@ -95,6 +95,123 @@ const readPrompts = () => {
     : [];
 };
 const savePrompts = (list) => writeJson(promptsPath, list);
+
+const STOP_WORDS = new Set(
+  'a an the and or but if then than that this these those of to in on for with without from by at as is are was were be been being it its it\'s your you you\'re they them their there here what why how when where who which do does did done have has had not no so just about into over under more most very can will would should could than vs versus my our his her we us i me mine this video tutorial make build create show learn'.split(
+    /\s+/,
+  ),
+);
+
+function extractInspirationKeywords(text, limit = 12) {
+  const counts = new Map();
+  for (const raw of String(text || '').toLowerCase().match(/[a-z][a-z'-]{2,}/g) || []) {
+    const word = raw.replace(/^['-]+|['-]+$/g, '');
+    if (word.length < 3 || STOP_WORDS.has(word)) continue;
+    counts.set(word, (counts.get(word) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([word]) => word);
+}
+
+function decodeHtmlText(value) {
+  return String(value ?? '')
+    .replace(/&quot;|&#34;/g, '"')
+    .replace(/&#0?39;|&apos;|&#8217;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchVideoInspiration(raw) {
+  const input = String(raw || '').trim().slice(0, 500);
+  const fallback = {
+    url: /^https?:\/\//i.test(input) ? input : '',
+    title: /^https?:\/\//i.test(input) ? '' : input,
+    author: '',
+    thumbnailUrl: '',
+    description: '',
+    keywords: extractInspirationKeywords(input),
+  };
+  if (!input) return fallback;
+  const yt = input.match(
+    /(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i,
+  );
+  const videoId = yt ? yt[1] : '';
+  if (!videoId) {
+    try {
+      const url = new URL(input);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        const res = await fetch(url, {
+          headers: {'User-Agent': 'Mozilla/5.0 (compatible; BoringCentsStudio/1.0)'},
+          signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
+        });
+        if (res.ok) {
+          const html = (await res.text()).slice(0, 250000);
+          const titleMatch =
+            html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
+            html.match(/<title[^>]*>([^<]+)<\/title>/i);
+          const descMatch = html.match(
+            /<meta[^>]+(?:property|name)=["'](?:og:description|description)["'][^>]+content=["']([^"']+)["']/i,
+          );
+          const imageMatch = html.match(
+            /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+          );
+          if (titleMatch) fallback.title = decodeHtmlText(titleMatch[1]);
+          if (descMatch) fallback.description = decodeHtmlText(descMatch[1]).slice(0, 800);
+          if (imageMatch) fallback.thumbnailUrl = decodeHtmlText(imageMatch[1]);
+        }
+      }
+    } catch {
+      /* keep manual title */
+    }
+    fallback.keywords = extractInspirationKeywords(`${fallback.title} ${fallback.description}`);
+    return fallback;
+  }
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  fallback.url = watchUrl;
+  fallback.thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+      {signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined},
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.title) fallback.title = String(data.title).slice(0, 180);
+      if (data?.author_name) fallback.author = String(data.author_name).slice(0, 100);
+      if (data?.thumbnail_url) fallback.thumbnailUrl = String(data.thumbnail_url);
+    }
+  } catch {
+    /* fallback to id/thumbnail */
+  }
+  try {
+    const res = await fetch(watchUrl, {
+      headers: {'User-Agent': 'Mozilla/5.0 (compatible; BoringCentsStudio/1.0)'},
+      signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined,
+    });
+    if (res.ok) {
+      const html = (await res.text()).slice(0, 350000);
+      const match = html.match(/"shortDescription":"((?:\\.|[^"\\])*)"/);
+      if (match) {
+        try {
+          const desc = JSON.parse(`"${match[1]}"`);
+          fallback.description = String(desc || '').replace(/\s+/g, ' ').trim().slice(0, 900);
+        } catch {
+          /* ignore malformed description */
+        }
+      }
+    }
+  } catch {
+    /* description optional */
+  }
+  fallback.keywords = extractInspirationKeywords(`${fallback.title} ${fallback.description}`);
+  if (!fallback.title) fallback.title = `YouTube video ${videoId}`;
+  return fallback;
+}
 const maskKey = (key) => {
   if (!key) return '';
   const k = String(key);
@@ -972,16 +1089,30 @@ const server = createServer(async (req, res) => {
       if (pathname === '/api/prompts' && method === 'POST') {
         const body = await readBody(req);
         const raw = body.prompt && typeof body.prompt === 'object' ? body.prompt : body;
-        const text = String(raw.text ?? '').trim().slice(0, 1000);
+        const text = String(raw.text ?? '').trim().slice(0, 12000);
         if (!text) return json(res, 400, {error: 'Write a prompt before saving it.'});
         const voice = String(raw.voice ?? 'af_bella').trim() || 'af_bella';
         const duration = Math.min(120, Math.max(20, Math.round(Number(raw.duration) || 60)));
+        const inspRaw = raw.inspiration && typeof raw.inspiration === 'object' ? raw.inspiration : null;
+        const inspiration = inspRaw
+          ? {
+              url: String(inspRaw.url ?? '').slice(0, 500),
+              title: String(inspRaw.title ?? '').slice(0, 180),
+              author: String(inspRaw.author ?? '').slice(0, 100),
+              thumbnailUrl: String(inspRaw.thumbnailUrl ?? '').slice(0, 500),
+              description: String(inspRaw.description ?? '').slice(0, 900),
+              note: String(inspRaw.note ?? '').slice(0, 300),
+              keywords: Array.isArray(inspRaw.keywords)
+                ? inspRaw.keywords.map((k) => String(k).slice(0, 40)).slice(0, 12)
+                : [],
+            }
+          : null;
         const prompts = readPrompts();
         const existing = prompts.find((p) => String(p.text || '').toLowerCase() === text.toLowerCase());
         const now = new Date().toISOString();
         let prompt;
         if (existing) {
-          prompt = {...existing, text, voice, duration, updatedAt: now};
+          prompt = {...existing, text, voice, duration, inspiration, updatedAt: now};
           const index = prompts.findIndex((p) => p.id === existing.id);
           prompts[index] = prompt;
         } else {
@@ -990,6 +1121,7 @@ const server = createServer(async (req, res) => {
             text,
             voice,
             duration,
+            inspiration,
             createdAt: now,
             updatedAt: now,
           };
@@ -1004,6 +1136,16 @@ const server = createServer(async (req, res) => {
         const prompts = readPrompts().filter((p) => p.id !== promptMatch[1]);
         savePrompts(prompts);
         return json(res, 200, {prompts});
+      }
+
+      if (pathname === '/api/inspiration' && method === 'POST') {
+        const body = await readBody(req);
+        try {
+          const inspiration = await fetchVideoInspiration(body.url ?? body.query ?? body.title ?? '');
+          return json(res, 200, {inspiration});
+        } catch (error) {
+          return json(res, 502, {error: error?.message || 'Could not load the inspiration video.'});
+        }
       }
 
       if (pathname === '/api/status' && method === 'GET') {

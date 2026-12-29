@@ -8,6 +8,7 @@
  */
 
 import {analyzeAttention, analyzeRankingAttention} from './viral.mjs';
+import {extractChessFromPrompt} from './chess.mjs';
 
 export const BRAND = {name: 'Boring Cents', handle: '@boringcents'};
 
@@ -431,7 +432,11 @@ function rankingFields(raw = {}) {
 
 /** Turn the raw form payload into safe, normalised brief values. */
 export function normalizeBrief(raw = {}) {
-  const idea = clean(raw.idea) || 'Why your paycheck disappears by Friday';
+  const rawIdea = clean(raw.idea) || 'Why your paycheck disappears by Friday';
+  const idea =
+    rawIdea.length > 220
+      ? `${rawIdea.slice(0, 217).replace(/\s+\S*$/, '').trim()}…`
+      : rawIdea;
   const preset = detectTopicPreset(idea);
   const format =
     preset?.key === 'motivation' || preset?.key === 'habits' || preset?.key === 'mindset'
@@ -2522,6 +2527,24 @@ function extractNicheContext(researchContext) {
   };
 }
 
+function extractInspirationContext(researchContext) {
+  const raw =
+    researchContext?.inspiration && typeof researchContext.inspiration === 'object'
+      ? researchContext.inspiration
+      : null;
+  if (!raw) return null;
+  const title = clean(raw.title).slice(0, 180);
+  const url = clean(raw.url).slice(0, 500);
+  const description = clean(raw.description).slice(0, 900);
+  const note = clean(raw.note).slice(0, 300);
+  const author = clean(raw.author).slice(0, 100);
+  const keywords = Array.isArray(raw.keywords)
+    ? raw.keywords.map((k) => clean(k).toLowerCase().slice(0, 40)).filter(Boolean).slice(0, 12)
+    : [];
+  if (!title && !url && !description && !note && !keywords.length) return null;
+  return {title, url, description, note, author, keywords};
+}
+
 function fallbackNicheForBrief(b) {
   return {
     name: clean(b?.idea).slice(0, 60) || 'general',
@@ -2622,6 +2645,10 @@ function buildNichePrompt(b, niche, researchContext = null) {
     'boring cents',
   ];
   const uniqueTags = [];
+  const inspirationForTags = extractInspirationContext(researchContext);
+  if (inspirationForTags?.keywords?.length) {
+    tags.unshift(...inspirationForTags.keywords.slice(0, 4));
+  }
   for (const tag of tags) {
     const value = clean(tag).toLowerCase();
     if (value && !uniqueTags.includes(value)) uniqueTags.push(value);
@@ -2640,6 +2667,19 @@ function buildNichePrompt(b, niche, researchContext = null) {
   const description = `${titleIdea} — a quick ${parts.topicLower} lesson for ${parts.audienceLower}.\n\n${cta}: ${BRAND.handle}\n\n${hashtags}`;
   const researchBits = [];
   if (researchContext) {
+    const inspiration = extractInspirationContext(researchContext);
+    if (inspiration?.title) {
+      researchBits.push(
+        `- Inspiration video: “${inspiration.title}”${inspiration.author ? ` by ${inspiration.author}` : ''}. Borrow its hook and structure as direction, but create a fresh original video — never copy its title, script or visuals.`,
+      );
+    }
+    if (inspiration?.keywords?.length) {
+      researchBits.push(`- Inspiration keywords: ${inspiration.keywords.slice(0, 8).join(', ')}.`);
+    }
+    if (inspiration?.description) {
+      researchBits.push(`- Inspiration description: ${inspiration.description.slice(0, 300)}`);
+    }
+    if (inspiration?.note) researchBits.push(`- Creator note: ${inspiration.note}`);
     const insights = Array.isArray(researchContext.insights) ? researchContext.insights : [];
     if (insights.length) researchBits.push(`- What is working in this niche: ${insights.slice(0, 3).join(' ')}`);
     const keywords = Array.isArray(researchContext.keywords) ? researchContext.keywords : [];
@@ -2704,8 +2744,11 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
 }
 
 /** Pull practical, niche-specific talking points without inventing facts or stats. */
-function buildContextPack(b, niche, parts, ideaText) {
-  const blob = `${parts.topicLower} ${ideaText} ${niche.angle || ''}`.toLowerCase();
+function buildContextPack(b, niche, parts, ideaText, inspiration = null) {
+  const inspBlob = inspiration
+    ? `${inspiration.title || ''} ${inspiration.description || ''} ${inspiration.note || ''} ${(inspiration.keywords || []).join(' ')}`
+    : '';
+  const blob = `${parts.topicLower} ${ideaText} ${niche.angle || ''} ${inspBlob}`.toLowerCase();
   const countMatch = String(ideaText).match(/\b([2-9]|10)\b/);
   const wantedCount = countMatch ? Math.min(5, Math.max(2, Number(countMatch[1]))) : 3;
   let pack;
@@ -2856,7 +2899,7 @@ function buildContextPack(b, niche, parts, ideaText) {
 }
 
 /** A contextual, no-fabrication episode built from the niche, audience and idea. */
-function buildNicheEpisode(b, niche) {
+function buildNicheEpisode(b, niche, inspiration = null) {
   const parts = nicheTopicParts(niche);
   const ideaText = cleanDisplayIdea(b.idea);
   const ideaLower = ideaText.toLowerCase();
@@ -2865,7 +2908,7 @@ function buildNicheEpisode(b, niche) {
   const takeParts = takeawayLines(takeaway);
   const cta = nicheCta(b, parts);
   const outroNarration = nicheOutro(b, parts);
-  const pack = buildContextPack(b, niche, parts, ideaText);
+  const pack = buildContextPack(b, niche, parts, ideaText, inspiration);
   const stripEnd = (value) => clean(value).replace(/[.!?]+$/, '');
   const lower = (value) => {
     const t = stripEnd(value);
@@ -3296,11 +3339,11 @@ function strongNicheHeadline(niche, level = 1) {
 }
 
 /** Iterative upgrades: each click revises the plan further and re-scores it. */
-function improveNicheEpisode(episode, b, niche, level = 1) {
+function improveNicheEpisode(episode, b, niche, level = 1, inspiration = null) {
   const parts = nicheTopicParts(niche);
   const ideaText = cleanDisplayIdea(b.idea);
   const takeaway = nicheTakeaway(b, niche, parts);
-  const pack = buildContextPack(b, niche, parts, ideaText);
+  const pack = buildContextPack(b, niche, parts, ideaText, inspiration);
   const stripEnd = (value) => clean(value).replace(/[.!?]+$/, '');
   const lower = (value) => {
     const t = stripEnd(value);
@@ -3809,28 +3852,162 @@ Then give 5 short YouTube titles (<60 characters), 3 thumbnail/hook text ideas (
   return {prompt, titles, hooks, description, tags, headline, format: fmt.id, inspiredBy: primaryInspiration?.title || primaryInspiration?.text || null};
 }
 
+function buildChessPromptInfo(b, chessData, niche, researchContext = null) {
+  const title = cap(cleanSentence(chessData.title || cleanDisplayIdea(b.idea) || 'Chess tutorial'));
+  const titleShort = clampText(title, 64).replace(/…$/, '');
+  const titles = [
+    titleShort,
+    `${titleShort}: Every Move Explained`,
+    `${titleShort} — Move by Move`,
+    `Chess Tutorial: ${titleShort}`,
+    `Learn ${titleShort} on the Board`,
+  ].filter((v, i, arr) => v && arr.indexOf(v) === i).slice(0, 5).map((t) => clampText(t, 68).replace(/…$/, ''));
+  const hooks = [
+    `Watch every move on the board: ${titleShort}.`,
+    'Every move shown. Every move explained.',
+    `${titleShort} — move by move.`,
+    'One board. One move at a time. Follow the plan.',
+  ];
+  const rawWords = extractKeywords(`${title} ${(chessData.plies || []).map((p) => p.description || '').join(' ')}`, 10);
+  const tags = Array.from(
+    new Set(
+      [
+        'chess',
+        'chess tutorial',
+        'chess openings',
+        'chess board',
+        'beginner chess',
+        ...rawWords.slice(0, 5),
+        'boring cents',
+      ]
+        .map((t) => clean(t).toLowerCase())
+        .filter(Boolean),
+    ),
+  );
+  const description = `${titleShort} — a move-by-move chess tutorial. Every move is shown on the board with notation and a short explanation.\n\nFollow for more beginner chess tutorials: ${BRAND.handle}\n\n#Chess #ChessOpenings #ChessTutorial #Shorts #BoringCents`;
+  const prompt = `Create a move-by-move chess tutorial titled "${titleShort}". Show the chessboard for every move, animate one legal ply per scene, show the notation badge and explain each move in plain English.`;
+  return {
+    prompt,
+    titles,
+    hooks,
+    description,
+    tags,
+    headline: titleShort,
+    format: 'chess',
+    inspiredBy: null,
+  };
+}
+
+function buildChessEpisode(b, chessData, niche = null) {
+  const plies = Array.isArray(chessData.plies) ? chessData.plies : [];
+  const title = cap(cleanSentence(chessData.title || cleanDisplayIdea(b.idea) || 'Chess tutorial'));
+  const orientation = chessData.orientation === 'black' ? 'black' : 'white';
+  const players = {
+    top: {name: orientation === 'white' ? 'Black' : 'White'},
+    bottom: {name: orientation === 'white' ? 'White' : 'Black'},
+  };
+  const cleanDesc = (value) => clean(value).replace(/\s+/g, ' ').trim();
+  const fallbackDesc = (ply) => {
+    const side = ply.color === 'w' ? 'White' : 'Black';
+    const label = ply.sanClean || String(ply.san || '').replace(/[!?]+$/, '');
+    let text = `${side} plays ${label}.`;
+    if (ply.mate) text = `${side} plays ${label} — checkmate!`;
+    else if (ply.check) text = `${side} plays ${label} with check.`;
+    return text;
+  };
+  const moveScenes = plies.map((ply) => {
+    const desc = cleanDesc(ply.description) || fallbackDesc(ply);
+    const wordsCount = desc.split(/\s+/).filter(Boolean).length;
+    return {
+      kicker: `MOVE ${ply.fullmove}`,
+      headline: clampText(desc, 46).replace(/…$/, ''),
+      accent: ply.mate ? 'green' : ply.check ? 'red' : 'white',
+      duration: Math.max(3.5, Math.min(7.5, Math.round((wordsCount / 2.5 + 1.2) * 10) / 10)),
+      visual: {
+        type: 'chess',
+        fen: ply.fen,
+        orientation,
+        lastMove: {from: ply.from, to: ply.to},
+        highlights: [],
+        arrows: [],
+        players,
+        moveLabel: ply.label || `${ply.san}`,
+        moveTone: ply.mate ? 'green' : ply.check ? 'red' : 'gold',
+        ...(ply.mate ? {stamp: 'CHECKMATE', stampTone: 'green'} : {}),
+      },
+      captions: words(desc),
+    };
+  });
+  const hookHeadline = clampText(title, 62).replace(/…$/, '');
+  const scenes = [
+    {
+      kicker: 'CHESS TUTORIAL',
+      headline: hookHeadline,
+      accent: 'white',
+      duration: 4.5,
+      visual: visual.quote(
+        [
+          {text: 'Every move shown.', tone: 'white', size: 54},
+          {text: 'Every move explained.', tone: 'green', size: 58},
+        ],
+        '— move by move',
+      ),
+      captions: words(`${title}. Every move shown on the board.`),
+    },
+    ...moveScenes,
+    {
+      headline: '',
+      accent: 'green',
+      duration: 6,
+      visual: {
+        type: 'outro',
+        handle: BRAND.handle,
+        topics: ['Chess Openings', 'Chess Tutorial', 'Beginner Chess'],
+        followText: 'Follow for more beginner chess',
+      },
+      captions: words('Follow for more beginner chess tutorials.'),
+    },
+  ];
+  const episode = episodeEnvelope(b, scenes, ['Chess', 'Chess Openings', 'Chess Tutorial'], title);
+  episode.settings.captionMode = 'phrase';
+  return episode;
+}
+
 /** One-call helper used by the web API. */
 export function generate(rawBrief, researchContext = null, options = {}) {
   const brief = normalizeBrief(rawBrief);
+  const rawPromptText = String(rawBrief?.idea ?? '').trim();
+  const chessData = rawPromptText ? extractChessFromPrompt(rawPromptText) : null;
+  const isChess = Boolean(chessData && Array.isArray(chessData.plies) && chessData.plies.length >= 3);
   const nicheContext =
     extractNicheContext(researchContext) || fallbackNicheForBrief(brief);
+  const inspirationContext = extractInspirationContext(researchContext);
   const useNicheEpisode = brief.format !== 'ranking';
   const improve = options && options.improve === true;
   const improveLevel = improve ? Math.max(1, Math.trunc(Number(options.improveLevel) || 1)) : 0;
-  if (improve && useNicheEpisode) {
-    brief.headline = strongNicheHeadline(nicheContext, improveLevel);
+  let episode;
+  let p;
+  let effectiveImproveLevel = improveLevel;
+  if (isChess) {
+    episode = buildChessEpisode(brief, chessData, nicheContext);
+    p = buildChessPromptInfo(brief, chessData, nicheContext, researchContext);
+    effectiveImproveLevel = 0;
+  } else {
+    if (improve && useNicheEpisode) {
+      brief.headline = strongNicheHeadline(nicheContext, improveLevel);
+    }
+    const baseEpisode = useNicheEpisode
+      ? buildNicheEpisode(brief, nicheContext, inspirationContext)
+      : buildEpisode(brief);
+    episode =
+      improve && useNicheEpisode
+        ? improveNicheEpisode(baseEpisode, brief, nicheContext, improveLevel, inspirationContext)
+        : baseEpisode;
+    p =
+      brief.format === 'ranking'
+        ? buildRankingPrompt(brief, researchContext, episode)
+        : buildPrompt(brief, researchContext);
   }
-  const baseEpisode = useNicheEpisode
-    ? buildNicheEpisode(brief, nicheContext)
-    : buildEpisode(brief);
-  const episode =
-    improve && useNicheEpisode
-      ? improveNicheEpisode(baseEpisode, brief, nicheContext, improveLevel)
-      : baseEpisode;
-  const p =
-    brief.format === 'ranking'
-      ? buildRankingPrompt(brief, researchContext, episode)
-      : buildPrompt(brief, researchContext);
   const attention =
     brief.format === 'ranking'
       ? analyzeRankingAttention(episode)
@@ -3839,7 +4016,7 @@ export function generate(rawBrief, researchContext = null, options = {}) {
     brief,
     episode,
     attention,
-    improveLevel,
+    improveLevel: effectiveImproveLevel,
     prompt: p.prompt,
     titles: p.titles,
     hooks: p.hooks,
@@ -3847,17 +4024,19 @@ export function generate(rawBrief, researchContext = null, options = {}) {
     tags: p.tags,
     meta: {
       format: p.format,
-      formatLabel: useNicheEpisode ? '' : FORMATS[p.format].label,
-      topic: useNicheEpisode ? 'niche' : brief.topic,
-      topicLabel: useNicheEpisode
-        ? `${nicheContext.name} · ${nicheContext.audience}`
-        : brief.format === 'ranking'
-          ? 'Ranking race · bar chart'
-          : TOPIC_PRESETS[brief.topic]?.label || 'General money habit',
+      formatLabel: isChess ? 'Chess tutorial' : useNicheEpisode ? '' : FORMATS[p.format].label,
+      topic: isChess ? 'chess' : useNicheEpisode ? 'niche' : brief.topic,
+      topicLabel: isChess
+        ? 'Chess tutorial · board move by move'
+        : useNicheEpisode
+          ? `${nicheContext.name} · ${nicheContext.audience}`
+          : brief.format === 'ranking'
+            ? 'Ranking race · bar chart'
+            : TOPIC_PRESETS[brief.topic]?.label || 'General money habit',
       inspiredBy: p.inspiredBy,
       sceneCount: episode.scenes.length,
       estimatedSeconds:
-        brief.format === 'ranking'
+        brief.format === 'ranking' || isChess
           ? Math.round(episode.scenes.reduce((sum, s) => sum + (Number(s.duration) || 0), 0))
           : useNicheEpisode
             ? Math.round(Number(brief.duration) || 60)
