@@ -58,6 +58,7 @@ const settingsPath = path.join(dataDir, 'settings.json');
 const generatedPath = path.join(dataDir, 'last-generated.json');
 const rendersMetaPath = path.join(dataDir, 'renders.json');
 const nichesPath = path.join(dataDir, 'niches.json');
+const promptsPath = path.join(dataDir, 'prompts.json');
 
 const portArg = process.argv.find((a) => a.startsWith('--port='));
 const port = Number(portArg?.slice('--port='.length) ?? process.env.PORT ?? 3210);
@@ -87,6 +88,13 @@ const readNiches = () => {
     : [];
 };
 const saveNiches = (list) => writeJson(nichesPath, list);
+const readPrompts = () => {
+  const list = readJson(promptsPath, []);
+  return Array.isArray(list)
+    ? list.filter((p) => p && typeof p === 'object' && String(p.text ?? '').trim())
+    : [];
+};
+const savePrompts = (list) => writeJson(promptsPath, list);
 const maskKey = (key) => {
   if (!key) return '';
   const k = String(key);
@@ -954,6 +962,48 @@ const server = createServer(async (req, res) => {
           source: 'local',
           refresh,
         });
+      }
+
+      /* --- saved prompts ------------------------------------------ */
+      if (pathname === '/api/prompts' && method === 'GET') {
+        return json(res, 200, {prompts: readPrompts()});
+      }
+
+      if (pathname === '/api/prompts' && method === 'POST') {
+        const body = await readBody(req);
+        const raw = body.prompt && typeof body.prompt === 'object' ? body.prompt : body;
+        const text = String(raw.text ?? '').trim().slice(0, 1000);
+        if (!text) return json(res, 400, {error: 'Write a prompt before saving it.'});
+        const voice = String(raw.voice ?? 'af_bella').trim() || 'af_bella';
+        const duration = Math.min(120, Math.max(20, Math.round(Number(raw.duration) || 60)));
+        const prompts = readPrompts();
+        const existing = prompts.find((p) => String(p.text || '').toLowerCase() === text.toLowerCase());
+        const now = new Date().toISOString();
+        let prompt;
+        if (existing) {
+          prompt = {...existing, text, voice, duration, updatedAt: now};
+          const index = prompts.findIndex((p) => p.id === existing.id);
+          prompts[index] = prompt;
+        } else {
+          prompt = {
+            id: randomUUID().slice(0, 8),
+            text,
+            voice,
+            duration,
+            createdAt: now,
+            updatedAt: now,
+          };
+          prompts.unshift(prompt);
+        }
+        savePrompts(prompts);
+        return json(res, 200, {prompt, prompts});
+      }
+
+      const promptMatch = /^\/api\/prompts\/([a-zA-Z0-9-]+)$/.exec(pathname);
+      if (promptMatch && method === 'DELETE') {
+        const prompts = readPrompts().filter((p) => p.id !== promptMatch[1]);
+        savePrompts(prompts);
+        return json(res, 200, {prompts});
       }
 
       if (pathname === '/api/status' && method === 'GET') {

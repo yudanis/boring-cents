@@ -51,6 +51,7 @@
         </div>
 
         <div class="build-grid">
+          <div class="build-side">
           <form id="buildForm" class="card form-card" autocomplete="off">
             <div id="activeProject" class="active-project hidden">
               <div>
@@ -96,11 +97,25 @@
               </div>
             </div>
 
-            <button id="buildBtn" class="btn primary wide" type="submit">
-              <span class="btn-label">Build video ✨</span>
-            </button>
+            <div class="build-actions">
+              <button id="buildBtn" class="btn primary" type="submit">
+                <span class="btn-label">Build video ✨</span>
+              </button>
+              <button id="savePromptBtn" class="btn ghost" type="button">Save prompt</button>
+            </div>
             <div id="buildError" class="alert error hidden" role="alert"></div>
           </form>
+
+          <div class="card saved-prompts-card">
+            <div class="card-head">
+              <div>
+                <h3>Saved prompts</h3>
+                <p class="hint">Save a prompt now and reuse it later.</p>
+              </div>
+            </div>
+            <div id="savedPromptList" class="saved-prompt-list"></div>
+          </div>
+          </div>
 
           <div class="output-col">
             <div id="buildEmpty" class="card empty-card">

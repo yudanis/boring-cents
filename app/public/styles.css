@@ -504,3 +504,42 @@ select option { background: #0e1318; color: var(--text); }
 @media (max-width: 1080px) {
   .build-grid { grid-template-columns: 1fr; }
 }
+
+/* Saved prompts */
+.build-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.build-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.build-actions .btn.primary { flex: 1; min-width: 160px; }
+.saved-prompts-card .card-head { margin-bottom: 10px; }
+.saved-prompt-list { display: flex; flex-direction: column; gap: 9px; }
+.saved-prompt-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.saved-prompt-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.saved-prompt-body p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.saved-prompt-meta { font-size: 11px; color: var(--muted); }
+.saved-prompt-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.saved-prompt-delete {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.saved-prompt-delete:hover { color: #ff9b9b; border-color: rgba(255, 94, 121, 0.35); background: rgba(255, 94, 121, 0.08); }

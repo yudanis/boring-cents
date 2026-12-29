@@ -34,6 +34,7 @@ const state = {
   ideasSource: '',
   ideasRefresh: 0,
   ideasBusy: false,
+  prompts: [],
   renders: [],
   activeJobId: null,
   pollTimer: null,
@@ -477,6 +478,118 @@ function savePrefs() {
   }
 }
 
+function renderSavedPrompts() {
+  const list = $('#savedPromptList');
+  if (!list) return;
+  const prompts = Array.isArray(state.prompts) ? state.prompts : [];
+  if (!prompts.length) {
+    list.innerHTML =
+      '<p class="empty-hint">No saved prompts yet. Write a prompt and click “Save prompt”.</p>';
+    return;
+  }
+  const voiceLabels = {
+    af_bella: 'Bella',
+    af_heart: 'Heart',
+    af_sarah: 'Sarah',
+    am_michael: 'Michael',
+    am_fenrir: 'Fenrir',
+    bf_emma: 'Emma',
+    bm_george: 'George',
+  };
+  list.innerHTML = prompts
+    .map((prompt) => {
+      const meta = [
+        `${prompt.duration || 60}s`,
+        voiceLabels[prompt.voice] || prompt.voice || 'Bella',
+        fmtDate(prompt.updatedAt || prompt.createdAt),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `<div class="saved-prompt-item">
+        <div class="saved-prompt-body">
+          <p>${esc(prompt.text)}</p>
+          <span class="saved-prompt-meta">${esc(meta)}</span>
+        </div>
+        <div class="saved-prompt-actions">
+          <button class="btn primary small" type="button" data-use-saved-prompt="${esc(prompt.id)}">Use</button>
+          <button class="saved-prompt-delete" type="button" data-delete-saved-prompt="${esc(prompt.id)}" title="Remove prompt" aria-label="Remove saved prompt">×</button>
+        </div>
+      </div>`;
+    })
+    .join('');
+}
+
+async function loadPrompts() {
+  try {
+    const data = await api('/api/prompts');
+    state.prompts = Array.isArray(data?.prompts) ? data.prompts : [];
+  } catch {
+    state.prompts = [];
+  }
+  renderSavedPrompts();
+}
+
+async function saveCurrentPrompt() {
+  const text = $('#bPrompt').value.trim();
+  if (!text) {
+    toast('Write a prompt before saving it');
+    $('#bPrompt').focus();
+    return;
+  }
+  const btn = $('#savePromptBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const data = await api('/api/prompts', {
+      method: 'POST',
+      body: {
+        prompt: {
+          text,
+          duration: Number($('#bDuration').value) || 60,
+          voice: $('#bVoice').value || 'af_bella',
+        },
+      },
+    });
+    state.prompts = Array.isArray(data?.prompts) ? data.prompts : [];
+    renderSavedPrompts();
+    toast('Prompt saved');
+  } catch (error) {
+    toast(error.message || 'Could not save the prompt');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function useSavedPrompt(id) {
+  const prompt = state.prompts.find((item) => item.id === id);
+  if (!prompt) return;
+  $('#bPrompt').value = prompt.text || '';
+  const durationEl = $('#bDuration');
+  const voiceEl = $('#bVoice');
+  if (durationEl && [...durationEl.options].some((o) => o.value === String(prompt.duration))) {
+    durationEl.value = String(prompt.duration);
+  }
+  if (voiceEl && [...voiceEl.options].some((o) => o.value === prompt.voice)) {
+    voiceEl.value = prompt.voice;
+  }
+  savePrefs();
+  toast('Saved prompt loaded');
+  $('#buildBtn')?.focus();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+async function deleteSavedPrompt(id) {
+  const prompt = state.prompts.find((item) => item.id === id);
+  if (!prompt) return;
+  try {
+    const data = await api(`/api/prompts/${encodeURIComponent(id)}`, {method: 'DELETE'});
+    state.prompts = Array.isArray(data?.prompts) ? data.prompts : [];
+    renderSavedPrompts();
+    toast('Prompt removed');
+  } catch (error) {
+    toast(error.message || 'Could not remove the prompt');
+  }
+}
+
 function updateBuildWarnings() {
   const warn = $('#buildError');
   if (!warn) return;
@@ -767,6 +880,16 @@ function bindEvents() {
   });
   $('#bVoice')?.addEventListener('change', savePrefs);
   $('#bDuration')?.addEventListener('change', savePrefs);
+  $('#savePromptBtn')?.addEventListener('click', saveCurrentPrompt);
+  $('#savedPromptList')?.addEventListener('click', (event) => {
+    const useBtn = event.target.closest('[data-use-saved-prompt]');
+    if (useBtn) {
+      useSavedPrompt(useBtn.dataset.useSavedPrompt);
+      return;
+    }
+    const deleteBtn = event.target.closest('[data-delete-saved-prompt]');
+    if (deleteBtn) deleteSavedPrompt(deleteBtn.dataset.deleteSavedPrompt);
+  });
   $('#renderAgainBtn')?.addEventListener('click', () => {
     const video = $('#resultVideo');
     video?.pause();
@@ -832,7 +955,7 @@ async function init() {
   await refreshStatus();
   await loadProjects();
   updateActiveProjectUI();
-  await loadRenders();
+  await Promise.all([loadPrompts(), loadRenders()]);
 
   if (state.status?.activeRenderId) {
     state.activeJobId = state.status.activeRenderId;
