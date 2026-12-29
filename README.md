@@ -1,12 +1,14 @@
-# Boring Cents — simple video studio
+# Boring Cents — simple prompt-to-video studio
 
-A simple local web app to create short vertical videos in any niche:
+A local web app that turns one prompt into a finished vertical video:
 
-1. **Projects** — create a niche project, switch between projects anytime, and get video ideas for it.
-2. **Create** — turn an idea into a contextual video plan, pick a length, improve the plan, and get titles, description and tags.
-3. **Render** — one click turns the plan into a voiced, captioned 1080×1920 MP4 (Kokoro voiceover + Remotion).
+> “Build me an Alien Gambit video tutorial”
 
-Everything runs locally on your computer. No build step, no accounts.
+1. **Build** — type a prompt, choose length and voice, click **Build video ✨**. The app writes the script, narrates it with Kokoro, renders with Remotion and gives you the MP4, thumbnail, title, description and tags.
+2. **Projects** (optional) — save niche projects, create many, switch from the top bar, and use idea prompts as one-click build shortcuts.
+3. **Recent videos** — access all finished renders from the Build page.
+
+Everything runs locally. No build step, no accounts, no API key needed.
 
 ---
 
@@ -23,50 +25,14 @@ Use another port if needed: `npm run app -- --port=3211`.
 > **Node 18+ is required** (tested with Node 22.11). On this machine via nvm:
 > `export PATH="$HOME/.nvm/versions/node/v22.11.0/bin:$PATH"`
 
-## How the app works
+## How it works
 
-### 1 · Projects tab
+- **Build page** — one prompt box, video length (30 / 45 / 60 / 90 seconds) and voice. Clicking **Build video** runs script generation, narration and render automatically in one flow. There is no separate video-plan screen.
+- **Projects page** — optional niche projects (name, audience, angle) saved in `.data/niches.json`. Selecting a project loads 8 idea prompts; **Build this idea →** sends it straight to the Build page and starts building.
+- **Template generation** — scenes are built contextually from the prompt/project niche, audience, angle and target length, with context packs for chess, cooking, fitness, money, coding and a general fallback.
+- **Render pipeline** — narration via `scripts/narrate.mjs` (Kokoro) and video via `scripts/render.mjs` (Remotion). Outputs go to `out/renders/`; metadata is saved in `.data/renders.json` and shown in Recent videos.
 
-A project is one niche: a **niche name**, **audience** and optional **angle**.
-
-- Create as many projects as you want — saved in `.data/niches.json`.
-- Switch projects from the top-bar **Project** selector or the project list.
-- Selecting a project loads **8 video idea cards** tailored to that niche.
-- **Use this idea →** fills the Create tab and generates a plan automatically.
-- **New ideas ↻** refreshes the built-in idea suggestions.
-- Quick-start chips create common starter projects in one click.
-
-### 2 · Create tab
-
-- **Video idea** — comes from a project idea or your own words.
-- **Hook headline** — optional; auto-derived from the idea.
-- **Video length** — 30 / 45 / 60 / 90 seconds. The plan adds or trims contextual scenes to fit.
-- **Optional details** — key takeaway and ending CTA.
-
-Clicking **Generate video plan** returns:
-
-- A **contextual video plan** built from the project niche, audience, angle and idea. Scene count, structure, headlines and visuals change per idea, with context packs for chess, cooking, fitness, money, coding and a general fallback. Prompt instructions allow an AI writer to choose and improve the format itself.
-- An **Attention scorecard** below the plan scoring 7 checks: hook, curiosity, pacing, visual variety, specifics, viewer address and payoff.
-- **Improve plan ✨** — revises the plan (stronger hook, specifics, viewer address, tighter pacing) and re-scores it. Clicking again applies further revision passes with rotating hooks and wording.
-- **Title & description** — 5 title options, YouTube description and tags with copy buttons.
-
-The Generate tab is generic across niches: no fixed format labels, no money-habit-specific fields, no ranking-race or research UI.
-
-### 3 · Render tab
-
-Pick a voice and pace, then click **Render video**.
-
-The server:
-
-1. Writes the plan to `.data/jobs/<id>/episode.json`.
-2. Narrates scenes with Kokoro (`scripts/narrate.mjs --engine kokoro`) and retimes them from the audio.
-3. Renders the MP4 with Remotion (`scripts/render.mjs`) to `out/renders/<slug>-<id>.mp4`.
-4. Creates a thumbnail JPG next to the MP4.
-5. Streams the result in the app and adds it to **Recent renders**.
-
-Finished files live in `out/renders/`. Render metadata is saved in `.data/renders.json`.
-
-### Local data & files
+### Files
 
 | What | Where |
 | --- | --- |
@@ -74,11 +40,11 @@ Finished files live in `out/renders/`. Render metadata is saved in `.data/render
 | Projects + idea suggestions | `app/niches.mjs` |
 | Script/plan generator | `app/generator.mjs` |
 | Attention scoring | `app/viral.mjs` |
-| Browser app (vanilla HTML/CSS/JS, no build step) | `app/public/` |
-| Saved projects, latest generated plan, render metadata | `.data/` (git-ignored) |
+| Browser app (vanilla HTML/CSS/JS) | `app/public/` |
+| Saved projects, render metadata | `.data/` (git-ignored) |
 | Finished MP4s + thumbnails | `out/renders/` |
 
-The app is local-only by default (`127.0.0.1`). Set `HOST=0.0.0.0` or `PORT` in the environment if needed.
+The app is local-only by default (`127.0.0.1`). Set `HOST=0.0.0.0` or `PORT` if needed.
 
 ---
 

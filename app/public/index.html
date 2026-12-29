@@ -7,13 +7,13 @@
     <title>Boring Cents — Simple Video Studio</title>
     <meta
       name="description"
-      content="Create a niche project, pick a video idea, generate a plan, and render a vertical video — all in one simple local app."
+      content="Describe a video idea, and build a vertical video with voiceover and captions automatically."
     />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <header class="topbar">
-      <button class="brand" type="button" data-view="projects" aria-label="Boring Cents home">
+      <button class="brand" type="button" data-view="build" aria-label="Boring Cents home">
         <span class="coin-mark" aria-hidden="true">¢</span>
         <span class="brand-text">
           <strong>Boring Cents</strong>
@@ -22,14 +22,11 @@
       </button>
 
       <nav class="workflow" aria-label="Steps">
-        <button class="workflow-step active" type="button" data-view="projects">
-          <span class="num">1</span><span>Projects</span>
+        <button class="workflow-step active" type="button" data-view="build">
+          <span class="num">1</span><span>Build</span>
         </button>
-        <button class="workflow-step" type="button" data-view="create">
-          <span class="num">2</span><span>Create</span>
-        </button>
-        <button class="workflow-step" type="button" data-view="render">
-          <span class="num">3</span><span>Render</span>
+        <button class="workflow-step" type="button" data-view="projects">
+          <span class="num">2</span><span>Projects</span>
         </button>
       </nav>
 
@@ -42,14 +39,145 @@
     </header>
 
     <main>
-      <!-- 1 · PROJECTS -->
-      <section id="view-projects" class="view active" aria-labelledby="projectsTitle">
+      <!-- BUILD -->
+      <section id="view-build" class="view active" aria-labelledby="buildTitle">
         <div class="view-head">
-          <p class="eyebrow">Step 1 · Projects</p>
-          <h1 id="projectsTitle">Create a project. Pick an idea.</h1>
+          <p class="eyebrow">Create video</p>
+          <h1 id="buildTitle">Describe the video. Get the MP4.</h1>
           <p class="lede">
-            Each project is one niche. Create as many as you want, switch between them anytime,
-            and pick a ready-to-make video idea.
+            Type a prompt like “build me an Alien Gambit video tutorial”, pick a length, and click
+            Build video. The script, voiceover, captions and render happen automatically.
+          </p>
+        </div>
+
+        <div class="build-grid">
+          <form id="buildForm" class="card form-card" autocomplete="off">
+            <div id="activeProject" class="active-project hidden">
+              <div>
+                <span class="mini-label">Project context</span>
+                <strong id="activeProjectName"></strong>
+                <span id="activeProjectMeta" class="hint"></span>
+              </div>
+              <button class="link" type="button" data-view="projects">Projects</button>
+            </div>
+
+            <div class="field">
+              <label for="bPrompt">What video should I build?</label>
+              <textarea
+                id="bPrompt"
+                rows="4"
+                maxlength="240"
+                placeholder="e.g. Build me an Alien Gambit video tutorial"
+                required
+              ></textarea>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="bDuration">Video length</label>
+                <select id="bDuration">
+                  <option value="30">30 seconds</option>
+                  <option value="45">45 seconds</option>
+                  <option value="60" selected>60 seconds · 1 min</option>
+                  <option value="90">90 seconds</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bVoice">Voice</label>
+                <select id="bVoice">
+                  <option value="af_bella" selected>Bella — bright female (US)</option>
+                  <option value="af_heart">Heart — warm female (US)</option>
+                  <option value="af_sarah">Sarah — calm female (US)</option>
+                  <option value="am_michael">Michael — clear male (US)</option>
+                  <option value="am_fenrir">Fenrir — deep male (US)</option>
+                  <option value="bf_emma">Emma — British female</option>
+                  <option value="bm_george">George — British male</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="buildBtn" class="btn primary wide" type="submit">
+              <span class="btn-label">Build video ✨</span>
+            </button>
+            <div id="buildError" class="alert error hidden" role="alert"></div>
+          </form>
+
+          <div class="output-col">
+            <div id="buildEmpty" class="card empty-card">
+              <div class="empty-icon" aria-hidden="true">🎬</div>
+              <h3>Your video will appear here</h3>
+              <p>Write a prompt above and click <strong>Build video</strong>.</p>
+            </div>
+
+            <div id="jobPanel" class="card job-panel hidden">
+              <div class="job-head">
+                <strong id="jobStep">Starting…</strong>
+                <span id="jobPct">0%</span>
+              </div>
+              <div class="job-bar"><span id="jobBar"></span></div>
+              <pre id="jobLog" class="job-log"></pre>
+              <div id="jobError" class="alert error hidden" role="alert"></div>
+            </div>
+
+            <div id="resultPanel" class="card result-panel hidden">
+              <div class="result-head">
+                <div>
+                  <span class="mini-label">Video ready</span>
+                  <p id="resultMeta" class="hint"></p>
+                </div>
+              </div>
+              <video id="resultVideo" controls playsinline></video>
+              <div class="result-actions">
+                <a id="downloadLink" class="btn primary" href="#" download>Download MP4</a>
+                <button id="renderAgainBtn" class="btn ghost" type="button">Build another</button>
+              </div>
+              <div class="upload-kit-grid">
+                <div class="result-thumb-wrap">
+                  <img id="resultThumb" class="result-thumb hidden" alt="Video thumbnail" />
+                  <div id="resultThumbFallback" class="thumb-fallback small">No thumbnail yet</div>
+                </div>
+                <div class="result-copy">
+                  <div class="desc-head">
+                    <span class="mini-label">Title</span>
+                    <button id="copyUploadTitleBtn" class="btn ghost small" type="button">Copy</button>
+                  </div>
+                  <p id="uploadTitle" class="upload-text"></p>
+                  <div class="desc-head">
+                    <span class="mini-label">Description</span>
+                    <button id="copyUploadDescBtn" class="btn ghost small" type="button">Copy</button>
+                  </div>
+                  <pre id="uploadDesc" class="small-pre"></pre>
+                  <div class="desc-head">
+                    <span class="mini-label">Tags</span>
+                    <button id="copyUploadTagsBtn" class="btn ghost small" type="button">Copy</button>
+                  </div>
+                  <p id="uploadTags" class="upload-text"></p>
+                  <a id="downloadThumbLink" class="link hidden" href="#" download>Download thumbnail</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card recent-card">
+          <div class="card-head">
+            <div>
+              <h3>Recent videos</h3>
+              <p class="hint">Finished renders from this studio.</p>
+            </div>
+            <button id="refreshRendersBtn" class="btn ghost small" type="button">Refresh</button>
+          </div>
+          <div id="recentRenders" class="recent-renders"></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="view-projects" class="view" aria-labelledby="projectsTitle">
+        <div class="view-head">
+          <p class="eyebrow">Projects</p>
+          <h1 id="projectsTitle">Pick a niche. Get idea prompts.</h1>
+          <p class="lede">
+            Optional: create a project for a niche and use its idea prompts on the Build tab.
           </p>
         </div>
 
@@ -104,7 +232,7 @@
             <div class="card-head">
               <div>
                 <h3>Your projects</h3>
-                <p class="hint">Select a project to load its video ideas.</p>
+                <p class="hint">Select a project to load its idea prompts.</p>
               </div>
               <button id="newProjectBtn" class="btn ghost small" type="button">＋ New</button>
             </div>
@@ -134,257 +262,6 @@
           </div>
           <div id="ideasNotice" class="notice hidden"></div>
           <div id="ideasGrid" class="idea-grid"></div>
-        </div>
-      </section>
-
-      <!-- 2 · CREATE -->
-      <section id="view-create" class="view" aria-labelledby="createTitle">
-        <div class="view-head">
-          <p class="eyebrow">Step 2 · Create</p>
-          <h1 id="createTitle">Turn an idea into a video plan</h1>
-          <p class="lede">
-            Pick an idea, set the length, and generate a script plan. Improve it, then send it to
-            Render.
-          </p>
-        </div>
-
-        <div class="create-grid">
-          <form id="createForm" class="card form-card" autocomplete="off">
-            <div id="activeProject" class="active-project hidden">
-              <div>
-                <span class="mini-label">Active project</span>
-                <strong id="activeProjectName"></strong>
-                <span id="activeProjectMeta" class="hint"></span>
-              </div>
-              <button class="link" type="button" data-view="projects">Switch</button>
-            </div>
-
-            <div class="field">
-              <label for="cIdea">Video idea</label>
-              <textarea
-                id="cIdea"
-                rows="3"
-                maxlength="160"
-                placeholder="Pick an idea in Projects or type your own"
-                required
-              ></textarea>
-            </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="cHeadline">Hook headline <span class="optional">optional</span></label>
-                <input
-                  id="cHeadline"
-                  type="text"
-                  maxlength="70"
-                  placeholder="Auto from your idea"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="field">
-                <label for="cDuration">Video length</label>
-                <select id="cDuration">
-                  <option value="30">30 seconds</option>
-                  <option value="45">45 seconds</option>
-                  <option value="60" selected>60 seconds · 1 min</option>
-                  <option value="90">90 seconds</option>
-                </select>
-              </div>
-            </div>
-
-            <details class="advanced" id="detailsBox">
-              <summary>Optional details <span>takeaway &amp; ending line</span></summary>
-              <div class="details-grid">
-                <div class="field full">
-                  <label for="cTakeaway">Key takeaway <span class="optional">optional</span></label>
-                  <input
-                    id="cTakeaway"
-                    type="text"
-                    maxlength="90"
-                    placeholder="Auto from your project angle"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="field full">
-                  <label for="cCta">Ending call-to-action <span class="optional">optional</span></label>
-                  <input
-                    id="cCta"
-                    type="text"
-                    maxlength="60"
-                    placeholder="Auto: Follow for more … tips"
-                    autocomplete="off"
-                  />
-                </div>
-              </div>
-            </details>
-
-            <button id="generateBtn" class="btn primary wide" type="submit">
-              <span class="btn-label">Generate video plan</span>
-            </button>
-          </form>
-
-          <div class="output-col">
-            <div id="generateEmpty" class="card empty-card">
-              <div class="empty-icon" aria-hidden="true">✦</div>
-              <h3>Your video plan will appear here</h3>
-              <p>Pick an idea, choose a length, and click <strong>Generate</strong>.</p>
-            </div>
-
-            <div id="generateOutput" class="hidden">
-              <div class="card">
-                <div class="card-head">
-                  <h3>Video plan</h3>
-                  <span id="planMeta" class="pill"></span>
-                </div>
-                <ol id="sceneList" class="scene-list"></ol>
-                <button id="toRenderBtn" class="btn primary wide" type="button">
-                  Continue to render →
-                </button>
-              </div>
-
-              <div id="attentionCard" class="card attention-card hidden">
-                <div class="card-head">
-                  <div>
-                    <h3>Attention scorecard</h3>
-                    <p class="hint">
-                      Scores the video plan above across 7 checks: hook, curiosity, pacing, visual
-                      variety, specifics, viewer address and payoff. Click Improve plan to revise
-                      the plan and re-score it.
-                    </p>
-                  </div>
-                  <div class="check-actions">
-                    <button id="improvePlanBtn" class="btn primary small" type="button">
-                      <span class="btn-label">Improve plan ✨</span>
-                    </button>
-                  </div>
-                </div>
-                <div id="attentionBody"></div>
-              </div>
-
-              <div class="card">
-                <div class="card-head">
-                  <h3>Title &amp; description</h3>
-                  <span class="pill subtle">Click a title to copy</span>
-                </div>
-                <ul id="titleList" class="title-list"></ul>
-                <div class="desc-head">
-                  <h3>YouTube description</h3>
-                  <button id="copyDescBtn" class="btn ghost small" type="button">Copy description</button>
-                </div>
-                <pre id="descText" class="small-pre"></pre>
-                <div class="desc-head tags-head">
-                  <span class="mini-label">Tags</span>
-                  <button id="copyTagsBtn" class="btn ghost small" type="button">Copy tags</button>
-                </div>
-                <div id="tagsWrap" class="tags-wrap"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3 · RENDER -->
-      <section id="view-render" class="view" aria-labelledby="renderTitle">
-        <div class="view-head">
-          <p class="eyebrow">Step 3 · Render</p>
-          <h1 id="renderTitle">Pick a voice. Get your MP4.</h1>
-          <p class="lede">
-            Voiceover, captions, timings and the final 1080×1920 video are produced automatically.
-          </p>
-        </div>
-
-        <div class="render-grid">
-          <div class="card render-card">
-            <div id="renderWarn" class="alert warn hidden"></div>
-
-            <div id="renderEmpty" class="empty-inline">
-              <div class="empty-icon" aria-hidden="true">🎬</div>
-              <h3>No video plan loaded</h3>
-              <p class="hint">Generate a plan first, then come back to render.</p>
-              <button class="btn primary" type="button" data-view="create">Go to Create →</button>
-            </div>
-
-            <div id="renderReady" class="hidden">
-              <div class="loaded-plan">
-                <span class="mini-label">Loaded plan</span>
-                <strong id="renderPlanTitle"></strong>
-                <span id="renderPlanMeta" class="hint"></span>
-              </div>
-              <div class="details-grid">
-                <div class="field">
-                  <label for="voiceSelect">Voice</label>
-                  <select id="voiceSelect">
-                    <option value="af_bella" selected>Bella — bright female (US)</option>
-                    <option value="af_heart">Heart — warm female (US)</option>
-                    <option value="af_sarah">Sarah — calm female (US)</option>
-                    <option value="am_michael">Michael — clear male (US)</option>
-                    <option value="am_fenrir">Fenrir — deep male (US)</option>
-                    <option value="bf_emma">Emma — British female</option>
-                    <option value="bm_george">George — British male</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="speedSelect">Pace</label>
-                  <select id="speedSelect">
-                    <option value="0.92">Calm 0.92×</option>
-                    <option value="0.96">Steady 0.96×</option>
-                    <option value="1.05" selected>Lively 1.05×</option>
-                    <option value="1.12">Fast 1.12×</option>
-                  </select>
-                </div>
-              </div>
-              <p class="hint">Output: 1080×1920, 30 fps, H.264 + AAC.</p>
-              <button id="renderBtn" class="btn primary wide" type="button">
-                <span class="btn-label">Render video</span>
-              </button>
-              <div id="jobPanel" class="job-panel hidden">
-                <div class="job-head">
-                  <strong id="jobStep">Starting…</strong>
-                  <span id="jobPct">0%</span>
-                </div>
-                <div class="job-bar"><span id="jobBar"></span></div>
-                <pre id="jobLog" class="job-log"></pre>
-                <div id="jobError" class="alert error hidden" role="alert"></div>
-              </div>
-            </div>
-
-            <div id="resultPanel" class="result-panel hidden">
-              <div class="result-head">
-                <div>
-                  <span class="mini-label">Render complete</span>
-                  <p id="resultMeta" class="hint"></p>
-                </div>
-              </div>
-              <video id="resultVideo" controls playsinline></video>
-              <div class="result-actions">
-                <a id="downloadLink" class="btn primary" href="#" download>Download MP4</a>
-                <button id="renderAgainBtn" class="btn ghost" type="button">Render again</button>
-              </div>
-              <div class="upload-kit-grid">
-                <div class="result-thumb-wrap">
-                  <img id="resultThumb" class="result-thumb hidden" alt="Video thumbnail" />
-                  <div id="resultThumbFallback" class="thumb-fallback small">No thumbnail yet</div>
-                </div>
-                <div class="result-copy">
-                  <div class="mini-label">Title</div>
-                  <p id="uploadTitle" class="upload-text"></p>
-                  <div class="mini-label">Description</div>
-                  <pre id="uploadDesc" class="small-pre"></pre>
-                  <div class="mini-label">Tags</div>
-                  <p id="uploadTags" class="upload-text"></p>
-                  <a id="downloadThumbLink" class="link hidden" href="#" download>Download thumbnail</a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card recent-card">
-            <div class="card-head">
-              <h3>Recent renders</h3>
-              <button id="refreshRendersBtn" class="btn ghost small" type="button">Refresh</button>
-            </div>
-            <div id="recentRenders" class="recent-renders"></div>
-          </div>
         </div>
       </section>
     </main>

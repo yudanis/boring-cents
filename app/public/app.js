@@ -1,4 +1,4 @@
-/* Boring Cents — simple video studio (vanilla JS, no build step) */
+/* Boring Cents — simple prompt-to-video studio */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -34,33 +34,20 @@ const state = {
   ideasSource: '',
   ideasRefresh: 0,
   ideasBusy: false,
-  generated: null,
   renders: [],
   activeJobId: null,
   pollTimer: null,
   lastRenderThumbUrl: null,
-  view: 'projects',
+  view: 'build',
 };
 
 const LS = {
   activeProject: 'bc.activeNiche.v1',
-  brief: 'bc.brief.v5',
-  voice: 'bc.voice.v1',
-  speed: 'bc.speed.v1',
+  voice: 'bc.voice.v2',
+  duration: 'bc.duration.v1',
 };
 
-const BRIEF_FIELDS = {
-  idea: '#cIdea',
-  headline: '#cHeadline',
-  duration: '#cDuration',
-  takeaway: '#cTakeaway',
-  cta: '#cCta',
-};
-
-/* ------------------------------------------------------------------ */
-/* Utilities                                                           */
-/* ------------------------------------------------------------------ */
-
+/* Utilities */
 async function api(path, {method = 'GET', body} = {}) {
   const init = {method, headers: {}};
   if (body !== undefined) {
@@ -131,28 +118,30 @@ function setLoading(btn, loading, loadingText) {
   if (label) {
     if (!btn.dataset.idleLabel) btn.dataset.idleLabel = label.textContent;
     label.textContent = loading ? loadingText : btn.dataset.idleLabel;
-  } else {
-    if (!btn.dataset.idleLabel) btn.dataset.idleLabel = btn.textContent;
-    btn.textContent = loading ? loadingText : btn.dataset.idleLabel;
   }
   btn.disabled = loading;
 }
 
-/* ------------------------------------------------------------------ */
-/* Navigation                                                          */
-/* ------------------------------------------------------------------ */
+function cleanPrompt(raw) {
+  let s = String(raw || '').trim();
+  s = s.replace(
+    /^(please\s+)?(build|make|create|generate|produce|do)\s+(me\s+)?(a\s+|an\s+|the\s+)?(video\s+(about|on|for)\s+)?/i,
+    '',
+  ).trim();
+  s = s.replace(/[.!?]+$/, '').trim();
+  if (!s) s = String(raw || '').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
 
+/* Navigation */
 function showView(view, {scroll = true} = {}) {
-  if (!['projects', 'create', 'render'].includes(view)) return;
+  if (!['build', 'projects'].includes(view)) return;
   state.view = view;
   $$('.view').forEach((el) => el.classList.toggle('active', el.id === `view-${view}`));
   $$('.workflow-step').forEach((btn) =>
     btn.classList.toggle('active', btn.dataset.view === view),
   );
-  if (view === 'render') {
-    updateRenderView();
-    loadRenders();
-  }
+  if (view === 'build') loadRenders();
   if (scroll) window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -162,13 +151,10 @@ async function refreshStatus() {
   } catch {
     state.status = null;
   }
-  updateRenderWarnings();
+  updateBuildWarnings();
 }
 
-/* ------------------------------------------------------------------ */
-/* Projects                                                            */
-/* ------------------------------------------------------------------ */
-
+/* Projects */
 const activeProject = () =>
   state.projects.find((project) => project.id === state.activeProjectId) || null;
 
@@ -208,12 +194,10 @@ function renderProjectSelect() {
   }
   select.disabled = false;
   const activeExists = state.projects.some((item) => item.id === state.activeProjectId);
-  const placeholder = activeExists ? '' : '<option value="">Select a project…</option>';
+  const placeholder = activeExists ? '' : '<option value="">No project context</option>';
   select.innerHTML =
     placeholder +
-    state.projects
-      .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`)
-      .join('');
+    state.projects.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   select.value = activeExists ? state.activeProjectId : '';
 }
 
@@ -274,8 +258,7 @@ function hideIdeas() {
     notice.classList.add('hidden');
     notice.textContent = '';
   }
-  const section = $('#ideasSection');
-  if (section) section.classList.add('hidden');
+  $('#ideasSection')?.classList.add('hidden');
   const grid = $('#ideasGrid');
   if (grid) grid.innerHTML = '';
 }
@@ -315,7 +298,7 @@ function renderIdeas() {
         <p class="idea-angle">${esc(idea.angle || '')}</p>
         <p class="idea-why"><strong>Why it works:</strong> ${esc(idea.whyItWorks || '')}</p>
         <div class="idea-actions">
-          <button class="btn primary small" type="button" data-use-idea="${index}">Use this idea →</button>
+          <button class="btn primary small" type="button" data-use-idea="${index}">Build this idea →</button>
         </div>
       </article>`,
     )
@@ -328,7 +311,7 @@ async function loadIdeas(project, {refresh = 0} = {}) {
   hideAlert($('#projectError'));
   const loading = $('#ideasLoading');
   const refreshBtn = $('#refreshIdeasBtn');
-  if (loading) loading.classList.remove('hidden');
+  loading?.classList.remove('hidden');
   if (refreshBtn) refreshBtn.disabled = true;
   try {
     const data = await api('/api/niches/ideas', {
@@ -348,22 +331,9 @@ async function loadIdeas(project, {refresh = 0} = {}) {
     showAlert($('#projectError'), error.message || 'Could not load ideas.');
   } finally {
     state.ideasBusy = false;
-    if (loading) loading.classList.add('hidden');
+    loading?.classList.add('hidden');
     if (refreshBtn) refreshBtn.disabled = false;
   }
-}
-
-function clearProjectDraft() {
-  for (const sel of Object.values(BRIEF_FIELDS)) {
-    const el = $(sel);
-    if (!el) continue;
-    if (el.tagName === 'SELECT') continue;
-    el.value = '';
-  }
-  const durationEl = $('#cDuration');
-  if (durationEl) durationEl.value = '60';
-  saveBrief();
-  resetGeneratedOutput();
 }
 
 function startNewProject() {
@@ -374,7 +344,6 @@ function startNewProject() {
   $('#pAngle').value = '';
   hideAlert($('#projectError'));
   hideIdeas();
-  clearProjectDraft();
   renderProjects();
   updateActiveProjectUI();
   $('#pName')?.focus();
@@ -389,7 +358,6 @@ async function handleProjectSubmit(event) {
     $('#pName').focus();
     return;
   }
-  const previousActiveId = state.activeProjectId;
   const projectInput = {
     name,
     audience: $('#pAudience').value.trim(),
@@ -405,7 +373,6 @@ async function handleProjectSubmit(event) {
       state.activeProjectId = project.id;
       saveActiveProjectId();
       state.ideas = [];
-      if (previousActiveId && previousActiveId !== project.id) clearProjectDraft();
     }
     renderProjects();
     updateActiveProjectUI();
@@ -423,11 +390,9 @@ async function handleProjectSubmit(event) {
 async function pickProject(id) {
   const project = state.projects.find((item) => item.id === id);
   if (!project) return;
-  const changed = state.activeProjectId !== project.id;
   state.activeProjectId = project.id;
   saveActiveProjectId();
   state.ideas = [];
-  if (changed) clearProjectDraft();
   $('#pName').value = project.name || '';
   $('#pAudience').value = project.audience || '';
   $('#pAngle').value = project.angle || '';
@@ -449,7 +414,6 @@ async function deleteProject(id) {
     if (state.activeProjectId === id) {
       state.activeProjectId = state.projects[0]?.id || null;
       saveActiveProjectId();
-      clearProjectDraft();
       hideIdeas();
       updateActiveProjectUI();
       if (state.activeProjectId) {
@@ -482,257 +446,23 @@ async function loadProjects() {
   updateActiveProjectUI();
 }
 
-async function useIdea(index) {
+function useIdea(index) {
   const idea = state.ideas[Number(index)];
   if (!idea) return;
-  $('#cIdea').value = String(idea.title || '').slice(0, 160);
-  $('#cHeadline').value = String(idea.hook || '').slice(0, 70);
-  saveBrief();
-  showView('create');
-  const btn = $('#generateBtn');
-  setLoading(btn, true, 'Generating…');
-  try {
-    const result = await generatePlan();
-    if (result) toast('Video plan ready');
-  } finally {
-    setLoading(btn, false);
-  }
+  $('#bPrompt').value = idea.title || '';
+  showView('build');
+  startBuild();
 }
 
-/* ------------------------------------------------------------------ */
-/* Create / Generate                                                   */
-/* ------------------------------------------------------------------ */
-
-function collectBrief() {
-  const brief = {};
-  for (const [key, sel] of Object.entries(BRIEF_FIELDS)) {
-    const el = $(sel);
-    if (el) brief[key] = el.value;
-  }
-  return brief;
-}
-
-function saveBrief() {
-  try {
-    localStorage.setItem(LS.brief, JSON.stringify(collectBrief()));
-  } catch {
-    /* ignore */
-  }
-}
-
-function applyStoredBrief() {
-  let stored = null;
-  try {
-    stored = JSON.parse(localStorage.getItem(LS.brief) || 'null');
-  } catch {
-    stored = null;
-  }
-  if (!stored || typeof stored !== 'object') {
-    for (const sel of Object.values(BRIEF_FIELDS)) {
-      const el = $(sel);
-      if (!el || el.tagName === 'SELECT') continue;
-      el.value = '';
-    }
-    const durationEl = $('#cDuration');
-    if (durationEl) durationEl.value = '60';
-    return;
-  }
-  for (const [key, sel] of Object.entries(BRIEF_FIELDS)) {
-    const el = $(sel);
-    if (!el) continue;
-    if (stored[key] !== undefined && stored[key] !== null && stored[key] !== '') {
-      el.value = String(stored[key]);
-    }
-  }
-  const durationEl = $('#cDuration');
-  if (durationEl && ![...durationEl.options].some((o) => o.value === durationEl.value)) {
-    durationEl.value = '60';
-  }
-}
-
-function resetGeneratedOutput() {
-  state.generated = null;
-  $('#generateOutput')?.classList.add('hidden');
-  $('#generateEmpty')?.classList.remove('hidden');
-  updateRenderView();
-}
-
-async function generatePlan({improve = false, improveLevel = 1} = {}) {
-  const idea = $('#cIdea').value.trim();
-  if (!idea) {
-    toast('Write a video idea first');
-    $('#cIdea').focus();
-    return null;
-  }
-  const brief = collectBrief();
-  brief.idea = idea;
-  saveBrief();
-  const result = await api('/api/generate', {
-    method: 'POST',
-    body: {
-      brief,
-      researchContext: {niche: projectSummary()},
-      improve,
-      improveLevel,
-    },
-  });
-  state.generated = result;
-  if (improve && result.brief?.headline) {
-    $('#cHeadline').value = result.brief.headline;
-    saveBrief();
-  }
-  renderGenerated(result);
-  updateRenderView();
-  return result;
-}
-
-async function handleGenerateSubmit(event) {
-  event.preventDefault();
-  const btn = $('#generateBtn');
-  setLoading(btn, true, 'Generating…');
-  try {
-    const result = await generatePlan();
-    if (result) {
-      toast('Video plan ready');
-      const output = $('#generateOutput');
-      if (window.innerWidth < 1080) {
-        output.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-    }
-  } catch (error) {
-    toast(error.message || 'Could not generate the plan');
-  } finally {
-    setLoading(btn, false);
-  }
-}
-
-async function handleImprovePlan() {
-  if (!state.generated) {
-    toast('Generate a video plan first');
-    return;
-  }
-  if (!$('#cIdea').value.trim()) {
-    $('#cIdea').value = state.generated.brief?.idea || '';
-  }
-  const previousLevel = Number(state.generated?.improveLevel || 0);
-  const nextLevel = previousLevel + 1;
-  const btn = $('#improvePlanBtn');
-  setLoading(btn, true, 'Improving…');
-  try {
-    const result = await generatePlan({improve: true, improveLevel: nextLevel});
-    if (result) {
-      toast(`Video plan revised (pass ${result.improveLevel || nextLevel}) — score ${result.attention?.score ?? '—'}/100`);
-    }
-  } catch (error) {
-    toast(error.message || 'Could not improve the plan');
-  } finally {
-    setLoading(btn, false);
-  }
-}
-
-function sceneLabel(scene) {
-  if (scene.headline) return scene.headline;
-  const v = scene.visual || {};
-  if (Array.isArray(v.lines) && v.lines.length) return v.lines.map((l) => l.text).join(' ');
-  if (v.type === 'outro') return 'Outro card';
-  if (v.type === 'quote') return 'Quote card';
-  if (v.type === 'checklist') return v.header || 'Checklist';
-  if (v.type === 'choice') return 'Quick quiz';
-  return `${v.type || 'Visual'} scene`;
-}
-
-function renderCheckBlock(check) {
-  if (!check || !Array.isArray(check.metrics)) return '';
-  const gradeClass =
-    check.score >= 80 ? 'grade-strong' : check.score >= 65 ? 'grade-ok' : 'grade-weak';
-  const metrics = check.metrics
-    .map(
-      (m) => `<div class="check-metric">
-        <div class="check-metric-top"><span>${esc(m.label)}</span><strong>${Math.round(Number(m.score) || 0)}/100</strong></div>
-        <div class="check-bar"><i class="${esc(m.status || '')}" style="width:${Math.max(0, Math.min(100, Number(m.score) || 0))}%"></i></div>
-        <p class="check-detail">${esc(m.detail || '')}</p>
-        ${m.fix ? `<p class="check-fix">Fix: ${esc(m.fix)}</p>` : ''}
-      </div>`,
-    )
-    .join('');
-  return `<div class="check-top">
-      <div class="check-score ${gradeClass}"><strong>${check.score}</strong><span>/100</span><span>${esc(check.grade || '')}</span></div>
-      <span class="check-total-label">Built-in viral potential score</span>
-    </div>
-    <p class="check-summary">${esc(check.summary || '')}</p>
-    <div class="check-metrics">${metrics}</div>`;
-}
-
-function renderAttentionCard(attention) {
-  const card = $('#attentionCard');
-  const body = $('#attentionBody');
-  if (!card || !body) return;
-  if (!attention || typeof attention !== 'object') {
-    card.classList.add('hidden');
-    body.innerHTML = '';
-    return;
-  }
-  body.innerHTML = renderCheckBlock(attention);
-  card.classList.remove('hidden');
-}
-
-function renderGenerated(result) {
-  if (!result) return;
-  $('#generateEmpty')?.classList.add('hidden');
-  $('#generateOutput')?.classList.remove('hidden');
-
-  const meta = result.meta || {};
-  const sceneCount = result.episode?.scenes?.length ?? meta.sceneCount ?? 0;
-  const revisionLevel = Number(result.improveLevel || 0);
-  $('#planMeta').textContent = `${sceneCount} scene${sceneCount === 1 ? '' : 's'} · ~${meta.estimatedSeconds ?? '—'}s${revisionLevel ? ` · revised ${revisionLevel}×` : ''}`;
-
-  const scenes = result.episode?.scenes || [];
-  $('#sceneList').innerHTML = scenes
-    .map((scene, index) => {
-      const captions = (scene.captions || [])
-        .map((c) => (typeof c === 'string' ? c : c?.text || ''))
-        .filter(Boolean)
-        .join(' ');
-      return `<li class="scene-item">
-        <span class="scene-num">${String(index + 1).padStart(2, '0')}</span>
-        <div>
-          <div class="scene-top">
-            <span class="scene-headline">${esc(sceneLabel(scene))}</span>
-            <span class="type-tag">${esc(scene.visual?.type || 'scene')}</span>
-          </div>
-          <p class="scene-text"><span class="label">Narration</span>${esc(captions || '—')}</p>
-        </div>
-      </li>`;
-    })
-    .join('');
-
-  renderAttentionCard(result.attention || null);
-
-  $('#titleList').innerHTML = (result.titles || [])
-    .map(
-      (t) =>
-        `<li data-copy-title="${esc(t)}" title="Click to copy"><span>${esc(t)}</span><span class="copy-hint">Copy</span></li>`,
-    )
-    .join('');
-  $('#descText').textContent = result.description || '';
-  $('#tagsWrap').innerHTML = (result.tags || [])
-    .map((t) => `<span class="chip">${esc(t)}</span>`)
-    .join('');
-  updateRenderView();
-}
-
-/* ------------------------------------------------------------------ */
-/* Render                                                              */
-/* ------------------------------------------------------------------ */
-
+/* Build */
 function restorePrefs() {
   try {
     const voice = localStorage.getItem(LS.voice);
-    const speed = localStorage.getItem(LS.speed);
-    const voiceEl = $('#voiceSelect');
-    const speedEl = $('#speedSelect');
+    const duration = localStorage.getItem(LS.duration);
+    const voiceEl = $('#bVoice');
+    const durEl = $('#bDuration');
     if (voice && voiceEl && [...voiceEl.options].some((o) => o.value === voice)) voiceEl.value = voice;
-    if (speed && speedEl && [...speedEl.options].some((o) => o.value === speed)) speedEl.value = speed;
+    if (duration && durEl && [...durEl.options].some((o) => o.value === duration)) durEl.value = duration;
   } catch {
     /* ignore */
   }
@@ -740,56 +470,37 @@ function restorePrefs() {
 
 function savePrefs() {
   try {
-    localStorage.setItem(LS.voice, $('#voiceSelect').value);
-    localStorage.setItem(LS.speed, $('#speedSelect').value);
+    localStorage.setItem(LS.voice, $('#bVoice').value);
+    localStorage.setItem(LS.duration, $('#bDuration').value);
   } catch {
     /* ignore */
   }
 }
 
-function updateRenderWarnings() {
-  const warn = $('#renderWarn');
+function updateBuildWarnings() {
+  const warn = $('#buildError');
   if (!warn) return;
   const st = state.status;
-  if (!st) {
-    warn.classList.add('hidden');
-    return;
-  }
+  if (!st) return;
   if (!st.modelReady) {
-    warn.innerHTML =
-      'Neural voice (Kokoro) is not set up yet. Run <code>npm run setup:tts</code> once in the project folder, then reload.';
+    warn.textContent =
+      'Neural voice (Kokoro) is not set up. Run “npm run setup:tts” once in the project folder, then reload.';
     warn.classList.remove('hidden');
   } else if (!st.rendererReady) {
-    warn.innerHTML = 'Remotion is not installed. Run <code>npm install</code> in the project folder.';
+    warn.textContent = 'Remotion is not installed. Run “npm install” in the project folder.';
     warn.classList.remove('hidden');
-  } else {
-    warn.classList.add('hidden');
-    warn.innerHTML = '';
   }
 }
 
-function updateRenderView() {
-  const ready = $('#renderReady');
-  const empty = $('#renderEmpty');
-  if (!ready || !empty) return;
-  const generated = state.generated;
-  if (!generated?.episode) {
-    ready.classList.add('hidden');
-    empty.classList.remove('hidden');
-    return;
+function stopPolling() {
+  if (state.pollTimer) {
+    clearTimeout(state.pollTimer);
+    state.pollTimer = null;
   }
-  empty.classList.add('hidden');
-  ready.classList.remove('hidden');
-  const ep = generated.episode;
-  const meta = generated.meta || {};
-  $('#renderPlanTitle').textContent = ep.meta?.title || 'Untitled video';
-  const count = ep.scenes?.length ?? 0;
-  const estimate = meta.estimatedSeconds ?? Math.round(count * 3.5);
-  $('#renderPlanMeta').textContent = `${count} scene${count === 1 ? '' : 's'} · ~${estimate}s`;
-  updateRenderWarnings();
 }
 
 function updateJobUI(job) {
+  $('#buildEmpty')?.classList.add('hidden');
   $('#jobPanel')?.classList.remove('hidden');
   $('#jobStep').textContent = job.step || 'Working…';
   $('#jobPct').textContent = `${job.progress ?? 0}%`;
@@ -811,27 +522,82 @@ function updateJobUI(job) {
       errorEl.textContent = '';
     }
   }
-  const btn = $('#renderBtn');
+  const btn = $('#buildBtn');
   if (btn) {
     if (['narrating', 'rendering', 'queued'].includes(job.status)) {
       btn.disabled = true;
       const label = $('.btn-label', btn);
       if (label) {
         label.textContent =
-          job.status === 'narrating' ? 'Writing voiceover…' : `Rendering… ${job.progress ?? 0}%`;
+          job.status === 'queued'
+            ? 'Building video…'
+            : job.status === 'narrating'
+              ? 'Writing voiceover…'
+              : `Rendering… ${job.progress ?? 0}%`;
       }
     } else {
       btn.disabled = false;
       const label = $('.btn-label', btn);
-      if (label) label.textContent = 'Render video';
+      if (label) label.textContent = 'Build video ✨';
     }
   }
 }
 
-function stopPolling() {
-  if (state.pollTimer) {
-    clearTimeout(state.pollTimer);
-    state.pollTimer = null;
+async function startBuild() {
+  hideAlert($('#buildError'));
+  hideAlert($('#jobError'));
+  const raw = $('#bPrompt').value.trim();
+  if (!raw) {
+    toast('Describe the video you want first');
+    $('#bPrompt').focus();
+    return;
+  }
+  const prompt = cleanPrompt(raw);
+  const duration = Number($('#bDuration').value) || 60;
+  const voice = $('#bVoice').value || 'af_bella';
+  savePrefs();
+  stopPolling();
+  state.activeJobId = null;
+  $('#resultPanel')?.classList.add('hidden');
+  $('#buildEmpty')?.classList.add('hidden');
+  $('#jobPanel')?.classList.remove('hidden');
+  updateJobUI({status: 'queued', step: 'Writing script…', progress: 2, logs: ['Building: ' + prompt]});
+  const btn = $('#buildBtn');
+  setLoading(btn, true, 'Writing script…');
+  try {
+    const gen = await api('/api/generate', {
+      method: 'POST',
+      body: {
+        brief: {idea: prompt, duration},
+        researchContext: {niche: projectSummary()},
+        improve: true,
+        improveLevel: 2,
+      },
+    });
+    updateJobUI({
+      status: 'queued',
+      step: 'Starting voiceover + render…',
+      progress: 5,
+      logs: ['Script ready.', 'Starting render job…'],
+    });
+    const res = await api('/api/render', {
+      method: 'POST',
+      body: {
+        episode: gen.episode,
+        voice,
+        speed: 1.05,
+        description: gen.description || '',
+        tags: Array.isArray(gen.tags) ? gen.tags : [],
+      },
+    });
+    state.activeJobId = res.jobId;
+    updateJobUI(res.job);
+    pollJob(res.jobId);
+  } catch (error) {
+    showAlert($('#buildError'), error.message || 'Could not build the video.');
+    $('#jobPanel')?.classList.add('hidden');
+    $('#buildEmpty')?.classList.remove('hidden');
+    setLoading(btn, false);
   }
 }
 
@@ -860,13 +626,9 @@ async function pollJob(jobId) {
 }
 
 function renderResultUploadKit(job) {
-  const title = job?.title || state.generated?.episode?.meta?.title || 'Untitled video';
-  const description = job?.description || state.generated?.description || '';
-  const tags = Array.isArray(job?.tags) && job.tags.length
-    ? job.tags
-    : Array.isArray(state.generated?.tags)
-      ? state.generated.tags
-      : [];
+  const title = job?.title || 'Untitled video';
+  const description = job?.description || '';
+  const tags = Array.isArray(job?.tags) ? job.tags : [];
   $('#uploadTitle').textContent = title;
   $('#uploadDesc').textContent = description || '—';
   $('#uploadTags').textContent = tags.length ? tags.join(', ') : '—';
@@ -894,8 +656,8 @@ function onJobDone(job) {
   stopPolling();
   state.activeJobId = null;
   $('#jobPanel')?.classList.add('hidden');
-  const resultPanel = $('#resultPanel');
-  if (resultPanel) resultPanel.classList.remove('hidden');
+  $('#buildEmpty')?.classList.add('hidden');
+  $('#resultPanel')?.classList.remove('hidden');
   const video = $('#resultVideo');
   if (video) {
     video.src = job.videoUrl;
@@ -913,68 +675,33 @@ function onJobDone(job) {
   $('#resultMeta').textContent = bits.join(' · ');
   state.lastRenderThumbUrl = job.thumbnailUrl || null;
   renderResultUploadKit(job);
-  const btn = $('#renderBtn');
+  const btn = $('#buildBtn');
   if (btn) {
     btn.disabled = false;
     const label = $('.btn-label', btn);
-    if (label) label.textContent = 'Render video';
+    if (label) label.textContent = 'Build video ✨';
   }
   loadRenders();
-  toast('Render complete — your video is ready');
-  setTimeout(() => resultPanel?.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 80);
+  toast('Video ready');
+  setTimeout(() => $('#resultPanel')?.scrollIntoView({behavior: 'smooth', block: 'start'}), 80);
 }
 
 function onJobError(job) {
   stopPolling();
   state.activeJobId = null;
-  const btn = $('#renderBtn');
+  $('#jobStep').textContent = job.step || 'Render failed';
+  const errorEl = $('#jobError');
+  if (errorEl) {
+    errorEl.textContent = job.error || 'Render failed';
+    errorEl.classList.remove('hidden');
+  }
+  const btn = $('#buildBtn');
   if (btn) {
     btn.disabled = false;
     const label = $('.btn-label', btn);
-    if (label) label.textContent = 'Render video';
+    if (label) label.textContent = 'Build video ✨';
   }
-  toast(job.error || 'Render failed — see the log');
-}
-
-async function handleRenderClick() {
-  if (state.activeJobId) return;
-  const episode = state.generated?.episode;
-  if (!episode) {
-    toast('Generate a video plan first');
-    showView('create');
-    return;
-  }
-  const btn = $('#renderBtn');
-  hideAlert($('#jobError'));
-  $('#resultPanel')?.classList.add('hidden');
-  $('#jobPanel')?.classList.remove('hidden');
-  updateJobUI({status: 'queued', step: 'Starting render…', progress: 0, logs: []});
-  btn.disabled = true;
-  const label = $('.btn-label', btn);
-  if (label) label.textContent = 'Starting…';
-  try {
-    const res = await api('/api/render', {
-      method: 'POST',
-      body: {
-        episode,
-        voice: $('#voiceSelect').value,
-        speed: Number($('#speedSelect').value),
-        description: state.generated?.description || '',
-        tags: Array.isArray(state.generated?.tags) ? state.generated.tags : [],
-      },
-    });
-    state.activeJobId = res.jobId;
-    updateJobUI(res.job);
-    pollJob(res.jobId);
-  } catch (error) {
-    btn.disabled = false;
-    if (label) label.textContent = 'Render video';
-    showAlert($('#jobError'), error.message || 'Could not start the render.');
-    if (error.data?.activeRenderId) {
-      state.activeJobId = error.data.activeRenderId;
-      pollJob(state.activeJobId);
-    }
-  }
+  toast(job.error || 'Build failed');
 }
 
 function renderRenders() {
@@ -982,7 +709,7 @@ function renderRenders() {
   if (!list) return;
   const renders = Array.isArray(state.renders) ? state.renders : [];
   if (!renders.length) {
-    list.innerHTML = '<p class="empty-hint">No renders yet. Finished videos appear here.</p>';
+    list.innerHTML = '<p class="empty-hint">No videos yet. Your finished videos will appear here.</p>';
     return;
   }
   list.innerHTML = renders
@@ -1026,18 +753,42 @@ async function loadRenders() {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Events + init                                                       */
-/* ------------------------------------------------------------------ */
-
+/* Events + init */
 function bindEvents() {
   document.addEventListener('click', (event) => {
     const viewBtn = event.target.closest('[data-view]');
-    if (viewBtn) {
-      showView(viewBtn.dataset.view);
-    }
+    if (viewBtn) showView(viewBtn.dataset.view);
   });
 
+  /* Build */
+  $('#buildForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    startBuild();
+  });
+  $('#bVoice')?.addEventListener('change', savePrefs);
+  $('#bDuration')?.addEventListener('change', savePrefs);
+  $('#renderAgainBtn')?.addEventListener('click', () => {
+    const video = $('#resultVideo');
+    video?.pause();
+    video?.removeAttribute('src');
+    video?.load();
+    $('#resultPanel')?.classList.add('hidden');
+    $('#buildEmpty')?.classList.remove('hidden');
+    $('#bPrompt')?.focus();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+  $('#copyUploadTitleBtn')?.addEventListener('click', () => {
+    copyText($('#uploadTitle')?.textContent || '', 'Title copied');
+  });
+  $('#copyUploadDescBtn')?.addEventListener('click', () => {
+    copyText($('#uploadDesc')?.textContent || '', 'Description copied');
+  });
+  $('#copyUploadTagsBtn')?.addEventListener('click', () => {
+    copyText($('#uploadTags')?.textContent || '', 'Tags copied');
+  });
+  $('#refreshRendersBtn')?.addEventListener('click', loadRenders);
+
+  /* Projects */
   $('#projectForm').addEventListener('submit', handleProjectSubmit);
   $('#pName')?.addEventListener('input', hideIdeas);
   $('#projectSelect')?.addEventListener('change', (event) => {
@@ -1073,45 +824,6 @@ function bindEvents() {
     const project = activeProject();
     if (project) loadIdeas(project, {refresh: state.ideasRefresh + 1});
   });
-
-  $('#createForm').addEventListener('input', saveBrief);
-  $('#createForm').addEventListener('change', saveBrief);
-  $('#createForm').addEventListener('submit', handleGenerateSubmit);
-  $('#cIdea').addEventListener('input', () => {
-    if (!$('#cIdea').value.trim() && state.generated) resetGeneratedOutput();
-  });
-  $('#improvePlanBtn')?.addEventListener('click', handleImprovePlan);
-  $('#toRenderBtn').addEventListener('click', () => {
-    if (!state.generated) {
-      toast('Generate a video plan first');
-      return;
-    }
-    updateRenderView();
-    showView('render');
-  });
-  $('#titleList').addEventListener('click', (event) => {
-    const li = event.target.closest('[data-copy-title]');
-    if (li) copyText(li.dataset.copyTitle || '', 'Title copied');
-  });
-  $('#copyDescBtn').addEventListener('click', () => {
-    copyText(state.generated?.description || '', 'Description copied');
-  });
-  $('#copyTagsBtn').addEventListener('click', () => {
-    copyText((state.generated?.tags || []).join(', '), 'Tags copied');
-  });
-
-  $('#voiceSelect').addEventListener('change', savePrefs);
-  $('#speedSelect').addEventListener('change', savePrefs);
-  $('#renderBtn').addEventListener('click', handleRenderClick);
-  $('#renderAgainBtn').addEventListener('click', () => {
-    const video = $('#resultVideo');
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-    $('#resultPanel').classList.add('hidden');
-    updateRenderView();
-  });
-  $('#refreshRendersBtn').addEventListener('click', loadRenders);
 }
 
 async function init() {
@@ -1119,25 +831,18 @@ async function init() {
   restorePrefs();
   await refreshStatus();
   await loadProjects();
-  applyStoredBrief();
   updateActiveProjectUI();
   await loadRenders();
 
   if (state.status?.activeRenderId) {
     state.activeJobId = state.status.activeRenderId;
-    showView('render', {scroll: false});
+    showView('build', {scroll: false});
+    $('#buildEmpty')?.classList.add('hidden');
+    $('#jobPanel')?.classList.remove('hidden');
     pollJob(state.activeJobId);
   } else {
-    showView('projects', {scroll: false});
+    showView('build', {scroll: false});
   }
 }
-
-window.addEventListener('pageshow', () => {
-  try {
-    if (!localStorage.getItem(LS.brief)) applyStoredBrief();
-  } catch {
-    /* ignore */
-  }
-});
 
 init();
